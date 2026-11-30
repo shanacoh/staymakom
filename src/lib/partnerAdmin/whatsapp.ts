@@ -14,11 +14,11 @@ export function partnerLoginUrl(email: string | null | undefined): string {
 
 const MESSAGES: Record<InviteLang, (name: string, url: string) => string> = {
   fr: (name, url) =>
-    `Bonjour${name ? ` ${name}` : ""}, votre espace partenaire STAYMAKOM est prêt : réservations, disponibilités et infos pratiques au même endroit.\n\nPour y entrer, ouvrez ce lien et demandez votre lien de connexion (pas de mot de passe) :\n${url}\n\nL'équipe STAYMAKOM`,
+    `Bonjour${name ? ` ${name}` : ""}, votre espace partenaire STAYMAKOM est prêt : réservations, disponibilités et infos pratiques au même endroit.\n\nPour y entrer, ouvrez ce lien et demandez votre code, reçu par email. Vous choisirez ensuite votre mot de passe :\n${url}\n\nL'équipe STAYMAKOM`,
   en: (name, url) =>
-    `Hello${name ? ` ${name}` : ""}, your STAYMAKOM partner space is ready: bookings, availability and practical details in one place.\n\nTo get in, open this link and ask for your login link (no password needed):\n${url}\n\nThe STAYMAKOM team`,
+    `Hello${name ? ` ${name}` : ""}, your STAYMAKOM partner space is ready: bookings, availability and practical details in one place.\n\nTo get in, open this link and ask for your code, sent by email. You can then choose your password:\n${url}\n\nThe STAYMAKOM team`,
   he: (name, url) =>
-    `שלום${name ? ` ${name}` : ""}, אזור השותפים שלך ב-STAYMAKOM מוכן: הזמנות, זמינות ומידע מעשי במקום אחד.\n\nכדי להיכנס, פתחו את הקישור ובקשו קישור כניסה (אין צורך בסיסמה):\n${url}\n\nצוות STAYMAKOM`,
+    `שלום${name ? ` ${name}` : ""}, אזור השותפים שלך ב-STAYMAKOM מוכן: הזמנות, זמינות ומידע מעשי במקום אחד.\n\nכדי להיכנס, פתחו את הקישור ובקשו קוד שיישלח במייל. אחר כך תוכלו לבחור סיסמה:\n${url}\n\nצוות STAYMAKOM`,
 };
 
 export const inviteLang = (value: string | null | undefined): InviteLang => (value === "he" || value === "fr" ? value : "en");

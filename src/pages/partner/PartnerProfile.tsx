@@ -2,6 +2,7 @@
 // à côte), puis un bloc « Compte » qui regroupe ses utilisateurs et les conditions acceptées.
 
 import { useState } from "react";
+import { ScreenBar } from "@/components/partner/space/parts";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProfileFields, profileDraftOf, type ProfileDraft } from "@/components/partner/ProfileFields";
@@ -43,6 +44,7 @@ export default function PartnerProfile() {
 
   return (
     <>
+      <ScreenBar title={t.tabProfile} />
       <h1 className="text-[17px] font-semibold tracking-tight">{t.tabProfile}</h1>
 
       <Card className="space-y-4">

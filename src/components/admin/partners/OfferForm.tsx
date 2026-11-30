@@ -2,7 +2,7 @@
 // (choisies ou créées), ce qu'on lui demande, un mot personnel. Tout s'enregistre en une seule fois.
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ import {
   type OfferProvider,
   type PartnerOfferRow,
 } from "@/lib/partnerAdmin/offers";
-import { savePartnerOffer } from "@/lib/partnerAdmin/offersApi";
+import { fetchEmailOwner, savePartnerOffer } from "@/lib/partnerAdmin/offersApi";
 import type { PartnerLang } from "@/lib/partner/types";
 import { PROVIDER_LINKS_QUERY_KEY, PROVIDERS_QUERY_KEY } from "@/lib/providers/queries";
 import { PROVIDER_LANGUAGE_OPTIONS, PROVIDER_TYPE_OPTIONS, type Provider, type ProviderType } from "@/lib/providers/types";
@@ -123,6 +123,14 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
   const problem = offerProblem(draft);
   const row = offers.find((o) => o.provider.id === provider.id);
   const signed = !!row?.signed_at;
+  // Une adresse ne sert qu'à un partenaire : sinon son code de signature ne partirait pas.
+  const email = (provider.email ?? "").trim().toLowerCase();
+  const emailOwner = useQuery({
+    queryKey: ["admin-partner-email-owner", email, provider.id],
+    queryFn: () => fetchEmailOwner(email, provider.id),
+    enabled: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+    staleTime: 60 * 1000,
+  });
   const commissionChanged =
     signed &&
     (provider.commission_type !== row!.provider.commission_type ||
@@ -275,6 +283,14 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
               </Field>
             )}
           </div>
+        )}
+        {showDetails && emailOwner.data && (
+          <p className="text-xs text-destructive">
+            Cette adresse est déjà celle de « {emailOwner.data} » : le code de signature ne partira pas. Mets-en une autre.
+          </p>
+        )}
+        {showDetails && !email && (
+          <p className="text-xs text-muted-foreground">Sans email, le partenaire devra saisir le sien pour recevoir son code de signature.</p>
         )}
         {showDetails && !provider.commission_type && (
           <p className="text-xs text-muted-foreground">Sans commission, le partenaire voit tout mais ne peut pas encore signer.</p>

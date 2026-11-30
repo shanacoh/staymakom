@@ -13,13 +13,14 @@ type ServiceClient = any;
 export const partnerLoginPageUrl = (email?: string) =>
   `${PARTNER_SITE_URL}/partner/login${email ? `?email=${encodeURIComponent(email)}` : ""}`;
 
-/** Lien de connexion à usage unique pour un compte existant. */
-export async function createPartnerLoginLink(serviceClient: ServiceClient, email: string): Promise<string> {
+/** Un lien et un code à usage unique pour un compte existant (les deux ouvrent la même session). */
+export async function createPartnerLogin(serviceClient: ServiceClient, email: string): Promise<{ link: string; code: string }> {
   const { data, error } = await serviceClient.auth.admin.generateLink({ type: "magiclink", email });
   if (error) throw error;
   const tokenHash = data?.properties?.hashed_token;
-  if (!tokenHash) throw new Error("Lien de connexion introuvable dans la réponse");
-  return `${PARTNER_SITE_URL}/partner/login?token_hash=${encodeURIComponent(tokenHash)}`;
+  const code = data?.properties?.email_otp;
+  if (!tokenHash || !code) throw new Error("Lien ou code introuvable dans la réponse");
+  return { link: `${PARTNER_SITE_URL}/partner/login?token_hash=${encodeURIComponent(tokenHash)}`, code };
 }
 
 const TEXTS: Record<PartnerLang, {
@@ -42,13 +43,13 @@ const TEXTS: Record<PartnerLang, {
     inviteBanner: "Welcome to your partner space",
     inviteSub: "Bookings, availability and practical details in one place",
     inviteIntro: (provider) =>
-      `The STAYMAKOM team has opened a partner space for ${provider}.\nYou will find your upcoming bookings, manage your availability yourself and send us any change you would like on your experiences.\n\nNo password needed: the button below logs you in.`,
-    loginSubject: "Your login link to the STAYMAKOM partner space",
-    loginBanner: "Your login link",
-    loginIntro: "Tap the button below to open your partner space. No password needed.",
+      `The STAYMAKOM team has opened a partner space for ${provider}.\nYou will find your upcoming bookings, manage your availability yourself and send us any change you would like on your experiences.\n\nThe button below logs you in; you can then choose a password.`,
+    loginSubject: "Your code for the STAYMAKOM partner space",
+    loginBanner: "Your login code",
+    loginIntro: "Type this code on the login page, or tap the button below to open your partner space.",
     hello: (name) => `Hello ${name},`,
     cta: "Open my space",
-    footnote: "This link works once and expires quickly. You can ask for a new one at any time from the login page.",
+    footnote: "This code and link work once and expire quickly. You can ask for a new one at any time from the login page.",
     contact: "A question? Simply reply to this email. The STAYMAKOM team",
   },
   fr: {
@@ -57,13 +58,13 @@ const TEXTS: Record<PartnerLang, {
     inviteBanner: "Bienvenue dans votre espace partenaire",
     inviteSub: "Réservations, disponibilités et infos pratiques au même endroit",
     inviteIntro: (provider) =>
-      `L'équipe STAYMAKOM a ouvert un espace partenaire pour ${provider}.\nVous y trouverez vos prochaines réservations, vous y gérez vous-même vos disponibilités et vous nous proposez les modifications que vous souhaitez sur vos expériences.\n\nPas de mot de passe : le bouton ci-dessous vous connecte.`,
-    loginSubject: "Votre lien de connexion à l'espace partenaire STAYMAKOM",
-    loginBanner: "Votre lien de connexion",
-    loginIntro: "Appuyez sur le bouton ci-dessous pour ouvrir votre espace partenaire. Pas de mot de passe.",
+      `L'équipe STAYMAKOM a ouvert un espace partenaire pour ${provider}.\nVous y trouverez vos prochaines réservations, vous y gérez vous-même vos disponibilités et vous nous proposez les modifications que vous souhaitez sur vos expériences.\n\nLe bouton ci-dessous vous connecte ; vous pourrez ensuite choisir un mot de passe.`,
+    loginSubject: "Votre code pour l'espace partenaire STAYMAKOM",
+    loginBanner: "Votre code de connexion",
+    loginIntro: "Saisissez ce code sur la page de connexion, ou appuyez sur le bouton ci-dessous pour ouvrir votre espace partenaire.",
     hello: (name) => `Bonjour ${name},`,
     cta: "Ouvrir mon espace",
-    footnote: "Ce lien fonctionne une seule fois et expire rapidement. Vous pouvez en demander un nouveau à tout moment depuis la page de connexion.",
+    footnote: "Ce code et ce lien servent une seule fois et expirent rapidement. Vous pouvez en demander d'autres à tout moment depuis la page de connexion.",
     contact: "Une question ? Répondez simplement à cet email. L'équipe STAYMAKOM",
   },
   he: {
@@ -72,13 +73,13 @@ const TEXTS: Record<PartnerLang, {
     inviteBanner: "ברוכים הבאים לאזור השותפים",
     inviteSub: "הזמנות, זמינות ומידע מעשי במקום אחד",
     inviteIntro: (provider) =>
-      `צוות STAYMAKOM פתח אזור שותפים עבור ${provider}.\nכאן תמצאו את ההזמנות הקרובות, תנהלו בעצמכם את הזמינות ותציעו לנו שינויים בחוויות שלכם.\n\nאין צורך בסיסמה: הכפתור למטה מחבר אתכם.`,
-    loginSubject: "קישור הכניסה שלך לאזור השותפים של STAYMAKOM",
-    loginBanner: "קישור הכניסה שלך",
-    loginIntro: "לחצו על הכפתור למטה כדי לפתוח את אזור השותפים. אין צורך בסיסמה.",
+      `צוות STAYMAKOM פתח אזור שותפים עבור ${provider}.\nכאן תמצאו את ההזמנות הקרובות, תנהלו בעצמכם את הזמינות ותציעו לנו שינויים בחוויות שלכם.\n\nהכפתור למטה מחבר אתכם, ואז תוכלו לבחור סיסמה.`,
+    loginSubject: "הקוד שלך לאזור השותפים של STAYMAKOM",
+    loginBanner: "קוד הכניסה שלך",
+    loginIntro: "הקלידו את הקוד בדף הכניסה, או לחצו על הכפתור למטה כדי לפתוח את אזור השותפים.",
     hello: (name) => `שלום ${name},`,
     cta: "כניסה לאזור שלי",
-    footnote: "הקישור תקף לשימוש אחד ופג במהירות. אפשר לבקש קישור חדש בכל עת מדף הכניסה.",
+    footnote: "הקוד והקישור תקפים לשימוש אחד ופגים במהירות. אפשר לבקש חדש בכל עת מדף הכניסה.",
     contact: "יש שאלה? אפשר פשוט להשיב למייל הזה. צוות STAYMAKOM",
   },
 };
@@ -89,7 +90,7 @@ export async function sendPartnerAccessEmail(
   params: { kind: "invite" | "login"; email: string; lang: PartnerLang; providerName: string; contactName?: string | null },
 ): Promise<{ ok: boolean; details?: string }> {
   const t = TEXTS[params.lang];
-  const link = await createPartnerLoginLink(serviceClient, params.email);
+  const { link, code } = await createPartnerLogin(serviceClient, params.email);
   const invite = params.kind === "invite";
   const html = renderPartnerEmail({
     lang: params.lang,
@@ -98,6 +99,7 @@ export async function sendPartnerAccessEmail(
     bannerSub: invite ? t.inviteSub : undefined,
     greeting: t.hello(params.contactName?.trim() || params.providerName),
     intro: invite ? t.inviteIntro(params.providerName) : t.loginIntro,
+    rows: [{ label: CODE_TEXTS[params.lang].label, value: code }],
     cta: { label: t.cta, url: link },
     footnote: t.footnote,
     contact: t.contact,
@@ -159,15 +161,6 @@ export async function ensurePartnerAccount(
   return { userId };
 }
 
-/** Un code de connexion à usage unique pour un compte existant (pour signer depuis le lien). */
-export async function createPartnerSignCode(serviceClient: ServiceClient, email: string): Promise<string> {
-  const { data, error } = await serviceClient.auth.admin.generateLink({ type: "magiclink", email });
-  if (error) throw error;
-  const code = data?.properties?.email_otp;
-  if (!code) throw new Error("Code introuvable dans la réponse");
-  return code;
-}
-
 const CODE_TEXTS: Record<PartnerLang, { subject: string; banner: string; intro: (provider: string) => string; label: string; footnote: string }> = {
   en: {
     subject: "Your code to sign the STAYMAKOM contract",
@@ -197,7 +190,7 @@ export async function sendPartnerSignCodeEmail(
   serviceClient: ServiceClient,
   params: { email: string; lang: PartnerLang; providerName: string; contactName: string | null },
 ) {
-  const code = await createPartnerSignCode(serviceClient, params.email);
+  const { code } = await createPartnerLogin(serviceClient, params.email);
   const c = CODE_TEXTS[params.lang];
   const t = TEXTS[params.lang];
   const html = renderPartnerEmail({

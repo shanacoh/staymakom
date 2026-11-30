@@ -116,6 +116,9 @@ verify_jwt = false
 [functions.partner-contract]
 verify_jwt = false
 
+[functions.partner-bank-upload]
+verify_jwt = false
+
 [functions.partner-photo-upload]
 verify_jwt = false
 

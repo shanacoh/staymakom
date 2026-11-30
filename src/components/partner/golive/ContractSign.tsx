@@ -8,7 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Card, Hint, Notice, PrimaryButton, SectionTitle, TextField } from "@/components/partner/ui";
 import { CancellationChoice, initialCancellation, type CancellationHours } from "@/components/partner/golive/CancellationChoice";
-import { SignCodeCard } from "@/components/partner/golive/SignCodeCard";
+import { SignCodeDialog } from "@/components/partner/golive/SignCodeDialog";
 import { SignaturePad } from "@/components/partner/golive/SignaturePad";
 import { fetchPartnerSession, finalizePartnerContract, partnerErrorCode, signPartnerContract } from "@/lib/partner/api";
 import { usePartner, usePartnerSession } from "@/lib/partner/context";
@@ -196,16 +196,24 @@ export function ContractSign({ linkToken, signingDisabled = false }: Props) {
           {isHotel ? t.authorized : w.authorizedPartner}
         </label>
         {!legalComplete && <Hint>{w.legalMissing}</Hint>}
-        {!askingCode && (
-          <PrimaryButton busy={busy} disabled={!canSign} onClick={startSigning}>
-            {t.sign}
-          </PrimaryButton>
-        )}
+        <PrimaryButton busy={busy} disabled={!canSign} onClick={startSigning}>
+          {t.sign}
+        </PrimaryButton>
         <Notice>{base.termsRecord}</Notice>
       </Card>
       )}
 
-      {askingCode && linkToken && canSign && <SignCodeCard token={linkToken} onVerified={sign} />}
+      {askingCode && linkToken && (
+        <SignCodeDialog
+          token={linkToken}
+          onClose={() => setAskingCode(false)}
+          onVerified={async () => {
+            await sign();
+            // Si l'enregistrement a échoué, la session est ouverte : « Signer » réessaie sans nouveau code.
+            setAskingCode(false);
+          }}
+        />
+      )}
     </div>
   );
 }

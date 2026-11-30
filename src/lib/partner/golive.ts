@@ -223,3 +223,13 @@ export function buildReminderMessage(params: {
   }
   return `${name ? `Hello ${name},` : "Hello,"}\nThere is one step left on your side to move forward: "${step}". It takes a few minutes, from your phone:\n${params.url}\nThe STAYMAKOM team`;
 }
+
+/** « 20 % », « 30 ILS par personne »... Le partenaire voit sa commission, jamais le prix client. */
+export function commissionLabel(commission: NonNullable<GoLive["commission"]>, lang: string): string {
+  if (commission.type === "percent") return `${commission.value}%`;
+  const unit =
+    commission.unit === "per_person"
+      ? { fr: "par personne", en: "per person", he: "לאדם" }
+      : { fr: "par réservation", en: "per booking", he: "להזמנה" };
+  return `${commission.value} ILS ${unit[lang as "fr" | "en" | "he"] ?? unit.en}`;
+}

@@ -14,23 +14,15 @@ export interface ShowcaseItem {
   title_he: string | null;
 }
 
-// Choix éditorial : variées (vin, cuisine, désert, mer, cheval, nuit), du nord au sud.
-const EXPERIENCES = [
-  "wine-chocolate-pairing-zichron-yaakov",
-  "camel-trek-spice-route-mamshit",
-  "cooking-class-citrus-salt-tel-aviv",
-  "sunset-sail-dinner-herzliya",
-  "horseback-riding-carmel-mountains",
-  "archaeological-sifting-emek-tzurim-jerusalem",
-];
-const HOTELS = [
-  "the-setai-tel-aviv-a-member-of-the-leading-hotels-of-the-world",
-  "the-inbal-jerusalem",
-  "beresheet-by-isrotel-exclusive",
-  "mizpe-hayamim-by-isrotel-exclusive",
-  "pereh-hotel",
-  "kedma-by-isrotel-design",
-];
+// Choix de Shana (30/11/2026).
+const EXPERIENCES = ["wine-chocolate-pairing-zichron-yaakov", "camel-trek-spice-route-mamshit", "sunset-sail-dinner-herzliya"];
+const HOTELS = ["the-setai-tel-aviv-a-member-of-the-leading-hotels-of-the-world", "beresheet-by-isrotel-exclusive", "ink-hotel"];
+/** Les noms courts des hôtels, tels qu'on les dit (même nom dans toutes les langues). */
+const HOTEL_NAMES: Record<string, string> = {
+  [HOTELS[0]]: "The Setai",
+  [HOTELS[1]]: "Beresheet",
+  [HOTELS[2]]: "Ink Hotel",
+};
 
 export function useShowcase() {
   return useQuery({
@@ -39,7 +31,7 @@ export function useShowcase() {
     queryFn: async (): Promise<{ experiences: ShowcaseItem[]; hotels: ShowcaseItem[] }> => {
       const [experiences, hotels] = await Promise.all([
         supabase.from("standalone_experiences").select("slug, hero_image, title, title_fr, title_he").eq("status", "published").in("slug", EXPERIENCES),
-        supabase.from("hotels2").select("slug, hero_image, name, name_fr, name_he").eq("status", "published").in("slug", HOTELS),
+        supabase.from("hotels2").select("slug, hero_image, name").eq("status", "published").in("slug", HOTELS),
       ]);
       if (experiences.error) throw experiences.error;
       if (hotels.error) throw hotels.error;
@@ -49,7 +41,7 @@ export function useShowcase() {
           .map((e) => ({ kind: "experience" as const, slug: e.slug, image: e.hero_image, title: e.title ?? "", title_fr: e.title_fr, title_he: e.title_he }))
           .sort(order(EXPERIENCES)),
         hotels: (hotels.data ?? [])
-          .map((h) => ({ kind: "hotel" as const, slug: h.slug, image: h.hero_image, title: h.name, title_fr: h.name_fr, title_he: h.name_he }))
+          .map((h) => ({ kind: "hotel" as const, slug: h.slug, image: h.hero_image, title: HOTEL_NAMES[h.slug] ?? h.name, title_fr: null, title_he: null }))
           .sort(order(HOTELS)),
       };
     },

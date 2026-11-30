@@ -21,6 +21,7 @@ import { ProviderBookingsSection } from "@/components/admin/providers/ProviderBo
 import { ProviderForm } from "@/components/admin/providers/ProviderForm";
 import { ProviderLinkedSection } from "@/components/admin/providers/ProviderLinkedSection";
 import { ProviderPartnerAccess } from "@/components/admin/providers/ProviderPartnerAccess";
+import { ProviderSpaceSection } from "@/components/admin/providers/ProviderSpaceSection";
 import { ProviderGoLiveSection } from "@/components/admin/providers/ProviderGoLiveSection";
 import { ProviderSettlementsSection } from "@/components/admin/providers/ProviderSettlementsSection";
 import { ProviderCreditsSection } from "@/components/admin/providers/ProviderCreditsSection";
@@ -143,6 +144,8 @@ export default function AdminProviderDetails() {
 
       {/* Le parcours partenaire : lien personnel, go live, annonce, commission par expérience, relance. */}
       <ProviderGoLiveSection provider={provider} />
+
+      <ProviderSpaceSection provider={provider} />
 
       {/* Invitation par email et utilisateurs (compte) : expériences, bateaux et hôtels. */}
       <ProviderPartnerAccess provider={provider} />

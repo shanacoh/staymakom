@@ -8,6 +8,8 @@
 //                       prévenu → email au prestataire (filet pour les paiements confirmés en retard ;
 //                       d'habitude il part avec la confirmation du client) ;
 //  - booking_cancelled : une réservation annoncée à un prestataire est annulée → email au prestataire ;
+//  - page_validated   : un prestataire a validé sa page → email à l'équipe, qui valide et met en ligne ;
+//  - bank_details     : un prestataire a saisi ses coordonnées bancaires → email à l'équipe (sans le numéro) ;
 //  - rules_changed    : un prestataire a modifié ses règles (groupe, âge, délai, jours, annulation...)
 //                       → email à l'équipe (elles sont déjà appliquées sur la fiche).
 //
@@ -145,6 +147,37 @@ async function notifyTermsAccepted(supabase: any, id: string) {
   return { sent: sent.ok };
 }
 
+// deno-lint-ignore no-explicit-any
+async function notifyActivity(supabase: any, id: string, kind: "page_validated" | "bank_details") {
+  const { data: entry } = await supabase
+    .from("partner_activity_log")
+    .select("id, provider_id, after, providers(name), standalone_experiences(title, title_fr), hotels2(name)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!entry) return { sent: false, reason: "not_found" };
+  const providerName = (entry.providers as { name: string } | null)?.name ?? "Un prestataire";
+  const experience = entry.standalone_experiences as { title: string | null; title_fr: string | null } | null;
+  const hotel = entry.hotels2 as { name: string | null } | null;
+  const page = kind === "page_validated";
+  const after = (entry.after ?? {}) as Record<string, unknown>;
+  const html = renderPartnerEmail({
+    lang: "fr",
+    eyebrow: "Back-office",
+    banner: page ? "Page validée par le partenaire" : "Coordonnées bancaires reçues",
+    bannerSub: page ? "À toi de valider, puis de mettre en ligne" : "À vérifier avant le premier versement",
+    intro: page
+      ? `${providerName} a validé sa page et s'est engagé à tenir son calendrier à jour. Rien n'est publié tant que tu ne le fais pas.`
+      : `${providerName} a saisi ses coordonnées bancaires. Elles sont verrouillées : seule l'équipe peut rouvrir la saisie. Le numéro de compte n'est visible que sur sa fiche.`,
+    rows: page
+      ? [{ label: hotel ? "Hôtel" : "Expérience", value: experience?.title_fr || experience?.title || hotel?.name || "" }]
+      : [{ label: "Banque", value: String(after.bank ?? "") }, { label: "Attestation bancaire", value: after.confirmation ? "jointe" : "non jointe" }],
+    cta: { label: "Ouvrir la fiche prestataire", url: `${PARTNER_SITE_URL}/admin/partenaires/${entry.provider_id}` },
+    contact: "Email interne envoyé par l'espace partenaire.",
+  });
+  const sent = await sendPartnerEmail([TEAM_EMAIL], `${page ? "Page validée" : "Coordonnées bancaires"} : ${providerName}`, html);
+  return { sent: sent.ok };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -190,6 +223,9 @@ Deno.serve(async (req: Request) => {
         return json(await notifyProviderOfBooking(supabase, body.id, "cancelled"));
       case "rules_changed":
         return json(await notifyRulesChanged(supabase, body.id));
+      case "page_validated":
+      case "bank_details":
+        return json(await notifyActivity(supabase, body.id, body.event));
       default:
         return json({ error: "Événement inconnu" }, 400);
     }

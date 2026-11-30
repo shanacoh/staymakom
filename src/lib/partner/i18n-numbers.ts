@@ -1,5 +1,5 @@
-// Textes de la page « Nos chiffres » du lien partenaire : audience, voyageurs, vitrine, presse, ce que
-// STAYMAKOM fait pour un partenaire, confiance. Source : « STAYMAKOM Partner Fact Sheet » (nov. 2026),
+// Textes de la page « Nos chiffres » du lien partenaire : audience, voyageurs, presse, vitrine,
+// réseaux. Source : « STAYMAKOM Partner Fact Sheet » (nov. 2026),
 // chiffres vérifiés en base le 30/11/2026. Hébreu à faire relire.
 
 import type { PartnerLang } from "./types";
@@ -26,17 +26,7 @@ interface NumbersTexts {
   press: Item[];
   socialTitle: string;
   socialText: string;
-  benefitsTitle: string;
-  benefits: Item[];
-  trustTitle: string;
-  trust: { experience: Item[]; hotel: Item[] };
 }
-
-const PAID = {
-  fr: { title: "Payé avant la venue", text: "Le client paie en ligne, en sécurité. Vous n'avez pas à courir après un règlement." },
-  en: { title: "Paid before they arrive", text: "Guests pay online, securely. You never have to chase a payment." },
-  he: { title: "משולם לפני ההגעה", text: "האורחים משלמים אונליין, בצורה מאובטחת. אתם לא רודפים אחרי תשלום." },
-};
 
 const fr: NumbersTexts = {
   heroEyebrow: "Ils nous suivent, ils nous lisent, ils réservent",
@@ -72,30 +62,6 @@ const fr: NumbersTexts = {
   ],
   socialTitle: "Sur les réseaux",
   socialText: "Nous travaillons avec des créateurs voyage et lifestyle pour faire découvrir les lieux et les expériences. Allez voir.",
-  benefitsTitle: "Ce que vous y gagnez",
-  benefits: [
-    { title: "Une page écrite pour vous", text: "Récit, photos, mise en page : notre équipe s'en charge, en anglais, français et hébreu." },
-    { title: "Un public que vous n'atteignez pas seul", text: "Surtout des voyageurs français et américains, avant même leur arrivée." },
-    { title: "Du contenu sur nos réseaux", text: "Votre lieu ou votre expérience mis en avant auprès de notre communauté." },
-    { title: "Un service client qui répond", text: "Nous répondons aux voyageurs sur WhatsApp et par email, avant et après la réservation." },
-    { title: "Une place à part", text: "Ici, on ne vous compare pas à cinquante autres. Nous choisissons, nous ne listons pas." },
-    { title: "Du nord au sud", text: "Galilée, Golan, Kinneret, Zikhron Yaakov, Néguev, Eilat : nous mettons en lumière les régions dont on parle moins." },
-  ],
-  trustTitle: "Pourquoi vous pouvez nous faire confiance",
-  trust: {
-    experience: [
-      PAID.fr,
-      { title: "Versé chaque mois", text: "Au plus tard le 15 du mois suivant. Vous suivez tout dans votre espace." },
-      { title: "Rien à avancer", text: "Ni frais d'entrée, ni abonnement, ni exclusivité. Nous gagnons seulement quand vous gagnez." },
-      { title: "Une société israélienne", text: "STAYMAKOM LTD, n° 517256053, Herzliya. Une équipe sur place, que vous pouvez appeler." },
-    ],
-    hotel: [
-      { title: "Connecté à votre système", text: "Vos chambres et vos tarifs arrivent par HyperGuest, avec votre channel manager actuel." },
-      { title: "Vos tarifs respectés", text: "Nous n'affichons jamais un prix inférieur à votre tarif public." },
-      { title: "Rien à avancer", text: "Ni frais d'entrée, ni abonnement, ni exclusivité. Nous gagnons seulement quand vous gagnez." },
-      { title: "Une société israélienne", text: "STAYMAKOM LTD, n° 517256053, Herzliya. Une équipe sur place, que vous pouvez appeler." },
-    ],
-  },
 };
 
 const en: NumbersTexts = {
@@ -132,30 +98,6 @@ const en: NumbersTexts = {
   ],
   socialTitle: "On social",
   socialText: "We work with travel and lifestyle creators to showcase places and experiences. Take a look.",
-  benefitsTitle: "What you get",
-  benefits: [
-    { title: "A page written for you", text: "Story, photos, layout: our team does it all, in English, French and Hebrew." },
-    { title: "An audience you may not reach alone", text: "Especially French and American travelers, before they even land." },
-    { title: "Content on our social channels", text: "Your place or your experience, featured to our community." },
-    { title: "Guest service that answers", text: "We answer travelers on WhatsApp and by email, before and after the booking." },
-    { title: "A place apart", text: "You are not compared with fifty others here. We choose, we do not list." },
-    { title: "From north to south", text: "Galilee, Golan, Kinneret, Zikhron Yaakov, Negev, Eilat: we put lesser-known regions in the spotlight." },
-  ],
-  trustTitle: "Why you can trust us",
-  trust: {
-    experience: [
-      PAID.en,
-      { title: "Paid out monthly", text: "By the 15th of the following month at the latest. You follow everything in your space." },
-      { title: "Nothing upfront", text: "No setup fee, no subscription, no exclusivity. We earn only when you earn." },
-      { title: "An Israeli company", text: "STAYMAKOM LTD, no. 517256053, Herzliya. A local team you can call." },
-    ],
-    hotel: [
-      { title: "Connected to your system", text: "Your rooms and rates come through HyperGuest, with your current channel manager." },
-      { title: "Your rates respected", text: "We never show a price below your public rate." },
-      { title: "Nothing upfront", text: "No setup fee, no subscription, no exclusivity. We earn only when you earn." },
-      { title: "An Israeli company", text: "STAYMAKOM LTD, no. 517256053, Herzliya. A local team you can call." },
-    ],
-  },
 };
 
 const he: NumbersTexts = {
@@ -192,30 +134,6 @@ const he: NumbersTexts = {
   ],
   socialTitle: "ברשתות",
   socialText: "אנחנו עובדים עם יוצרי תוכן של טיולים ולייפסטייל כדי לחשוף מקומות וחוויות. הציצו.",
-  benefitsTitle: "מה אתם מקבלים",
-  benefits: [
-    { title: "עמוד שנכתב עבורכם", text: "סיפור, תמונות, עיצוב: הצוות שלנו עושה הכול, באנגלית, בצרפתית ובעברית." },
-    { title: "קהל שקשה להגיע אליו לבד", text: "בעיקר מטיילים צרפתים ואמריקאים, עוד לפני שנחתו." },
-    { title: "תוכן ברשתות שלנו", text: "המקום או החוויה שלכם, מול הקהילה שלנו." },
-    { title: "שירות לקוחות שעונה", text: "אנחנו עונים למטיילים בוואטסאפ ובמייל, לפני ההזמנה ואחריה." },
-    { title: "מקום משלכם", text: "כאן לא משווים אתכם לחמישים אחרים. אנחנו בוחרים, לא מקטלגים." },
-    { title: "מצפון לדרום", text: "הגליל, הגולן, הכנרת, זכרון יעקב, הנגב, אילת: אנחנו שמים במרכז אזורים שמדברים עליהם פחות." },
-  ],
-  trustTitle: "למה אפשר לסמוך עלינו",
-  trust: {
-    experience: [
-      PAID.he,
-      { title: "תשלום כל חודש", text: "לכל המאוחר ב-15 לחודש שאחרי. הכול גלוי באזור שלכם." },
-      { title: "בלי תשלום מראש", text: "ללא דמי כניסה, ללא מנוי, ללא בלעדיות. אנחנו מרוויחים רק כשאתם מרוויחים." },
-      { title: "חברה ישראלית", text: "סטיימקום בע\"מ, ח.פ. 517256053, הרצליה. צוות מקומי שאפשר להתקשר אליו." },
-    ],
-    hotel: [
-      { title: "מחובר למערכת שלכם", text: "החדרים והתעריפים מגיעים דרך HyperGuest, עם ה-channel manager הקיים שלכם." },
-      { title: "התעריפים שלכם נשמרים", text: "לעולם לא נציג מחיר נמוך מהתעריף הציבורי שלכם." },
-      { title: "בלי תשלום מראש", text: "ללא דמי כניסה, ללא מנוי, ללא בלעדיות. אנחנו מרוויחים רק כשאתם מרוויחים." },
-      { title: "חברה ישראלית", text: "סטיימקום בע\"מ, ח.פ. 517256053, הרצליה. צוות מקומי שאפשר להתקשר אליו." },
-    ],
-  },
 };
 
 export const NUMBERS_TEXTS: Record<PartnerLang, NumbersTexts> = { fr, en, he };

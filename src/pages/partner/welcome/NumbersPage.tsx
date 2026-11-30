@@ -1,13 +1,13 @@
-// « Nos chiffres » : la preuve sociale, en une page longue (audience, langues, voyageurs, vitrine, presse,
-// réseaux, ce que le partenaire y gagne, confiance). Textes : i18n-numbers.ts.
+// « Nos chiffres » : la preuve sociale, en une page longue (audience, langues, voyageurs, presse, vitrine,
+// réseaux). Textes : i18n-numbers.ts.
 
 import { Link } from "react-router-dom";
-import desertJourney from "@/assets/desert-journey.jpg";
+import heroRoad from "@/assets/partner-proof-hero.jpg";
 import heroDefault from "@/assets/hero-road-desert.jpg";
 import { Eyebrow } from "@/components/partner/golive/PitchBlocks";
 import { resizedImageUrl } from "@/lib/imageUrl";
 import { usePartnerAccess } from "@/lib/partner/access";
-import { usePartner, usePartnerSession } from "@/lib/partner/context";
+import { usePartner } from "@/lib/partner/context";
 import { NUMBERS_TEXTS } from "@/lib/partner/i18n-numbers";
 import { WELCOME_TEXTS } from "@/lib/partner/i18n-welcome";
 import { displayText } from "@/lib/partner/logic";
@@ -23,16 +23,11 @@ function Heading({ children }: { children: string }) {
   return <h2 className="text-[26px] font-bold leading-tight text-neutral-900">{children}</h2>;
 }
 
-function TextGrid({ items, numbered = false }: { items: { title: string; text: string }[]; numbered?: boolean }) {
+function TextGrid({ items }: { items: { title: string; text: string }[] }) {
   return (
     <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-      {items.map((item, i) => (
+      {items.map((item) => (
         <li key={item.title} className="flex gap-3.5 border-t border-[#D6D0C4] pt-4">
-          {numbered && (
-            <span className="text-[22px] font-bold leading-none text-brand" dir="ltr">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-          )}
           <div className="space-y-1">
             <p className="text-[15px] font-bold text-neutral-900">{item.title}</p>
             <p className="text-[14px] leading-relaxed text-neutral-600">{item.text}</p>
@@ -43,29 +38,41 @@ function TextGrid({ items, numbered = false }: { items: { title: string; text: s
   );
 }
 
-function ShowcaseGrid({ items }: { items: ShowcaseItem[] }) {
+const CARD = "relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-[#E8E0D4]";
+
+function ShowcaseCard({ item }: { item: ShowcaseItem }) {
   const { lang } = usePartner();
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <>
+      <img
+        src={resizedImageUrl(item.image, 600) ?? heroDefault}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden />
+      <span className="absolute inset-x-3 bottom-3 text-[13px] font-bold leading-snug text-white">
+        {displayText(item as unknown as Record<string, unknown>, "title", lang)}
+      </span>
+    </>
+  );
+}
+
+/** Les expériences s'ouvrent ; les hôtels sont seulement montrés. */
+function ShowcaseGrid({ items }: { items: ShowcaseItem[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:gap-3">
       {items.map((item) => (
         <li key={item.slug}>
-          <a
-            href={item.kind === "hotel" ? `/hotel/${item.slug}` : `/standalone-experience/${item.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-[#E8E0D4]"
-          >
-            <img
-              src={resizedImageUrl(item.image, 600) ?? heroDefault}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden />
-            <span className="absolute inset-x-3 bottom-3 text-[13px] font-bold leading-snug text-white">
-              {displayText(item as unknown as Record<string, unknown>, "title", lang)}
-            </span>
-          </a>
+          {item.kind === "hotel" ? (
+            <div className={CARD}>
+              <ShowcaseCard item={item} />
+            </div>
+          ) : (
+            <a href={`/standalone-experience/${item.slug}`} target="_blank" rel="noopener noreferrer" className={`group ${CARD}`}>
+              <ShowcaseCard item={item} />
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -75,10 +82,8 @@ function ShowcaseGrid({ items }: { items: ShowcaseItem[] }) {
 export default function NumbersPage() {
   const { lang } = usePartner();
   const t = NUMBERS_TEXTS[lang];
-  const session = usePartnerSession();
   const access = usePartnerAccess();
   const showcase = useShowcase();
-  const kind = session.provider.provider_type === "hotel" ? "hotel" : "experience";
   const experiences = showcase.data?.experiences ?? [];
   const hotels = showcase.data?.hotels ?? [];
 
@@ -87,9 +92,9 @@ export default function NumbersPage() {
       <div className="space-y-4">
         <BackLink />
         <section className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-[18px]">
-          <img src={desertJourney} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-black/60" aria-hidden />
-          <div className="relative space-y-4 px-5 py-16 text-white sm:px-8">
+          <img src={heroRoad} alt="" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/25" aria-hidden />
+          <div className="relative min-h-[520px] space-y-4 px-5 py-12 sm:min-h-[470px] text-white sm:px-8">
             <p className="text-[13px] text-white/85">{t.heroEyebrow}</p>
             <h1 className="text-[30px] font-bold leading-[1.1] text-white sm:text-[38px]">{t.heroTitle}</h1>
             <p className="max-w-[580px] text-[15px] leading-relaxed text-white/90">{t.heroText}</p>
@@ -125,33 +130,33 @@ export default function NumbersPage() {
         <TextGrid items={t.travelers} />
       </section>
 
+      <section className="space-y-5">
+        <Heading>{t.pressTitle}</Heading>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {t.press.map((item) => (
+            <li key={item.title} className="rounded-[14px] border border-[#E8E0D4] bg-white p-5">
+              <p className="text-[18px] font-bold text-neutral-900">
+                <bdi dir="ltr">{item.title}</bdi>
+              </p>
+              <p className="text-[14px] leading-relaxed text-neutral-600">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {(experiences.length > 0 || hotels.length > 0) && (
         <section className="space-y-5">
           <div className="space-y-2">
             <Heading>{t.showcaseTitle}</Heading>
             <p className="text-[15px] leading-relaxed text-neutral-700">{t.showcaseText}</p>
           </div>
-          <ShowcaseGrid items={kind === "hotel" ? hotels : experiences} />
+          <ShowcaseGrid items={experiences} />
           <div className="space-y-4 pt-3">
             <Eyebrow>{t.hotelsTitle}</Eyebrow>
-            <ShowcaseGrid items={kind === "hotel" ? experiences : hotels} />
+            <ShowcaseGrid items={hotels} />
           </div>
         </section>
       )}
-
-      <section className="space-y-5 rounded-[18px] bg-neutral-900 p-6 text-cream sm:p-8">
-        <h2 className="text-[26px] font-bold leading-tight text-cream">{t.pressTitle}</h2>
-        <ul className="grid gap-5 sm:grid-cols-2">
-          {t.press.map((item) => (
-            <li key={item.title} className="border-t border-white/20 pt-3">
-              <p className="text-[18px] font-bold">
-                <bdi dir="ltr">{item.title}</bdi>
-              </p>
-              <p className="text-[14px] leading-relaxed text-[#CFC8BB]">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section className="space-y-4">
         <Heading>{t.socialTitle}</Heading>
@@ -170,16 +175,6 @@ export default function NumbersPage() {
             </a>
           ))}
         </div>
-      </section>
-
-      <section className="space-y-5">
-        <Heading>{t.benefitsTitle}</Heading>
-        <TextGrid items={t.benefits} numbered />
-      </section>
-
-      <section className="space-y-5 rounded-[18px] border border-[#E8E0D4] bg-white p-6 sm:p-8">
-        <Heading>{t.trustTitle}</Heading>
-        <TextGrid items={t.trust[kind]} />
       </section>
 
       <Link

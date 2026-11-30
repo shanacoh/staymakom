@@ -2,9 +2,9 @@
 //  - lien partenaire (/partner/link/<jeton>) → l'espace sans compte (go live, aperçu, règles...) ;
 //  - pas connecté → la page de connexion par lien ;
 //  - connecté mais pas partenaire → un message, sans aucune donnée ;
-//  - conditions pas encore acceptées (ou nouvelle version, ou commission modifiée) → l'espace réduit
-//    au go live et à l'annonce, et l'écran de signature (/partner/sign) ;
-//  - sinon → l'espace et ses onglets.
+//  - contrat pas encore signé (ou nouvelle version, ou commission modifiée) → l'accueil sans réservations,
+//    et l'écran de signature (/partner/sign) ;
+//  - sinon → l'accueil et ses trois écrans (ma page, mon calendrier, mes infos).
 // C'est un confort d'affichage : la vraie barrière est dans la base, qui refuse de répondre à
 // quiconque n'est pas le bon partenaire ou n'a pas accepté les conditions.
 
@@ -25,19 +25,14 @@ import PartnerLogin from "./PartnerLogin";
 import PartnerOnboarding from "./PartnerOnboarding";
 
 const PartnerHome = lazy(() => import("./PartnerHome"));
-const PartnerExperiences = lazy(() => import("./PartnerExperiences"));
-const PartnerExperienceDetail = lazy(() => import("./PartnerExperienceDetail"));
-const PartnerNewExperience = lazy(() => import("./PartnerNewExperience"));
 const PartnerBookings = lazy(() => import("./PartnerBookings"));
-const PartnerRevenue = lazy(() => import("./PartnerRevenue"));
-const PartnerReviews = lazy(() => import("./PartnerReviews"));
 const PartnerProfile = lazy(() => import("./PartnerProfile"));
+const PagePage = lazy(() => import("./space/PagePage"));
+const CalendarPage = lazy(() => import("./space/CalendarPage"));
+const PasswordPage = lazy(() => import("./space/PasswordPage"));
+const InfoPage = lazy(() => import("./space/InfoPage"));
 const PartnerPhotosPage = lazy(() => import("./PartnerPhotosPage"));
 const PartnerLinkApp = lazy(() => import("./PartnerLinkApp"));
-const PartnerListingPage = lazy(() => import("./golive/PartnerListingPage"));
-const PartnerRulesPage = lazy(() => import("./golive/PartnerRulesPage"));
-const PartnerPracticalPage = lazy(() => import("./golive/PartnerPracticalPage"));
-const PartnerAvailabilityPage = lazy(() => import("./golive/PartnerAvailabilityPage"));
 
 /** Le jeton du lien partenaire dans l'adresse, ou null. */
 function linkTokenOf(pathname: string): string | null {
@@ -165,16 +160,12 @@ export default function PartnerApp() {
         <Suspense fallback={<PageLoader label={t.loading} />}>
           <Routes>
             <Route index element={<PartnerHome />} />
-            <Route path="listing/:kind/:id" element={<PartnerListingPage />} />
-            <Route path="rules/:id" element={<PartnerRulesPage />} />
-            <Route path="practical/:id" element={<PartnerPracticalPage />} />
-            <Route path="availability/:id" element={<PartnerAvailabilityPage />} />
-            <Route path="experiences" element={<PartnerExperiences />} />
-            <Route path="experiences/:experienceId" element={<PartnerExperienceDetail />} />
-            <Route path="new" element={<PartnerNewExperience />} />
+            <Route path="page/:kind/:id" element={<PagePage />} />
+            <Route path="calendar" element={<CalendarPage />} />
+            <Route path="password" element={<PasswordPage />} />
+            <Route path="info" element={<InfoPage />} />
+            {/* Ouverts depuis les emails : toutes les réservations, et le profil avec les contrats. */}
             {signed && <Route path="bookings" element={<PartnerBookings />} />}
-            {signed && <Route path="revenue" element={<PartnerRevenue />} />}
-            {signed && <Route path="reviews" element={<PartnerReviews />} />}
             {signed && <Route path="profile" element={<PartnerProfile />} />}
             <Route path="*" element={<Navigate to="/partner" replace />} />
           </Routes>

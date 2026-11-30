@@ -2,6 +2,7 @@
 // fonctions `partner_*` : l'écran ne lit ni n'écrit jamais une table directement.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type {
   PartnerAvailability,
@@ -150,6 +151,22 @@ export async function signInWithPartnerCode(email: string, code: string): Promis
   const second = await supabase.auth.verifyOtp({ email, token: code, type: "magiclink" });
   if (second.error) throw second.error;
 }
+
+/** Connexion avec le mot de passe choisi. */
+export async function signInWithPartnerPassword(email: string, password: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+}
+
+export const PARTNER_PASSWORD_MIN = 8;
+
+/** Enregistre le mot de passe de l'utilisateur connecté, et retient qu'il en a choisi un. */
+export async function setPartnerPassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password, data: { partner_password_set: true } });
+  if (error) throw error;
+}
+
+export const hasPartnerPassword = (user: User | null): boolean => user?.user_metadata?.partner_password_set === true;
 
 // ── Photos ──────────────────────────────────────────────────────────────────────────────────────
 

@@ -27,7 +27,7 @@ const PartnerAvailabilityPage = lazy(() => import("./golive/PartnerAvailabilityP
 /** Les écrans derrière les bulles gardent l'en-tête de l'espace. */
 function ShellLayout() {
   return (
-    <PartnerShell linkMode>
+    <PartnerShell>
       <Outlet />
     </PartnerShell>
   );

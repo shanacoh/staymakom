@@ -22,6 +22,14 @@ export async function savePartnerOffer(draft: OfferDraft, createLink: boolean): 
   return data as { offer_id: string; provider_id: string };
 }
 
+/** Le partenaire qui utilise déjà cette adresse pour se connecter (une adresse = un seul partenaire). */
+export async function fetchEmailOwner(email: string, providerId: string | null): Promise<string | null> {
+  const { data, error } = await db.from("provider_users").select("provider_id, providers(name)").eq("email", email.trim().toLowerCase()).limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data || data.provider_id === providerId) return null;
+  return (data.providers as unknown as { name: string } | null)?.name ?? "un autre partenaire";
+}
+
 export async function setOfferArchived(id: string, archived: boolean): Promise<void> {
   const { error } = await db.from("partner_offers").update({ archived_at: archived ? new Date().toISOString() : null }).eq("id", id);
   if (error) throw error;

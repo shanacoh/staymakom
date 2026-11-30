@@ -4,6 +4,25 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 30/11/2026 : Espace partenaire simplifié (un accueil, trois écrans)
+
+### Ce qui a changé côté code
+- `src/pages/partner/PartnerHome.tsx` (refait) : un seul écran d'après les maquettes de Shana (à vous, vos pages, 14 jours, réservations et prochain versement, infos à compléter, WhatsApp). Plus d'onglets (`PartnerShell.tsx`).
+- `src/pages/partner/space/*` (créés) : « Ma page » (lire, proposer, valider), « Mon calendrier » (vert / rose / noir, trois façons d'ouvrir, période à fermer, créneaux, règles, enregistrement automatique), « Mes infos » (seulement ce qui manque, banque comprise).
+- `src/lib/partner/space.ts` (règles, testées), `spaceApi.ts`, `useAutosave.ts`, `i18n-space.ts` (hébreu à faire relire), `src/components/partner/space/*` (créés).
+- Écrans supprimés, remplacés par les nouveaux : mes expériences, détail d'une expérience, proposer une expérience, revenus, avis, suivi en étapes de l'espace. Restent accessibles depuis les emails : réservations et profil.
+- Back-office : `ProviderSpaceSection.tsx` (fiche prestataire) : valider la page de notre côté, voir l'attestation bancaire, rouvrir la saisie.
+- Accès : le partenaire choisit un mot de passe après la signature (`PasswordForm.tsx`, `PasswordPage.tsx`) et reste connecté ; page de connexion email + mot de passe, code par email seulement à la première visite ou en cas d'oubli (`PartnerLogin.tsx` refait, `i18n-access.ts`). L'email de connexion contient le code et le lien (`_shared/partner/access.ts`).
+- Fenêtre du code de signature (`SignCodeDialog.tsx`) et page « Nos chiffres » allégée (voir l'entrée suivante).
+- Fonctions serveur : `partner-bank-upload` (créée, attestation bancaire en stockage privé) ; `partner-notify` (emails « page validée » et « coordonnées bancaires reçues », sans le numéro de compte).
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261130130000_partner_simple_space.sql` (ajouts) : table `partner_page_validations` (page validée par le partenaire, avec son engagement, puis par l'équipe) ; sur `providers` : agence, attestation et date de saisie des coordonnées bancaires ; fonctions de l'espace (`partner_space`, validation, point de rendez-vous, banque verrouillée après la première saisie).
+- Test : `supabase/tests/partner_simple_space_test.sql` (21 vérifications OK, transaction annulée). Migration appliquée le 30/11/2026, fonctions déployées (accord de Shana).
+
+### Pourquoi ce changement
+- Shana veut un espace presque aussi simple que l'image de /partner-exp : des dates vertes ou rouges, et les quelques infos utiles.
+
 ## 30/11/2026 : Proposition partenaire, du premier contact au contrat signé
 
 ### Ce qui a changé côté code
@@ -11,13 +30,13 @@
 - `src/components/admin/partners/OfferForm.tsx`, `OfferListingPicker.tsx`, `OfferList.tsx` (créés) : choisir ou créer le partenaire, choisir ou créer les fiches (brouillon), cocher ce qu'on demande, mot personnel ; liste avec l'état, le lien, le message WhatsApp, archivage récupérable.
 - `src/lib/partnerAdmin/offers.ts` (règles, testées) et `offersApi.ts` (appels) (créés). `ProviderPicker` : la création peut être masquée. Fiche prestataire : bouton « Proposition partenaire ».
 - `src/pages/partner/welcome/*` (créés) et `PartnerLinkApp.tsx` (refait) : le lien partenaire ouvre un seul écran à quatre bulles (découvrir STAYMAKOM, nos chiffres, ma fiche, mon contrat). Le suivi en étapes n'est plus que dans l'espace, après connexion.
-- `src/components/partner/golive/ContractSign.tsx` : un seul écran de signature pour tous (texte du contrat d'abord, infos légales obligatoires, signature au doigt) ; `SignCodeCard.tsx` (créé) : le code reçu par email. `PartnerOnboarding.tsx` (simplifié) : même écran pour un partenaire connecté.
+- `src/components/partner/golive/ContractSign.tsx` : un seul écran de signature pour tous (texte du contrat d'abord, infos légales obligatoires, signature au doigt) ; `SignCodeDialog.tsx` (créé) : fenêtre du code reçu par email (le back-office prévient si l'adresse sert déjà à un autre partenaire). `PartnerOnboarding.tsx` (simplifié) : même écran pour un partenaire connecté.
 - `src/lib/partner/offer.ts` (testé), `useOffer.ts`, `i18n-welcome.ts` (créés) : champs demandés, textes FR / EN / HE (hébreu à faire relire). `SectionReview`, `PartnerListingPage`, `PartnerPracticalPage`, `QuestionnaireSection` : dans le lien, seuls les champs cochés sont demandés.
 - `src/components/partners/AppMockup.tsx` (sorti de `PartnerExp.tsx`) et `PitchBlocks.tsx` (découpé en sections) : réutilisés, sans changement visible sur /partner-exp.
-- Page « Nos chiffres » longue (`NumbersPage.tsx`, `i18n-numbers.ts`, `useShowcase.ts`) : audience, six langues, voyageurs, pages en ligne, presse, réseaux, bénéfices, confiance, d'après le « Partner Fact Sheet ». Partout dans les pages partenaires (dont /partner-exp) : +13K communauté et 25-45 ans.
+- Page « Nos chiffres » longue (`NumbersPage.tsx`, `i18n-numbers.ts`, `useShowcase.ts`) : audience, six langues, voyageurs, presse, pages en ligne (3 expériences, 3 hôtels non cliquables), réseaux, d'après le « Partner Fact Sheet ». Partout dans les pages partenaires (dont /partner-exp) : +13K communauté et 25-45 ans.
 - Photos déposées par le partenaire depuis son lien (`PhotosRequest.tsx`, `PhotoDrop.tsx`, `photoUpload.ts`, fonction serveur `partner-photo-upload`) : « Ajouter mes photos », « Plus tard » (ne bloque rien) ou « Quelqu'un d'autre s'en occupe » (lien à transférer, `PartnerPhotosPage.tsx`, qui n'ouvre que le dépôt). Elles arrivent dans « Modifications demandées ».
 - Aperçu de la fiche : les photos de « Ce qui est inclus » et la galerie sont montrées dans leur propre partie (`IncludedPhotos.tsx`).
-- Annulation gratuite (`CancellationChoice.tsx`, `CancellationCard.tsx`) : 24 h proposé d'office, 48 h possible, sur la fiche et au contrat ; la réponse du partenaire s'applique en ligne.
+- Annulation gratuite (`CancellationChoice.tsx`, `CancellationCard.tsx`) : 24 h proposé d'office et gardé sans rien faire, 48 h en un clic (enregistré tout de suite), sur la fiche et au contrat ; la réponse du partenaire s'applique en ligne.
 - Message WhatsApp du lien (`src/lib/partner/golive.ts`) : texte de premier contact.
 - Fonctions serveur : `partner-sign-code` (créée, envoie le code à l'email de la fiche) ; `partner-contract` (PDF pour tous les contrats) ; `partner-invite` et `_shared/partner/access.ts` (création de compte partagée), `_shared/partner/team.ts` (créé) ; `partner-notify` (lien vers le bon onglet).
 
@@ -26,7 +45,7 @@
 - Migration `supabase/migrations/20261130110000_partner_contract_all.sql` : signature au doigt et infos légales obligatoires pour tous les partenaires ; le contrat expérience est précédé d'un bloc avec la société, le numéro, l'adresse, le signataire et la commission.
 - La même migration écrit l'annulation choisie dans le contrat ; une nouvelle fiche créée depuis une proposition est à 24 h.
 - Migration `supabase/migrations/20261130120000_partner_photos.sql` : table `partner_photo_requests` (où en sont les photos, jeton du lien de dépôt), envoi de photos par le lien.
-- `20261130100000_partner_offers.sql` appliquée le 30/11/2026 (accord de Shana) ; `20261130110000` et `20261130120000` appliquées ensuite le même jour, fonctions serveur déployées (accord de Shana). Reste : le code du site.
+- `20261130100000_partner_offers.sql` appliquée le 30/11/2026 (accord de Shana) ; `20261130110000` et `20261130120000` appliquées ensuite le même jour, fonctions serveur déployées (accord de Shana).
 - Tests rejouables dans une transaction annulée : `supabase/tests/partner_offers_test.sql` (38 vérifications OK) et `partner_golive_journey_test.sql` (adapté, 41 OK).
 - À mettre en ligne dans cet ordre : les migrations, les fonctions (`partner-photo-upload`, `partner-sign-code`, `partner-contract`, `partner-invite`, `partner-notify`), puis le code.
 

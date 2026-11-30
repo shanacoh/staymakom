@@ -1,6 +1,7 @@
 // Réservations : à venir et passées, uniquement payées.
 
 import { useState } from "react";
+import { ScreenBar } from "@/components/partner/space/parts";
 import { useQuery } from "@tanstack/react-query";
 import { BookingCard } from "@/components/partner/BookingCard";
 import { Empty, Hint, PageLoader } from "@/components/partner/ui";
@@ -20,6 +21,7 @@ export default function PartnerBookings() {
 
   return (
     <>
+      <ScreenBar title={t.tabBookings} />
       <div className="space-y-1">
         <h1 className="text-[17px] font-semibold tracking-tight">{t.tabBookings}</h1>
         <Hint>{t.bOnlyPaid}</Hint>

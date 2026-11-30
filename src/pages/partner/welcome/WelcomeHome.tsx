@@ -53,7 +53,7 @@ export default function WelcomeHome() {
   const listing = items.length > 1 ? t.bubbles.listing.many : t.bubbles.listing[kind];
   const reviewed = items.length > 0 && items.every((item) => item.reviewed);
   const note = offer.data?.personal_note;
-  const spaceUrl = session.provider.email ? `/partner/login?email=${encodeURIComponent(session.provider.email)}` : "/partner/login";
+  const spaceUrl = session.provider.email ? `/partner?email=${encodeURIComponent(session.provider.email)}` : "/partner";
 
   return (
     <div className="relative min-h-[100svh] overflow-hidden bg-neutral-900">

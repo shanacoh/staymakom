@@ -16,6 +16,7 @@ import { partnerErrorCode } from "@/lib/partner/api";
 import { usePartner } from "@/lib/partner/context";
 import { formatFieldValue, sectionState } from "@/lib/partner/golive";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
+import { WELCOME_TEXTS } from "@/lib/partner/i18n-welcome";
 import { changedFields } from "@/lib/partner/logic";
 import { canFillSection, isRequested, visibleFields } from "@/lib/partner/offer";
 import { useRequestedFields } from "@/lib/partner/useOffer";
@@ -192,6 +193,7 @@ export function SectionReview({ kind, targetId, section, fields: allFields, note
           ) : (
             <QuietButton onClick={() => setMode("edit")}>{t.propose}</QuietButton>
           )}
+          <span className="self-center text-[12px] text-neutral-500">{WELCOME_TEXTS[lang].editLater}</span>
         </div>
       )}
     </div>
