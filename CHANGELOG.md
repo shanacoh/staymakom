@@ -4,6 +4,17 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 30/11/2026 : Contrat expérience, phrase de signature corrigée
+
+### Ce qui a changé côté code
+- `src/lib/partner/i18n-space.ts` : l'espace partenaire ne promet plus de message WhatsApp le jour de la mise en ligne.
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261130140000_contrat_experience_signature.sql` (appliquée) : version 2 du contrat expérience, en 3 langues. Le dernier paragraphe décrit la signature électronique et le code reçu par email au lieu de la case « J'accepte ». L'ancienne version est conservée.
+
+### Pourquoi ce changement
+- Le contrat décrivait un geste qui n'existe plus. Phrase validée par l'avocat de Shana. Un partenaire ayant signé la version 1 devra signer la nouvelle (seul le compte de test est concerné).
+
 ## 30/11/2026 : Espace partenaire simplifié (un accueil, trois écrans)
 
 ### Ce qui a changé côté code
