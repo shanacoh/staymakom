@@ -8,6 +8,7 @@
 //  - Expériences : prix public du partenaire et commission propre ; le prix fournisseur en découle.
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -106,10 +107,13 @@ export function ProviderGoLiveSection({ provider }: { provider: Provider }) {
         <div>
           <h3 className="text-sm font-semibold text-foreground">Parcours partenaire : du premier lien au go live</h3>
           <p className="text-xs text-muted-foreground">
-            Un seul lien, envoyé par WhatsApp avant ou après signature : il y voit son annonce préparée, où en est son go live et ce
-            qu'il lui reste à faire. Signer et voir ses réservations demandent la connexion par email.
+            Un seul lien, envoyé par WhatsApp : il y découvre STAYMAKOM, nos chiffres, sa fiche et son contrat, qu'il signe avec un code reçu
+            par email. Le suivi ci-dessous, ses réservations et ses dates sont ensuite dans son espace.
           </p>
         </div>
+        <Button type="button" size="sm" variant="outline" asChild>
+          <Link to={`/admin/partenaires/propositions?edit=new&provider=${provider.id}`}>Proposition partenaire</Link>
+        </Button>
         {commissionMissing && (
           <span className="rounded-full border border-destructive/40 px-2.5 py-0.5 text-xs font-semibold text-destructive">Commission à saisir</span>
         )}

@@ -7,10 +7,11 @@
 import type { ReactNode } from "react";
 import HeroSection from "@/components/experience-test/HeroSection";
 import LocationMap from "@/components/experience-test/LocationMap";
-import WhatsIncludedPhotos2 from "@/components/experience-test/WhatsIncludedPhotos2";
+import DOMPurify from "dompurify";
 import EssentialsBlock from "@/components/experience/EssentialsBlock";
 import { usePartner } from "@/lib/partner/context";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
+import { WELCOME_TEXTS } from "@/lib/partner/i18n-welcome";
 import { displayText } from "@/lib/partner/logic";
 
 type Section = "story" | "photos" | "inclusions" | "practical" | "rules";
@@ -18,9 +19,11 @@ type Section = "story" | "photos" | "inclusions" | "practical" | "rules";
 interface Props {
   content: Record<string, unknown>;
   slot: (section: Section) => ReactNode;
+  /** Le choix d'annulation 24 h / 48 h. */
+  cancellation?: ReactNode;
 }
 
-export function ExperiencePreview({ content, slot }: Props) {
+export function ExperiencePreview({ content, slot, cancellation }: Props) {
   const { lang } = usePartner();
   const t = GOLIVE_TEXTS[lang];
   const title = displayText(content, "title", lang);
@@ -48,9 +51,13 @@ export function ExperiencePreview({ content, slot }: Props) {
       {slot("story")}
       {slot("photos")}
 
-      <div className="rounded-[12px] border border-neutral-200 bg-white p-4">
-        <WhatsIncludedPhotos2 experienceId={String(content.id)} lang={lang} longCopy={longCopy} source="standalone" />
-      </div>
+      {longCopy && (
+        <div className="space-y-3 rounded-[12px] border border-neutral-200 bg-white p-4">
+          <h2 className="text-[15px] font-bold text-neutral-900">{WELCOME_TEXTS[lang].programTitle}</h2>
+          <div className="prose prose-sm max-w-none break-words" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(longCopy) }} />
+        </div>
+      )}
+      {/* Ce qui est inclus : ses photos sont dans la partie à relire elle-même. */}
       {slot("inclusions")}
 
       <div className="rounded-[12px] border border-neutral-200 bg-white p-4">
@@ -63,6 +70,7 @@ export function ExperiencePreview({ content, slot }: Props) {
       )}
       {slot("practical")}
       {slot("rules")}
+      {cancellation}
     </div>
   );
 }

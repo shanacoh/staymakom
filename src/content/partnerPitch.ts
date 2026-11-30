@@ -14,9 +14,9 @@ export const PARTNER_PITCH = {
     he: "החוויות שלך,\nלנוסעים הנכונים.",
   },
   slide1Body: {
-    fr: "STAYMAKOM est une plateforme de réservation dédiée à Israël. Nous mettons en valeur des expériences authentiques auprès d'une audience internationale et locale de voyageurs de 28 à 45 ans, en quête de sens et de qualité.",
-    en: "STAYMAKOM is a booking platform dedicated to Israel. We showcase authentic experiences to an international and domestic audience of travelers aged 28 to 45, seeking meaning and quality.",
-    he: "STAYMAKOM היא פלטפורמת הזמנות המוקדשת לישראל. אנחנו מציגים חוויות אותנטיות לקהל בינלאומי ומקומי של נוסעים בגילאי 28 עד 45, שמחפשים משמעות ואיכות.",
+    fr: "STAYMAKOM est une plateforme de réservation dédiée à Israël. Nous mettons en valeur des expériences authentiques auprès d'une audience internationale et locale de voyageurs de 25 à 45 ans, en quête de sens et de qualité.",
+    en: "STAYMAKOM is a booking platform dedicated to Israel. We showcase authentic experiences to an international and domestic audience of travelers aged 25 to 45, seeking meaning and quality.",
+    he: "STAYMAKOM היא פלטפורמת הזמנות המוקדשת לישראל. אנחנו מציגים חוויות אותנטיות לקהל בינלאומי ומקומי של נוסעים בגילאי 25 עד 45, שמחפשים משמעות ואיכות.",
   },
   pill1: { fr: "0 frais", en: "0 fees", he: "ללא עלויות" },
   pill2: { fr: "Deal win-win", en: "Win-win deal", he: "עסקת win-win" },

@@ -36,11 +36,10 @@ export function ContractsCard() {
           {contracts.data!.map((contract) => (
             <li key={contract.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[12px]">
               <span className="text-neutral-700">
-                {contract.kind === "hotel_contract" ? t.contractTitle : base.termsTitle} · {t.acceptedOn(formatPartnerDate(contract.accepted_at, lang))}
+                {t.contractTitle} · {t.acceptedOn(formatPartnerDate(contract.accepted_at, lang))}
                 <span className="text-neutral-400"> · {contract.signer_name}</span>
               </span>
-              {contract.kind === "hotel_contract" &&
-                (contract.has_pdf ? (
+              {(contract.has_pdf ? (
                   <button type="button" onClick={() => download(contract.id)} className="font-medium text-neutral-900 underline underline-offset-4">
                     {t.downloadPdf}
                   </button>

@@ -5,6 +5,8 @@
 // réservations et revenus).
 
 import { createContext, useContext } from "react";
+import { uploadPartnerPhoto } from "./api";
+import { uploadPhotoWithToken } from "./photoUpload";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type {
@@ -15,6 +17,7 @@ import type {
   PartnerExperienceDetail,
   PartnerExperienceSummary,
   PartnerListing,
+  PartnerOffer,
   PartnerRules,
   PartnerSession,
   ProposalType,
@@ -43,6 +46,7 @@ export interface PartnerAccess {
   scope: string;
   session(): Promise<PartnerSession>;
   golive(): Promise<GoLive>;
+  offer(): Promise<PartnerOffer>;
   experiences(): Promise<PartnerExperienceSummary[]>;
   experience(id: string): Promise<PartnerExperienceDetail>;
   listing(kind: ListingKind, id: string): Promise<PartnerListing>;
@@ -53,6 +57,10 @@ export interface PartnerAccess {
   setPublicPrice(experienceId: string, adult: string, child: string): Promise<{ adult: number | null; child: number | null }>;
   setDayContact(experienceId: string, contact: { name: string; phone: string; language: string }): Promise<void>;
   setAvailability(experienceId: string, availability: PartnerAvailability): Promise<PartnerAvailability>;
+  setCancellation(experienceId: string, hours: number): Promise<number>;
+  setPhotosChoice(choice: "later" | "someone_else"): Promise<unknown>;
+  uploadPhoto(providerId: string, file: File): Promise<string>;
+  submitPhotos(kind: ListingKind, id: string, photos: string[]): Promise<string>;
   setLanguage(language: string): Promise<PartnerSession>;
 }
 
@@ -62,6 +70,7 @@ export const accountAccess: PartnerAccess = {
   scope: "account",
   session: () => rpc("partner_session"),
   golive: () => rpc("partner_golive"),
+  offer: () => rpc("partner_offer"),
   experiences: () => rpc("partner_experiences"),
   experience: (id) => rpc("partner_experience", { p_experience_id: id }),
   listing: (kind, id) => rpc("partner_listing", { p_kind: kind, p_target: id }),
@@ -74,6 +83,10 @@ export const accountAccess: PartnerAccess = {
   setDayContact: (id, contact) =>
     rpc("partner_set_day_contact", { p_experience_id: id, p_name: contact.name, p_phone: contact.phone, p_language: contact.language }),
   setAvailability: (id, availability) => rpc("partner_set_availability", { p_experience_id: id, p_availability: availability }),
+  setCancellation: (id, hours) => rpc("partner_set_cancellation", { p_experience_id: id, p_hours: hours }),
+  setPhotosChoice: (choice) => rpc("partner_set_photos_choice", { p_choice: choice }),
+  uploadPhoto: uploadPartnerPhoto,
+  submitPhotos: (kind, id, photos) => rpc("partner_submit_photos", { p_kind: kind, p_target: id, p_photos: photos }),
   setLanguage: (language) => rpc("partner_update_profile", { p_patch: { language } }),
 };
 
@@ -86,6 +99,7 @@ export function linkAccess(token: string): PartnerAccess {
     scope: `link:${token}`,
     session: () => call("session"),
     golive: () => call("golive"),
+    offer: () => call("offer"),
     experiences: () => call("experiences"),
     experience: (id) => call("experience", { id }),
     listing: (kind, id) => call("listing", { kind, id }),
@@ -96,6 +110,10 @@ export function linkAccess(token: string): PartnerAccess {
     setPublicPrice: (id, adult, child) => call("set_public_price", { id, adult, child }),
     setDayContact: (id, contact) => call("set_day_contact", { id, ...contact }),
     setAvailability: (id, availability) => call("set_availability", { id, availability }),
+    setCancellation: (id, hours) => call("set_cancellation", { id, hours }),
+    setPhotosChoice: (choice) => call("set_photos_choice", { choice }),
+    uploadPhoto: (_providerId, file) => uploadPhotoWithToken(token, file),
+    submitPhotos: (kind, id, photos) => call("submit_photos", { kind, id, photos }),
     setLanguage: (language) => call("set_language", { language }),
   };
 }
@@ -105,6 +123,7 @@ export const usePartnerAccess = () => useContext(PartnerAccessContext);
 
 /** Clés de cache des données du parcours, séparées par accès (compte ou lien). */
 export const goliveKeys = {
+  offer: (scope: string) => ["partner", scope, "offer"] as const,
   golive: (scope: string) => ["partner", scope, "golive"] as const,
   listing: (scope: string, kind: ListingKind, id: string) => ["partner", scope, "listing", kind, id] as const,
   experience: (scope: string, id: string) => ["partner", scope, "experience", id] as const,

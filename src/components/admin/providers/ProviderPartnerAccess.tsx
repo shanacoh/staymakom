@@ -78,7 +78,7 @@ export function ProviderPartnerAccess({ provider }: { provider: Provider }) {
         </div>
         {pending > 0 && (
           <Link
-            to="/admin/partenaires/propositions"
+            to="/admin/partenaires/propositions?tab=requests"
             className="rounded-full bg-action px-3 py-1 text-xs font-semibold text-action-foreground hover:bg-action-hover"
           >
             {pending} proposition{pending > 1 ? "s" : ""} à valider

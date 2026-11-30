@@ -10,11 +10,21 @@ import { goliveKeys, usePartnerAccess } from "@/lib/partner/access";
 import { partnerErrorCode, partnerKeys } from "@/lib/partner/api";
 import { usePartner } from "@/lib/partner/context";
 import { changedFields, ownText } from "@/lib/partner/logic";
-import type { PartnerExperienceDetail } from "@/lib/partner/types";
+import { isRequested } from "@/lib/partner/offer";
+import type { PartnerExperienceDetail, RequestedField } from "@/lib/partner/types";
 
 const PRACTICAL_TEXT_FIELDS = ["meeting_point", "address", "access_note", "know_before_you_go", "contingency_note"] as const;
 
-export function QuestionnaireSection({ experience }: { experience: PartnerExperienceDetail }) {
+interface Props {
+  experience: PartnerExperienceDetail;
+  /** Ce qu'on demande de remplir (lien) ; null = tout. */
+  requested?: RequestedField[] | null;
+}
+
+export function QuestionnaireSection({ experience, requested = null }: Props) {
+  const all = requested === null;
+  const askMeeting = isRequested(requested, "meeting_point");
+  const askAddress = isRequested(requested, "address");
   const { t, lang } = usePartner();
   const access = usePartnerAccess();
   const queryClient = useQueryClient();
@@ -78,7 +88,7 @@ export function QuestionnaireSection({ experience }: { experience: PartnerExperi
     <div className="space-y-3">
       <Hint>{t.qIntro}</Hint>
 
-      {experience.is_primary && (
+      {experience.is_primary && isRequested(requested, "day_contact") && (
         <Card className="space-y-3">
           <div>
             <SectionTitle>{t.qDayContactTitle}</SectionTitle>
@@ -110,13 +120,13 @@ export function QuestionnaireSection({ experience }: { experience: PartnerExperi
         </Card>
       )}
 
-      <Card className="space-y-3">
+      {(askMeeting || askAddress) && <Card className="space-y-3">
         {pending && <Notice>{t.proposalPendingNotice}</Notice>}
-        <TextAreaField label={t.qMeetingPoint} placeholder={t.qMeetingPointHint} rows={2} value={form.meeting_point} onChange={set("meeting_point")} />
+        {askMeeting && <TextAreaField label={t.qMeetingPoint} placeholder={t.qMeetingPointHint} rows={2} value={form.meeting_point} onChange={set("meeting_point")} />}
         {/* Adresse et minutes d'avance sur la même ligne : deux champs courts. */}
-        <div className="grid grid-cols-[1fr_7rem] gap-3">
-          <TextField label={t.qAddress} value={form.address} onChange={set("address")} />
-          <TextField
+        <div className={askMeeting && askAddress ? "grid grid-cols-[1fr_7rem] gap-3" : "space-y-3"}>
+          {askAddress && <TextField label={t.qAddress} value={form.address} onChange={set("address")} />}
+          {askMeeting && <TextField
             label={t.qArrive}
             type="number"
             inputMode="numeric"
@@ -125,18 +135,18 @@ export function QuestionnaireSection({ experience }: { experience: PartnerExperi
             dir="ltr"
             value={form.arrive_minutes_before}
             onChange={set("arrive_minutes_before")}
-          />
+          />}
         </div>
         {/* Les aides sont dans les cases (texte gris) : pas une ligne de plus sous chaque champ. */}
-        <TextAreaField label={t.qAccess} placeholder={t.qAccessHint} rows={2} value={form.access_note} onChange={set("access_note")} />
-        <TextAreaField label={t.qKnow} placeholder={t.qKnowHint} rows={2} value={form.know_before_you_go} onChange={set("know_before_you_go")} />
-        <TextAreaField label={t.qContingency} placeholder={t.qContingencyHint} rows={2} value={form.contingency_note} onChange={set("contingency_note")} />
+        {askMeeting && <TextAreaField label={t.qAccess} placeholder={t.qAccessHint} rows={2} value={form.access_note} onChange={set("access_note")} />}
+        {all && <TextAreaField label={t.qKnow} placeholder={t.qKnowHint} rows={2} value={form.know_before_you_go} onChange={set("know_before_you_go")} />}
+        {all && <TextAreaField label={t.qContingency} placeholder={t.qContingencyHint} rows={2} value={form.contingency_note} onChange={set("contingency_note")} />}
         <div className="flex justify-end">
           <PrimaryButton busy={sending} onClick={submit}>
             {t.qSubmit}
           </PrimaryButton>
         </div>
-      </Card>
+      </Card>}
     </div>
   );
 }

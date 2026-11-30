@@ -7,14 +7,9 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { partnerCorsHeaders, partnerLang } from "../_shared/partner/email.ts";
-import { partnerLoginPageUrl, sendPartnerAccessEmail } from "../_shared/partner/access.ts";
+import { ensurePartnerAccount, PARTNER_ACCOUNT_REFUSALS, partnerLoginPageUrl, sendPartnerAccessEmail } from "../_shared/partner/access.ts";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const REFUSALS: Record<string, string> = {
-  role_conflict: "Cette adresse est déjà celle d'un compte admin ou hôtelier : elle ne peut pas devenir un compte partenaire.",
-  already_linked_to_another_provider: "Cette adresse est déjà reliée à un autre prestataire.",
-};
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = partnerCorsHeaders(req);
@@ -55,36 +50,9 @@ Deno.serve(async (req: Request) => {
     }
 
     // Le compte : celui qui existe déjà pour cet email, sinon un nouveau (sans mot de passe).
-    const { data: existingId, error: findError } = await supabase.rpc("admin_find_user_id_by_email", { p_email: email });
-    if (findError) throw findError;
-    let userId: string | null = existingId ?? null;
-    if (!userId) {
-      const lang = partnerLang(provider.language);
-      const { data: created, error: createError } = await supabase.auth.admin.createUser({
-        email,
-        email_confirm: true,
-        user_metadata: {
-          role: "partner",
-          display_name: provider.contact_name || provider.name,
-          // Le profil ne connaît que « en » et « he ».
-          locale: lang === "he" ? "he" : "en",
-        },
-      });
-      if (createError || !created?.user) throw createError ?? new Error("Création du compte impossible");
-      userId = created.user.id;
-    }
-
-    const { error: linkError } = await supabase.rpc("admin_link_partner_user", {
-      p_provider_id: provider.id,
-      p_user_id: userId,
-      p_email: email,
-      p_invited_by: caller.id,
-    });
-    if (linkError) {
-      const refusal = Object.keys(REFUSALS).find((code) => linkError.message?.includes(code));
-      if (refusal) return json({ error: REFUSALS[refusal] }, 409);
-      throw linkError;
-    }
+    const account = await ensurePartnerAccount(supabase, provider, email, caller.id);
+    if ("refusal" in account) return json({ error: PARTNER_ACCOUNT_REFUSALS[account.refusal] }, 409);
+    const { userId } = account;
 
     const sent = await sendPartnerAccessEmail(supabase, {
       kind: "invite",

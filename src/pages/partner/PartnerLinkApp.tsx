@@ -1,29 +1,36 @@
-// L'espace partenaire ouvert par le lien personnel (/partner/link/<jeton>), sans compte.
-// Il permet de voir son go live et l'aperçu de son annonce, de confirmer ou proposer une
-// modification, de remplir ses infos pratiques, ses règles et ses dates. Signer, voir ses
-// réservations et ses revenus demandent la connexion par lien magique (la base le garantit : le lien
-// n'ouvre aucune de ces fonctions).
+// L'espace partenaire ouvert par le lien personnel (/partner/link/<jeton>), sans compte : l'accueil à
+// quatre bulles (découvrir, chiffres, fiche, contrat) et les écrans qu'elles ouvrent. Il permet de voir
+// sa fiche, confirmer ou proposer une modification, remplir ce qu'on lui demande, et lire son contrat.
+// Signer demande un code reçu par email, qui ouvre une vraie session (la base le garantit : le lien
+// seul ne signe pas et n'ouvre ni réservations ni revenus).
 
 import { lazy, Suspense, useEffect, useMemo } from "react";
-import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PageLoader } from "@/components/partner/ui";
 import { PartnerShell } from "@/components/partner/PartnerShell";
-import { GoLiveSection } from "@/components/partner/golive/GoLiveSection";
 import { goliveKeys, linkAccess, PartnerAccessContext } from "@/lib/partner/access";
-import { usePartner, usePartnerSession } from "@/lib/partner/context";
+import { usePartner } from "@/lib/partner/context";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
 import type { PartnerSession } from "@/lib/partner/types";
 
+const WelcomeHome = lazy(() => import("./welcome/WelcomeHome"));
+const DiscoverPage = lazy(() => import("./welcome/DiscoverPage"));
+const NumbersPage = lazy(() => import("./welcome/NumbersPage"));
+const ListingsPage = lazy(() => import("./welcome/ListingsPage"));
+const ContractPage = lazy(() => import("./welcome/ContractPage"));
 const PartnerListingPage = lazy(() => import("./golive/PartnerListingPage"));
 const PartnerRulesPage = lazy(() => import("./golive/PartnerRulesPage"));
 const PartnerPracticalPage = lazy(() => import("./golive/PartnerPracticalPage"));
 const PartnerAvailabilityPage = lazy(() => import("./golive/PartnerAvailabilityPage"));
 
-/** L'accueil du lien : la page partenaire (bandeau photo, go live, présentation). */
-function LinkHome() {
-  const session = usePartnerSession();
-  return <GoLiveSection session={session} />;
+/** Les écrans derrière les bulles gardent l'en-tête de l'espace. */
+function ShellLayout() {
+  return (
+    <PartnerShell linkMode>
+      <Outlet />
+    </PartnerShell>
+  );
 }
 
 /**
@@ -58,18 +65,22 @@ export default function PartnerLinkApp({ onSession }: { onSession: (session: Par
 
   return (
     <PartnerAccessContext.Provider value={access}>
-      <PartnerShell linkMode>
-        <Suspense fallback={<PageLoader label={t.loading} />}>
-          <Routes>
-            <Route index element={<LinkHome />} />
+      <Suspense fallback={<PageLoader label={t.loading} />}>
+        <Routes>
+          <Route index element={<WelcomeHome />} />
+          <Route element={<ShellLayout />}>
+            <Route path="discover" element={<DiscoverPage />} />
+            <Route path="numbers" element={<NumbersPage />} />
+            <Route path="listings" element={<ListingsPage />} />
+            <Route path="contract" element={<ContractPage token={token} />} />
             <Route path="listing/:kind/:id" element={<PartnerListingPage />} />
             <Route path="rules/:id" element={<PartnerRulesPage />} />
             <Route path="practical/:id" element={<PartnerPracticalPage />} />
             <Route path="availability/:id" element={<PartnerAvailabilityPage />} />
-            <Route path="*" element={<Navigate to={access.base} replace />} />
-          </Routes>
-        </Suspense>
-      </PartnerShell>
+          </Route>
+          <Route path="*" element={<Navigate to={access.base} replace />} />
+        </Routes>
+      </Suspense>
     </PartnerAccessContext.Provider>
   );
 }

@@ -20,6 +20,8 @@ interface ProviderPickerProps {
   disabled?: boolean;
   /** Version serrée, pour une cellule de tableau. */
   compact?: boolean;
+  /** Faux quand la création se fait ailleurs sur l'écran. */
+  allowCreate?: boolean;
   /** Affiche le lien « Voir la fiche » sous le champ. */
   showLink?: boolean;
   className?: string;
@@ -34,6 +36,7 @@ export function ProviderPicker({
   placeholder = "Choisir un prestataire",
   disabled,
   compact,
+  allowCreate = true,
   showLink = true,
   className,
   "aria-label": ariaLabel,
@@ -86,8 +89,8 @@ export function ProviderPicker({
                     </CommandItem>
                   ))}
                 </CommandGroup>
-                <CommandSeparator />
-                <CommandGroup forceMount>
+                {allowCreate && <CommandSeparator />}
+                {allowCreate && <CommandGroup forceMount>
                   <CommandItem
                     forceMount
                     value="creer-un-prestataire"
@@ -100,7 +103,7 @@ export function ProviderPicker({
                     <Plus className="h-3.5 w-3.5" />
                     Créer un prestataire{search.trim() && ` « ${search.trim()} »`}
                   </CommandItem>
-                </CommandGroup>
+                </CommandGroup>}
               </CommandList>
             </Command>
           </PopoverContent>

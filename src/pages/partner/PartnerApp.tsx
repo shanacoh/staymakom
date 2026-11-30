@@ -32,6 +32,7 @@ const PartnerBookings = lazy(() => import("./PartnerBookings"));
 const PartnerRevenue = lazy(() => import("./PartnerRevenue"));
 const PartnerReviews = lazy(() => import("./PartnerReviews"));
 const PartnerProfile = lazy(() => import("./PartnerProfile"));
+const PartnerPhotosPage = lazy(() => import("./PartnerPhotosPage"));
 const PartnerLinkApp = lazy(() => import("./PartnerLinkApp"));
 const PartnerListingPage = lazy(() => import("./golive/PartnerListingPage"));
 const PartnerRulesPage = lazy(() => import("./golive/PartnerRulesPage"));
@@ -122,7 +123,16 @@ export default function PartnerApp() {
   const t = context.t;
 
   let content: JSX.Element;
-  if (linkToken) {
+  if (location.pathname.startsWith("/partner/photos/")) {
+    // Le lien de dépôt transféré : des photos, rien d'autre.
+    content = (
+      <Suspense fallback={<PageLoader label={t.loading} />}>
+        <Routes>
+          <Route path="photos/:token" element={<PartnerPhotosPage />} />
+        </Routes>
+      </Suspense>
+    );
+  } else if (linkToken) {
     content = (
       <Suspense fallback={<PageLoader label={t.loading} />}>
         <Routes>

@@ -4,18 +4,21 @@
 // Les règles et les infos pratiques s'éditent sur leur propre écran (appliquées directement pour les
 // règles, le contact du jour J et le prix public).
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { PhotosRequest } from "@/components/partner/golive/PhotosRequest";
 import { Hint, Notice, Pill, PrimaryButton, QuietButton, TextAreaField, TextField } from "@/components/partner/ui";
 import { cn } from "@/lib/utils";
 import { goliveKeys, usePartnerAccess } from "@/lib/partner/access";
 import { partnerErrorCode } from "@/lib/partner/api";
 import { usePartner } from "@/lib/partner/context";
-import { formatFieldValue, NOTE_SECTIONS, sectionState } from "@/lib/partner/golive";
+import { formatFieldValue, sectionState } from "@/lib/partner/golive";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
 import { changedFields } from "@/lib/partner/logic";
+import { canFillSection, isRequested, visibleFields } from "@/lib/partner/offer";
+import { useRequestedFields } from "@/lib/partner/useOffer";
 import type { ListingField, ListingKind } from "@/lib/partner/types";
 
 const STORY_FIELDS = ["title", "subtitle", "long_copy", "duration"] as const;
@@ -26,12 +29,18 @@ interface Props {
   section: string;
   fields: ListingField[];
   notePending: boolean;
+  /** Ce dont parle cette partie (photos...), montré dedans, au-dessus des boutons. */
+  media?: ReactNode;
 }
 
-export function SectionReview({ kind, targetId, section, fields, notePending }: Props) {
+export function SectionReview({ kind, targetId, section, fields: allFields, notePending, media }: Props) {
   const { t: base, lang } = usePartner();
   const t = GOLIVE_TEXTS[lang];
   const access = usePartnerAccess();
+  // Dans le lien (avant signature), on ne montre vides que les champs qu'on lui demande.
+  const requested = useRequestedFields();
+  const light = access.mode === "link";
+  const fields = visibleFields(allFields, requested ?? null);
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"idle" | "edit">("idle");
   const [busy, setBusy] = useState(false);
@@ -96,12 +105,15 @@ export function SectionReview({ kind, targetId, section, fields, notePending }: 
 
   // Où mène « Proposer une modification » : un écran dédié, ou un formulaire ici même.
   const editScreen =
-    kind === "experience" && section === "rules"
+    kind === "experience" && section === "rules" && canFillSection(section, requested ?? null)
       ? { to: `${access.base}/rules/${targetId}`, label: t.editRules }
-      : kind === "experience" && section === "practical"
+      : kind === "experience" && section === "practical" && canFillSection(section, requested ?? null)
         ? { to: `${access.base}/practical/${targetId}`, label: t.editPractical }
         : null;
-  const useNote = kind === "hotel" || NOTE_SECTIONS.has(section);
+  const useNote = kind === "hotel" || section !== "story";
+  const askPhotos = section === "photos" && requested !== undefined && isRequested(requested, "photos");
+
+  if (requested === undefined || fields.length === 0) return null;
 
   return (
     <div className="space-y-3 rounded-[12px] border border-neutral-200 bg-white p-4" dir={lang === "he" ? "rtl" : "ltr"}>
@@ -112,24 +124,27 @@ export function SectionReview({ kind, targetId, section, fields, notePending }: 
         </Pill>
       </div>
 
-      <ul className="divide-y divide-neutral-100">
+      {media}
+
+      {!media && <ul className="divide-y divide-neutral-100">
         {fields.map((field) => (
           <li key={field.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 text-[12px]">
             <span className="min-w-0 flex-1">
               <span className="font-medium text-neutral-900">{t.fields[field.key] ?? field.key}</span>
               <span className="block truncate text-neutral-500">{formatFieldValue(field, t, base.weekdaysLong)}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-neutral-500">
+            {!light && (<span className="flex shrink-0 items-center gap-1.5 text-[11px] text-neutral-500">
               <span>{field.source === "partner" ? t.sourcePartner : t.sourceTeam}</span>
               <span aria-hidden>·</span>
               <span className={cn(field.state === "confirmed" ? "font-semibold text-neutral-900" : "text-neutral-500")}>
                 {field.state === "confirmed" ? t.stateConfirmed : field.state === "to_fill" ? t.stateToFill : t.stateToConfirm}
               </span>
-            </span>
+            </span>)}
           </li>
         ))}
-      </ul>
+      </ul>}
 
+      {askPhotos && <PhotosRequest kind={kind} targetId={targetId} />}
       {notePending && <Notice>{t.notePending}</Notice>}
 
       {mode === "edit" && useNote && (

@@ -13,12 +13,15 @@ import { partnerErrorCode } from "@/lib/partner/api";
 import { usePartner } from "@/lib/partner/context";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
 import { displayText } from "@/lib/partner/logic";
+import { isRequested } from "@/lib/partner/offer";
+import { useRequestedFields } from "@/lib/partner/useOffer";
 
 export default function PartnerPracticalPage() {
   const { id = "" } = useParams();
   const { t: base, lang } = usePartner();
   const t = GOLIVE_TEXTS[lang];
   const access = usePartnerAccess();
+  const requested = useRequestedFields();
   const experience = useQuery({
     queryKey: goliveKeys.experience(access.scope, id),
     queryFn: () => access.experience(id),
@@ -35,7 +38,7 @@ export default function PartnerPracticalPage() {
       <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden /> {base.tabHome}
     </Link>
   );
-  if (experience.isLoading || listing.isLoading) return <PageLoader label={base.loading} />;
+  if (experience.isLoading || listing.isLoading || requested === undefined) return <PageLoader label={base.loading} />;
   if (!experience.data || !listing.data) {
     return (
       <>
@@ -52,8 +55,8 @@ export default function PartnerPracticalPage() {
       <h1 className="text-[17px] font-semibold tracking-tight">
         {t.practicalTitle} · {displayText(experience.data, "title", lang) || experience.data.slug}
       </h1>
-      <PublicPriceCard experienceId={id} adult={price.adult ?? null} child={price.child ?? null} currency={String(listing.data.content.currency ?? "ILS")} />
-      <QuestionnaireSection key={`q-${lang}`} experience={experience.data} />
+      {isRequested(requested, "public_price") && <PublicPriceCard experienceId={id} adult={price.adult ?? null} child={price.child ?? null} currency={String(listing.data.content.currency ?? "ILS")} />}
+      <QuestionnaireSection key={`q-${lang}`} experience={experience.data} requested={requested} />
     </>
   );
 }

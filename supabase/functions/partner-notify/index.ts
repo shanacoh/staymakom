@@ -107,7 +107,7 @@ async function notifyProposalCreated(supabase: any, id: string) {
       { label: "Envoyée", value: proposal.via_link ? "depuis le lien partenaire (sans compte)" : "" },
       { label: "Message du prestataire", value: proposal.note ?? "" },
     ],
-    cta: { label: "Voir la proposition", url: `${PARTNER_SITE_URL}/admin/partenaires/propositions` },
+    cta: { label: "Voir la proposition", url: `${PARTNER_SITE_URL}/admin/partenaires/propositions?tab=requests` },
     contact: "Email interne envoyé par l'espace partenaire.",
   });
   const sent = await sendPartnerEmail([TEAM_EMAIL], `Proposition partenaire : ${providerName} (${typeLabel})`, html);

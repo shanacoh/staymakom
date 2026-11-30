@@ -9,7 +9,7 @@ import { Card, Hint, Pill, PrimaryButton, SectionTitle, SelectField, TextField }
 import { fetchPartnerUsers, partnerKeys, updatePartnerProfile } from "@/lib/partner/api";
 import { usePartner, usePartnerSession } from "@/lib/partner/context";
 import { formatPartnerDate } from "@/lib/partner/i18n";
-import { termsText } from "./PartnerOnboarding";
+import { contractTemplate, renderContract } from "@/components/partner/golive/ContractSign";
 import { ContractsCard } from "@/components/partner/golive/ContractsCard";
 
 export default function PartnerProfile() {
@@ -131,7 +131,7 @@ export default function PartnerProfile() {
         </div>
         {showTerms && (
           <div className="max-h-[50vh] overflow-y-auto whitespace-pre-line rounded-[9px] border border-neutral-200 bg-neutral-50 p-3 text-[12px] leading-relaxed text-neutral-800">
-            {termsText(terms, lang)}
+            {renderContract(contractTemplate(terms, lang), { ...session.contract_variables })}
           </div>
         )}
       </Card>

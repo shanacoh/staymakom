@@ -1,4 +1,4 @@
-// Le PDF du contrat hôtel signé : texte tel que signé, signatures STAYMAKOM et hôtel côte à côte,
+// Le PDF du contrat signé : texte tel que signé, signatures STAYMAKOM et partenaire côte à côte,
 // trace de la signature électronique. Les lettres hébraïques sont écrites avec Noto Sans Hebrew,
 // le reste avec Helvetica, et chaque ligne est remise dans l'ordre d'affichage (droite-à-gauche pour
 // une ligne en hébreu, alignée à droite). Sans police hébraïque disponible, une lettre hébraïque est
@@ -12,6 +12,7 @@ export interface ContractAcceptance {
   id: string;
   user_id: string | null;
   version: number;
+  kind?: string;
   signer_name: string;
   signer_title: string | null;
   signature_data: string | null;
@@ -148,19 +149,19 @@ export async function buildContractPdf(input: ContractPdfInput): Promise<Uint8Ar
   };
 
   write("STAYMAKOM", { fonts: bold, s: 18, color: BRAND });
-  write("Hotel Partner Agreement", { fonts: bold, s: 13 });
+  write(a.kind === "hotel_contract" ? "Hotel Partner Agreement" : "Partner Agreement", { fonts: bold, s: 13 });
   write(`Contract version ${a.version} · Reference ${a.id}`, { s: 9, color: GREY });
   y -= 8;
   write(a.rendered_text ?? "");
   y -= 16;
 
-  // Signatures côte à côte : STAYMAKOM à gauche, l'hôtel à droite.
+  // Signatures côte à côte : STAYMAKOM à gauche, le partenaire à droite.
   newPageIfNeeded(170);
   const colWidth = width / 2 - 10;
   const right = margin + colWidth + 20;
   const top = y;
   drawLine(page, "For STAYMAKOM", { x: margin, y: top, width: colWidth, size, fonts: bold, color: INK, align: "left" });
-  drawLine(page, `For ${a.contract_variables?.hotel_name ?? "the hotel"}`, { x: right, y: top, width: colWidth, size, fonts: bold, color: INK, align: "left" });
+  drawLine(page, `For ${a.contract_variables?.hotel_name ?? "the partner"}`, { x: right, y: top, width: colWidth, size, fonts: bold, color: INK, align: "left" });
 
   const drawSignature = async (bytes: Uint8Array | null | undefined, x: number) => {
     if (!bytes) return;
@@ -180,7 +181,7 @@ export async function buildContractPdf(input: ContractPdfInput): Promise<Uint8Ar
   write("Electronic signature record", { fonts: bold, s: 10 });
   for (const line of [
     `Signed at: ${a.accepted_at} (UTC)`,
-    `Signer: ${a.signer_name}${a.signer_title ? `, ${a.signer_title}` : ""} · declared authorized to sign on behalf of the hotel`,
+    `Signer: ${a.signer_name}${a.signer_title ? `, ${a.signer_title}` : ""} · declared authorized to sign on behalf of the partner`,
     `User account: ${a.user_id ?? "-"}`,
     `IP address: ${a.ip_address ?? "-"}`,
     `Browser: ${a.user_agent ?? "-"}`,

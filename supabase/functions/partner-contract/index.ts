@@ -1,8 +1,8 @@
-// partner-contract — le PDF du contrat hôtel signé en ligne.
+// partner-contract : le PDF du contrat signé en ligne (hôtel ou expérience).
 //
-// Deux actions, réservées à l'hôtel qui a signé (connecté) et aux admins :
+// Deux actions, réservées au partenaire qui a signé (connecté) et aux admins :
 //  - finalize : génère le PDF du contrat rempli (texte tel que signé, signature STAYMAKOM déposée une
-//    fois dans le back-office, signature de l'hôtel, trace : version, date et heure, nom, fonction,
+//    fois dans le back-office, signature du partenaire, trace : version, date et heure, nom, fonction,
 //    utilisateur, IP, navigateur), le range dans le stockage privé `partner-contracts`, puis l'envoie
 //    par email aux deux parties. Sans effet si c'est déjà fait (on peut le rappeler sans risque).
 //  - download : une adresse de téléchargement valable 10 minutes.
@@ -18,6 +18,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildContractPdf, type ContractAcceptance } from "./pdf.ts";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { partnerCorsHeaders, partnerLang, renderPartnerEmail, sendPartnerEmail, PARTNER_SPACE_URL } from "../_shared/partner/email.ts";
+import { teamRecipients } from "../_shared/partner/team.ts";
 
 const BUCKET = "partner-contracts";
 const STAYMAKOM_SIGNATURE = "staymakom/signature.png";
@@ -57,19 +58,6 @@ async function buildPdf(supabase: Client, a: ContractAcceptance): Promise<Uint8A
   });
 }
 
-/** L'adresse de l'équipe : le réglage du serveur, sinon les comptes admin. */
-async function teamRecipients(supabase: Client): Promise<string[]> {
-  const configured = Deno.env.get("PARTNER_TEAM_EMAIL");
-  if (configured) return [configured];
-  const { data: admins } = await supabase.from("user_roles").select("user_id").eq("role", "admin").limit(5);
-  const emails: string[] = [];
-  for (const row of admins ?? []) {
-    const { data } = await supabase.auth.admin.getUserById(row.user_id);
-    if (data?.user?.email) emails.push(data.user.email);
-  }
-  return emails;
-}
-
 Deno.serve(async (req: Request) => {
   const corsHeaders = partnerCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -91,9 +79,9 @@ Deno.serve(async (req: Request) => {
       .select("id, provider_id, user_id, version, kind, signer_name, signer_title, signature_data, accepted_at, ip_address, user_agent, commission_snapshot, contract_variables, rendered_text, contract_pdf_path, contract_emailed_at")
       .eq("id", body.acceptance_id)
       .maybeSingle();
-    if (!acceptance || acceptance.kind !== "hotel_contract") return json({ error: "Contrat introuvable" }, 404);
+    if (!acceptance || !acceptance.signature_data) return json({ error: "Contrat introuvable" }, 404);
 
-    // Seuls l'hôtel concerné (un de ses utilisateurs) et les admins y ont accès.
+    // Seuls le partenaire concerné (un de ses utilisateurs) et les admins y ont accès.
     const [{ data: link }, { data: admin }] = await Promise.all([
       supabase.from("provider_users").select("id").eq("user_id", user.id).eq("provider_id", acceptance.provider_id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle(),
@@ -126,7 +114,7 @@ Deno.serve(async (req: Request) => {
       bytes = new Uint8Array(await file.arrayBuffer());
     }
 
-    // L'email part aux deux parties : l'hôtel (contact principal et signataire) et l'équipe.
+    // L'email part aux deux parties : le partenaire (contact principal et signataire) et l'équipe.
     const { data: provider } = await supabase.from("providers").select("name, email, language").eq("id", acceptance.provider_id).maybeSingle();
     const lang = partnerLang(provider?.language);
     const texts = {
@@ -134,12 +122,12 @@ Deno.serve(async (req: Request) => {
       fr: { banner: "Contrat signé", intro: "Merci. Votre contrat partenaire STAYMAKOM est signé. Le PDF signé est en pièce jointe ; il est aussi disponible dans votre espace partenaire.", cta: "Ouvrir mon espace partenaire", contact: "Une question ? Répondez à cet email, l'équipe STAYMAKOM vous répond." },
       he: { banner: "החוזה נחתם", intro: "תודה. חוזה השותפות שלכם עם STAYMAKOM נחתם. ה-PDF החתום מצורף, והוא זמין גם באזור השותפים שלכם.", cta: "לפתוח את אזור השותפים", contact: "שאלות? השיבו למייל הזה, צוות STAYMAKOM יענה לכם." },
     }[lang];
-    const hotelName = acceptance.contract_variables?.hotel_name ?? provider?.name ?? "";
+    const partnerName = acceptance.contract_variables?.hotel_name || provider?.name || "";
     const html = renderPartnerEmail({
       lang,
       eyebrow: "STAYMAKOM",
       banner: texts.banner,
-      bannerSub: hotelName,
+      bannerSub: partnerName,
       intro: texts.intro,
       rows: [
         { label: "Signer", value: `${acceptance.signer_name}${acceptance.signer_title ? `, ${acceptance.signer_title}` : ""}` },
@@ -154,7 +142,7 @@ Deno.serve(async (req: Request) => {
       : { data: null };
     const partnerRecipients = [...new Set([provider?.email, signer?.email].filter((e): e is string => !!e).map((e) => e.toLowerCase()))];
     const attachment = [{ filename: `STAYMAKOM-contract-${acceptance.id.slice(0, 8)}.pdf`, content: encodeBase64(bytes) }];
-    const subject = `STAYMAKOM · ${texts.banner} · ${hotelName}`;
+    const subject = `STAYMAKOM · ${texts.banner} · ${partnerName}`;
     const sentPartner = partnerRecipients.length > 0 ? await sendPartnerEmail(partnerRecipients, subject, html, attachment) : { ok: false };
     const team = await teamRecipients(supabase);
     const sentTeam = team.length > 0 ? await sendPartnerEmail(team, `[Back-office] ${subject}`, html, attachment) : { ok: false };

@@ -214,7 +214,9 @@ begin
   exception when others then
     out := out || format(E'\n[5bis] réservations bloquées tant que non ré-acceptées (%s) : OK', sqlerrm);
   end;
-  r := public.partner_accept_terms((r->'terms'->>'current_version')::int, 'Test Citrus');
+  r := public.partner_sign_contract((r->'terms'->>'current_version')::int, 'Test Citrus', 'Owner',
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', true,
+    '{"company":"Citrus Test Ltd","registration_number":"515000001","address":"1 Orchard Road"}'::jsonb);
   cur_role := current_setting('role');
   perform set_config('role', 'postgres', true);
     select a.commission_snapshot->>'value' = '20' into ok from public.partner_terms_acceptances a where a.provider_id = c_provider order by a.accepted_at desc limit 1;
@@ -281,7 +283,7 @@ begin
   update public.partner_terms_versions
   set text_en = 'HOTEL AGREEMENT between STAYMAKOM and {{company}} ({{registration_number}}), {{address}}, for {{hotel_name}}. Commission: {{commission}}. Signed by {{signatory_name}}, {{signatory_title}}, on {{date}}.',
       published_at = now()
-  where kind = 'hotel_contract' and published_at is null
+  where kind = 'hotel_contract'
   returning version into hotel_version;
   update public.providers set hotel_agreement_at = now() where id = h_provider;
 

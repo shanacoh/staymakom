@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { initialCancellation } from "@/components/partner/golive/CancellationChoice";
 import { Card, Empty, Hint, Notice, PageLoader, PrimaryButton, SectionTitle, TextAreaField, TextField } from "@/components/partner/ui";
 import { cn } from "@/lib/utils";
 import { goliveKeys, usePartnerAccess } from "@/lib/partner/access";
@@ -64,7 +65,9 @@ function RulesForm({ experienceId, listing }: { experienceId: string; listing: P
   const [closed, setClosed] = useState<number[]>(closedDaysOf(((c.available_days as number[] | null) ?? [1, 2, 3, 4, 5, 6, 7]).map(Number)));
   const [privateOnly, setPrivateOnly] = useState(Boolean(c.private_groups_only));
   const [know, setKnow] = useState(displayText(c, "know_before_you_go", lang));
-  const [hours, setHours] = useState<24 | 48>(c.free_cancellation_hours === 24 ? 24 : 48);
+  const [hours, setHours] = useState<24 | 48>(
+    initialCancellation(c.free_cancellation_hours, listing.fields.some((f) => f.key === "free_cancellation_hours" && f.source === "partner")),
+  );
   const [busy, setBusy] = useState(false);
 
   const minN = Number(min);
@@ -147,7 +150,7 @@ function RulesForm({ experienceId, listing }: { experienceId: string; listing: P
 
       <Card className="space-y-2">
         <SectionTitle>{t.cancelTitle}</SectionTitle>
-        {([48, 24] as const).map((value) => (
+        {([24, 48] as const).map((value) => (
           <label key={value} className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-neutral-900">
             <input
               type="radio"

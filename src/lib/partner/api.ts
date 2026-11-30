@@ -46,10 +46,8 @@ export const partnerKeys = {
 export const fetchPartnerSession = () => call<PartnerSession>("partner_session");
 export const updatePartnerProfile = (patch: PartnerProfilePatch) =>
   call<PartnerSession>("partner_update_profile", { p_patch: patch });
-export const acceptPartnerTerms = (version: number, signerName: string) =>
-  call<PartnerSession>("partner_accept_terms", { p_version: version, p_signer_name: signerName });
 
-// ── Contrat hôtel (compte obligatoire : jamais par le lien) ─────────────────────────────────────
+// ── Contrat (compte obligatoire : jamais par le lien seul) ─────────────────────────────────────
 
 export const signPartnerContract = (params: {
   version: number;
@@ -57,7 +55,8 @@ export const signPartnerContract = (params: {
   signerTitle: string;
   signature: string;
   authorized: boolean;
-  company: { company: string; registration_number: string; address: string };
+  /** `lang` : la langue du contrat signé (expériences). */
+  company: { company: string; registration_number: string; address: string; lang?: string; cancellation?: Record<string, number> };
 }) =>
   call<{ acceptance_id: string; session: PartnerSession }>("partner_sign_contract", {
     p_version: params.version,
@@ -130,6 +129,25 @@ export async function signInWithPartnerToken(tokenHash: string): Promise<void> {
   if (!first.error) return;
   // Selon la version du service de connexion, le même jeton se présente sous le type « email ».
   const second = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
+  if (second.error) throw second.error;
+}
+
+/** Le code de signature envoyé à l'email de la fiche (ou à celui saisi si la fiche n'en a pas). */
+export async function requestPartnerSignCode(params: {
+  token: string;
+  email: string;
+  lang: string;
+}): Promise<{ email?: string; already_sent?: boolean; error?: string }> {
+  const { data, error } = await supabase.functions.invoke("partner-sign-code", { body: params });
+  if (error) throw error;
+  return data ?? {};
+}
+
+/** Échange le code reçu par email contre une session. */
+export async function signInWithPartnerCode(email: string, code: string): Promise<void> {
+  const first = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (!first.error) return;
+  const second = await supabase.auth.verifyOtp({ email, token: code, type: "magiclink" });
   if (second.error) throw second.error;
 }
 

@@ -4,6 +4,35 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 30/11/2026 : Proposition partenaire, du premier contact au contrat signé
+
+### Ce qui a changé côté code
+- `src/pages/admin/PartnerProposals.tsx` (refait) : la page a deux onglets, « Propositions envoyées » (nouveau) et « Modifications demandées » (l'ancienne boîte), plus un bouton « Textes des contrats ». Nouveau bouton « + Nouvelle proposition ».
+- `src/components/admin/partners/OfferForm.tsx`, `OfferListingPicker.tsx`, `OfferList.tsx` (créés) : choisir ou créer le partenaire, choisir ou créer les fiches (brouillon), cocher ce qu'on demande, mot personnel ; liste avec l'état, le lien, le message WhatsApp, archivage récupérable.
+- `src/lib/partnerAdmin/offers.ts` (règles, testées) et `offersApi.ts` (appels) (créés). `ProviderPicker` : la création peut être masquée. Fiche prestataire : bouton « Proposition partenaire ».
+- `src/pages/partner/welcome/*` (créés) et `PartnerLinkApp.tsx` (refait) : le lien partenaire ouvre un seul écran à quatre bulles (découvrir STAYMAKOM, nos chiffres, ma fiche, mon contrat). Le suivi en étapes n'est plus que dans l'espace, après connexion.
+- `src/components/partner/golive/ContractSign.tsx` : un seul écran de signature pour tous (texte du contrat d'abord, infos légales obligatoires, signature au doigt) ; `SignCodeCard.tsx` (créé) : le code reçu par email. `PartnerOnboarding.tsx` (simplifié) : même écran pour un partenaire connecté.
+- `src/lib/partner/offer.ts` (testé), `useOffer.ts`, `i18n-welcome.ts` (créés) : champs demandés, textes FR / EN / HE (hébreu à faire relire). `SectionReview`, `PartnerListingPage`, `PartnerPracticalPage`, `QuestionnaireSection` : dans le lien, seuls les champs cochés sont demandés.
+- `src/components/partners/AppMockup.tsx` (sorti de `PartnerExp.tsx`) et `PitchBlocks.tsx` (découpé en sections) : réutilisés, sans changement visible sur /partner-exp.
+- Page « Nos chiffres » longue (`NumbersPage.tsx`, `i18n-numbers.ts`, `useShowcase.ts`) : audience, six langues, voyageurs, pages en ligne, presse, réseaux, bénéfices, confiance, d'après le « Partner Fact Sheet ». Partout dans les pages partenaires (dont /partner-exp) : +13K communauté et 25-45 ans.
+- Photos déposées par le partenaire depuis son lien (`PhotosRequest.tsx`, `PhotoDrop.tsx`, `photoUpload.ts`, fonction serveur `partner-photo-upload`) : « Ajouter mes photos », « Plus tard » (ne bloque rien) ou « Quelqu'un d'autre s'en occupe » (lien à transférer, `PartnerPhotosPage.tsx`, qui n'ouvre que le dépôt). Elles arrivent dans « Modifications demandées ».
+- Aperçu de la fiche : les photos de « Ce qui est inclus » et la galerie sont montrées dans leur propre partie (`IncludedPhotos.tsx`).
+- Annulation gratuite (`CancellationChoice.tsx`, `CancellationCard.tsx`) : 24 h proposé d'office, 48 h possible, sur la fiche et au contrat ; la réponse du partenaire s'applique en ligne.
+- Message WhatsApp du lien (`src/lib/partner/golive.ts`) : texte de premier contact.
+- Fonctions serveur : `partner-sign-code` (créée, envoie le code à l'email de la fiche) ; `partner-contract` (PDF pour tous les contrats) ; `partner-invite` et `_shared/partner/access.ts` (création de compte partagée), `_shared/partner/team.ts` (créé) ; `partner-notify` (lien vers le bon onglet).
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261130100000_partner_offers.sql` : tables `partner_offers` (une proposition par partenaire : champs demandés, mot personnel, archivage) et `partner_offer_items` (ses fiches), réservées aux admins. Enregistrement tout ou rien (`admin_save_partner_offer`). Le lien partenaire sait lire la proposition ; « Voir comme le partenaire » ne compte plus comme une ouverture.
+- Migration `supabase/migrations/20261130110000_partner_contract_all.sql` : signature au doigt et infos légales obligatoires pour tous les partenaires ; le contrat expérience est précédé d'un bloc avec la société, le numéro, l'adresse, le signataire et la commission.
+- La même migration écrit l'annulation choisie dans le contrat ; une nouvelle fiche créée depuis une proposition est à 24 h.
+- Migration `supabase/migrations/20261130120000_partner_photos.sql` : table `partner_photo_requests` (où en sont les photos, jeton du lien de dépôt), envoi de photos par le lien.
+- `20261130100000_partner_offers.sql` appliquée le 30/11/2026 (accord de Shana) ; `20261130110000` et `20261130120000` appliquées ensuite le même jour, fonctions serveur déployées (accord de Shana). Reste : le code du site.
+- Tests rejouables dans une transaction annulée : `supabase/tests/partner_offers_test.sql` (38 vérifications OK) et `partner_golive_journey_test.sql` (adapté, 41 OK).
+- À mettre en ligne dans cet ordre : les migrations, les fonctions (`partner-photo-upload`, `partner-sign-code`, `partner-contract`, `partner-invite`, `partner-notify`), puis le code.
+
+### Pourquoi ce changement
+- Shana veut créer une proposition au même endroit (partenaire et fiche existants ou nouveaux), et envoyer au partenaire une page simple qui l'amène de la découverte à la signature.
+
 ## 26/11/2026 : Liens courts pour les bios des réseaux sociaux (/ig, /tt, /li, /wa)
 
 ### Ce qui a changé côté code

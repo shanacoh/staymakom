@@ -177,7 +177,8 @@ export function formatFieldValue(field: Pick<ListingField, "key" | "value">, t: 
     }
     default:
       if (Array.isArray(v)) return (v as unknown[]).join(" · ");
-      return String(v);
+      // Un récit peut contenir des balises de mise en forme : on montre le texte.
+      return String(v).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   }
 }
 
@@ -196,12 +197,12 @@ export function buildLinkMessage(params: { language: string | null | undefined; 
   const lang = langOf(params.language);
   const name = params.contactName?.trim();
   if (lang === "he") {
-    return `${name ? `שלום ${name},` : "שלום,"}\nהכנו עבורכם את המודעה ב-STAYMAKOM. בקישור הזה תוכלו לראות אותה, לאשר כל חלק ולראות מה נשאר לעשות כדי לעלות לאוויר:\n${params.url}\nצוות STAYMAKOM`;
+    return `${name ? `שלום ${name},` : "שלום,"}\nתודה על השיחה הראשונה. הכנו עבורכם דף אישי: מי אנחנו, המספרים שלנו, העמוד שהכנו לכם והחוזה. הכול כאן:\n${params.url}\nצוות STAYMAKOM`;
   }
   if (lang === "fr") {
-    return `${name ? `Bonjour ${name},` : "Bonjour,"}\nNous avons préparé votre annonce STAYMAKOM. Avec ce lien, vous la voyez, vous confirmez chaque partie et vous savez ce qu'il reste à faire pour la mise en ligne :\n${params.url}\nL'équipe STAYMAKOM`;
+    return `${name ? `Bonjour ${name},` : "Bonjour,"}\nMerci pour ce premier échange. Nous vous avons préparé une page personnelle : qui nous sommes, nos chiffres, votre fiche et le contrat. Tout est ici :\n${params.url}\nL'équipe STAYMAKOM`;
   }
-  return `${name ? `Hello ${name},` : "Hello,"}\nWe have prepared your STAYMAKOM listing. With this link you can see it, confirm each part and check what is left before going live:\n${params.url}\nThe STAYMAKOM team`;
+  return `${name ? `Hello ${name},` : "Hello,"}\nThank you for this first conversation. We have prepared a personal page for you: who we are, our numbers, your listing and the contract. It is all here:\n${params.url}\nThe STAYMAKOM team`;
 }
 
 /** La relance qui nomme l'étape en attente. */

@@ -104,3 +104,110 @@ export async function sendPartnerAccessEmail(
   });
   return sendPartnerEmail([params.email], invite ? t.inviteSubject : t.loginSubject, html);
 }
+
+/** Pourquoi un compte partenaire n'a pas pu être ouvert. */
+export const PARTNER_ACCOUNT_REFUSALS: Record<string, string> = {
+  role_conflict: "Cette adresse est déjà celle d'un compte admin ou hôtelier : elle ne peut pas devenir un compte partenaire.",
+  already_linked_to_another_provider: "Cette adresse est déjà reliée à un autre prestataire.",
+};
+
+export interface PartnerAccountProvider {
+  id: string;
+  name: string;
+  language: string | null;
+  contact_name: string | null;
+}
+
+/**
+ * Le compte partenaire d'une adresse : celui qui existe, sinon un nouveau (sans mot de passe), relié
+ * au prestataire. Renvoie un code de refus si l'adresse ne peut pas être utilisée.
+ */
+export async function ensurePartnerAccount(
+  serviceClient: ServiceClient,
+  provider: PartnerAccountProvider,
+  email: string,
+  invitedBy: string | null,
+): Promise<{ userId: string } | { refusal: string }> {
+  const { data: existingId, error: findError } = await serviceClient.rpc("admin_find_user_id_by_email", { p_email: email });
+  if (findError) throw findError;
+  let userId: string | null = existingId ?? null;
+  if (!userId) {
+    const { data: created, error: createError } = await serviceClient.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: {
+        role: "partner",
+        display_name: provider.contact_name || provider.name,
+        // Le profil ne connaît que « en » et « he ».
+        locale: provider.language === "he" ? "he" : "en",
+      },
+    });
+    if (createError || !created?.user) throw createError ?? new Error("Création du compte impossible");
+    userId = created.user.id as string;
+  }
+  const { error: linkError } = await serviceClient.rpc("admin_link_partner_user", {
+    p_provider_id: provider.id,
+    p_user_id: userId,
+    p_email: email,
+    p_invited_by: invitedBy,
+  });
+  if (linkError) {
+    const refusal = Object.keys(PARTNER_ACCOUNT_REFUSALS).find((code) => linkError.message?.includes(code));
+    if (refusal) return { refusal };
+    throw linkError;
+  }
+  return { userId };
+}
+
+/** Un code de connexion à usage unique pour un compte existant (pour signer depuis le lien). */
+export async function createPartnerSignCode(serviceClient: ServiceClient, email: string): Promise<string> {
+  const { data, error } = await serviceClient.auth.admin.generateLink({ type: "magiclink", email });
+  if (error) throw error;
+  const code = data?.properties?.email_otp;
+  if (!code) throw new Error("Code introuvable dans la réponse");
+  return code;
+}
+
+const CODE_TEXTS: Record<PartnerLang, { subject: string; banner: string; intro: (provider: string) => string; label: string; footnote: string }> = {
+  en: {
+    subject: "Your code to sign the STAYMAKOM contract",
+    banner: "Your signature code",
+    intro: (provider) => `Here is your code to sign the STAYMAKOM contract for ${provider}. Type it on the page you have open.`,
+    label: "Code",
+    footnote: "This code works once and expires quickly. If you did not ask for it, ignore this email.",
+  },
+  fr: {
+    subject: "Votre code pour signer le contrat STAYMAKOM",
+    banner: "Votre code de signature",
+    intro: (provider) => `Voici votre code pour signer le contrat STAYMAKOM de ${provider}. Saisissez-le sur la page que vous avez ouverte.`,
+    label: "Code",
+    footnote: "Ce code sert une seule fois et expire rapidement. Si vous ne l'avez pas demandé, ignorez cet email.",
+  },
+  he: {
+    subject: "הקוד שלכם לחתימה על חוזה STAYMAKOM",
+    banner: "קוד החתימה שלכם",
+    intro: (provider) => `זה הקוד שלכם לחתימה על חוזה STAYMAKOM עבור ${provider}. הקלידו אותו בדף שפתחתם.`,
+    label: "קוד",
+    footnote: "הקוד תקף לשימוש אחד ופג במהירות. אם לא ביקשתם אותו, התעלמו מהמייל הזה.",
+  },
+};
+
+/** L'email du code, dans l'habillage commun (le code dans la carte d'infos, sans bouton). */
+export async function sendPartnerSignCodeEmail(
+  serviceClient: ServiceClient,
+  params: { email: string; lang: PartnerLang; providerName: string; contactName: string | null },
+) {
+  const code = await createPartnerSignCode(serviceClient, params.email);
+  const c = CODE_TEXTS[params.lang];
+  const t = TEXTS[params.lang];
+  const html = renderPartnerEmail({
+    lang: params.lang,
+    eyebrow: t.eyebrow,
+    banner: c.banner,
+    greeting: params.contactName ? t.hello(params.contactName) : undefined,
+    intro: c.intro(params.providerName),
+    rows: [{ label: c.label, value: code }],
+    contact: `${c.footnote}\n${t.contact}`,
+  });
+  return sendPartnerEmail([params.email], c.subject, html);
+}

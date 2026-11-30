@@ -52,7 +52,7 @@ export interface PartnerTerms {
   commission_ready?: boolean;
 }
 
-/** Contrat hôtel : les informations pré-remplies du modèle. */
+/** Contrat : les informations pré-remplies du modèle (hôtel ou expérience). */
 export interface ContractVariables {
   hotel_name: string;
   company: string;
@@ -270,4 +270,31 @@ export interface PartnerContract {
   accepted_at: string;
   has_pdf: boolean;
   commission_label: string | null;
+}
+
+// ── Proposition envoyée par l'équipe (accueil du lien) ──────────────────────────────────────────
+
+export type RequestedField = "meeting_point" | "address" | "day_contact" | "public_price" | "photos" | "group_rules" | "available_days";
+
+export interface PartnerOfferItem {
+  kind: ListingKind;
+  id: string;
+  status: string;
+  title: string | null;
+  title_fr: string | null;
+  title_he: string | null;
+  image: string | null;
+  /** Vrai quand plus aucune partie remplie n'attend son « Ça me va ». */
+  reviewed: boolean;
+  /** Expériences : annulation gratuite en vigueur, et si c'est le partenaire qui l'a choisie. */
+  cancellation_hours?: number | null;
+  cancellation_chosen?: boolean;
+}
+
+export interface PartnerOffer {
+  personal_note: string | null;
+  /** Ce qu'on lui demande de remplir ; null = pas de proposition, tout peut être rempli. */
+  requested_fields: RequestedField[] | null;
+  photos?: { status: "later" | "someone_else" | "sent" | null; token: string | null };
+  items: PartnerOfferItem[];
 }
