@@ -1,0 +1,12 @@
+// Phrase légale sur la TVA à l'hôtel : une seule version, reprise par tous les emails de confirmation d'hôtel.
+
+import type { EmailLang } from "../email-lang.ts";
+
+export const HOTEL_VAT_TEXT: Record<EmailLang, string> = {
+  en: "Prices do not include VAT. Israeli residents are subject to 18% VAT payable at the hotel. Tourists with an entry permit (B/2, B/3, or B/4) and a valid foreign passport are not subject to VAT. Please make sure to keep the entry permit received upon arrival, as it will be required to confirm eligibility. If exemption cannot be validated at check-in, VAT will be charged accordingly.",
+  fr: "Les prix n'incluent pas la TVA. Les résidents israéliens sont soumis à 18% de TVA payable à l'hôtel. Les touristes détenteurs d'un passeport étranger valide et d'un permis d'entrée (B/2, B/3 ou B/4) sont exonérés de TVA. Veuillez conserver le permis d'entrée reçu à l'arrivée, car il sera demandé pour confirmer votre éligibilité. Si l'exonération ne peut être validée au moment du check-in, la TVA sera facturée en conséquence.",
+  he: "המחירים אינם כוללים מע״מ. אזרחי ותושבי ישראל חייבים במע״מ בשיעור של 18%, אשר ישולם במלון. תיירים המחזיקים בדרכון זר ובאשרת כניסה (B/2, B/3 או B/4) אינם חייבים במע״מ; יש לשמור את אישור הכניסה שניתן בעת ההגעה, שכן הוא יידרש לצורך אימות הזכאות. במידה ולא ניתן לאשר את הפטור במעמד הצ'ק-אין, יחויב המע״מ בהתאם.",
+  es: "Los precios no incluyen el IVA. Los residentes en Israel deben pagar un IVA del 18 % en el hotel. Los turistas con permiso de entrada (B/2, B/3 o B/4) y pasaporte extranjero válido están exentos del IVA. Conserva el permiso de entrada que recibes a tu llegada, ya que se te pedirá para confirmar la exención. Si la exención no se puede validar al hacer el check-in, se cobrará el IVA.",
+  ru: "Цены указаны без НДС. Резиденты Израиля оплачивают НДС 18 % в отеле. Туристы с разрешением на въезд (B/2, B/3 или B/4) и действующим иностранным паспортом освобождены от НДС. Сохраните разрешение на въезд, полученное по прибытии: оно потребуется для подтверждения освобождения. Если освобождение не удастся подтвердить при заселении, НДС будет начислен.",
+  de: "Die Preise verstehen sich ohne Mehrwertsteuer. Einwohner Israels zahlen 18 % MwSt. im Hotel. Touristen mit Einreisegenehmigung (B/2, B/3 oder B/4) und gültigem ausländischem Reisepass sind von der MwSt. befreit. Bitte bewahre die bei der Ankunft erhaltene Einreisegenehmigung auf, da sie zum Nachweis verlangt wird. Kann die Befreiung beim Check-in nicht bestätigt werden, wird die MwSt. berechnet.",
+};

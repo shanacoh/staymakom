@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import CreateManualStandaloneBookingDialog from "@/components/admin/CreateManualStandaloneBookingDialog";
 import ProviderBookingDialog from "./ProviderBookingDialog";
 import CancellationDialog from "./CancellationDialog";
+import EditHotelBookingDialog from "./EditHotelBookingDialog";
 import { formatCurrency } from "@/components/admin/BookingsGrid/columnTypes";
 import {
   archiveRequest,
@@ -546,6 +547,8 @@ const ReservationActionDialogs = ({ pending, onClose, onDone }: Props) => {
       return <ConvertRequestDialog key={instance} {...common} />;
     case "archive_request":
       return <ArchiveRequestDialog key={instance} {...common} />;
+    case "edit_hotel_booking":
+      return <EditHotelBookingDialog key={instance} bookingId={row.id} onClose={onClose} onDone={onDone} />;
     case "cancel_refund":
     case "refund_client":
     case "recover_supplier":

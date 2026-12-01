@@ -346,6 +346,7 @@ const AdminReservations = () => {
     const cancellationKinds: NextAction["kind"][] = ["cancel_refund", "refund_client", "recover_supplier"];
     const handledHere =
       cancellationKinds.includes(action.kind) ||
+      action.kind === "edit_hotel_booking" ||
       row.source === "request" ||
       (row.source === "booking" && !(action.kind === "confirm_collection" && row.isOnline)) ||
       (row.source === "hotel" && !row.isOnline);

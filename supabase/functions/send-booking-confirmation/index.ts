@@ -1,4 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTrustedCaller, resolveClientRequest } from "../_shared/hotel-booking/request.ts";
+import { HOTEL_VAT_TEXT } from "../_shared/hotel-booking/vat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -51,7 +54,19 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const body = await req.json();
+    const requested = await req.json();
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const serviceClient = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+    // Équipe et fonctions serveur : contenu transmis. Site : réservation relue en base, sinon refus.
+    const body = (await isTrustedCaller(req, serviceClient, serviceKey))
+      ? requested
+      : await resolveClientRequest(req, serviceClient, requested, MAIL_LANGS);
+    if (!body) {
+      return new Response(
+        JSON.stringify({ error: "Envoi non autorisé" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
     const {
       type, // ✅ #9: 'cancellation' or undefined (confirmation)
       to,
@@ -98,13 +113,7 @@ const handler = async (req: Request): Promise<Response> => {
     const safeRef = escapeHTML(bookingRef || hgBookingId || '');
 
     // VAT text — always shown, language-specific
-    const VAT_TEXT_EN = "Prices do not include VAT. Israeli residents are subject to 18% VAT payable at the hotel. Tourists with an entry permit (B/2, B/3, or B/4) and a valid foreign passport are not subject to VAT. Please make sure to keep the entry permit received upon arrival, as it may be required to confirm eligibility. If exemption cannot be validated at check-in, VAT will be charged accordingly.";
-    const VAT_TEXT_HE = "המחירים אינם כוללים מע״מ. אזרחי ותושבי ישראל חייבים במע״מ בשיעור של 18%, אשר ישולם במלון. תיירים המחזיקים בדרכון זר ובאשרת כניסה (B/2, B/3 או B/4) אינם חייבים במע״מ; יש לשמור את אישור הכניסה שניתן בעת ההגעה, שכן ייתכן ויידרש לצורך אימות הזכאות. במידה ולא ניתן לאשר את הפטור במעמד הצ'ק-אין, יחויב המע״מ בהתאם.";
-    const VAT_TEXT_FR = "Les prix n'incluent pas la TVA. Les résidents israéliens sont soumis à 18% de TVA payable à l'hôtel. Les touristes détenteurs d'un passeport étranger valide et d'un permis d'entrée (B/2, B/3 ou B/4) sont exonérés de TVA. Veuillez conserver le permis d'entrée reçu à l'arrivée, car il peut être demandé pour confirmer votre éligibilité. Si l'exonération ne peut être validée au moment du check-in, la TVA sera facturée en conséquence.";
-    const VAT_TEXT_ES = "Los precios no incluyen el IVA. Los residentes en Israel deben pagar un IVA del 18 % en el hotel. Los turistas con permiso de entrada (B/2, B/3 o B/4) y pasaporte extranjero válido están exentos del IVA. Conserva el permiso de entrada que recibes a tu llegada, ya que puede ser necesario para confirmar la exención. Si la exención no se puede validar al hacer el check-in, se cobrará el IVA.";
-    const VAT_TEXT_RU = "Цены указаны без НДС. Резиденты Израиля оплачивают НДС 18 % в отеле. Туристы с разрешением на въезд (B/2, B/3 или B/4) и действующим иностранным паспортом освобождены от НДС. Сохраните разрешение на въезд, полученное по прибытии: оно может понадобиться для подтверждения освобождения. Если освобождение не удастся подтвердить при заселении, НДС будет начислен.";
-    const VAT_TEXT_DE = "Die Preise verstehen sich ohne Mehrwertsteuer. Einwohner Israels zahlen 18 % MwSt. im Hotel. Touristen mit Einreisegenehmigung (B/2, B/3 oder B/4) und gültigem ausländischem Reisepass sind von der MwSt. befreit. Bitte bewahre die bei der Ankunft erhaltene Einreisegenehmigung auf, da sie zum Nachweis benötigt werden kann. Kann die Befreiung beim Check-in nicht bestätigt werden, wird die MwSt. berechnet.";
-    const vatTextForEmail = pick({ en: VAT_TEXT_EN, fr: VAT_TEXT_FR, he: VAT_TEXT_HE, es: VAT_TEXT_ES, ru: VAT_TEXT_RU, de: VAT_TEXT_DE });
+    const vatTextForEmail = HOTEL_VAT_TEXT[mailLang];
 
     // Build other remarks — filter out VAT text (shown separately above)
     const isVatRemark = (r: string) => /taxes are not included|prices do not include vat|17% vat|18% vat|b2 visa|local regulations.*tax|pay.*tax.*check.?in/i.test(r);

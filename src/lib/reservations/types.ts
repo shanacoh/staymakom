@@ -89,6 +89,7 @@ export type NextActionKind =
   | "open_request"
   | "convert_request"
   | "archive_request"
+  | "edit_hotel_booking"
   | "cancel_refund"
   | "refund_client"
   | "recover_supplier"

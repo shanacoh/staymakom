@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, ArrowLeft, CheckCircle, Mail, AlertTriangle, CreditCard, Calendar, Users, Building, ExternalLink } from "lucide-react";
+import { Loader2, ArrowLeft, CheckCircle, Mail, AlertTriangle, CreditCard, Calendar, Users, Building, ExternalLink, Pencil } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
+import EditHotelBookingDialog from "@/components/admin/ReservationsHub/EditHotelBookingDialog";
+import { hotelBookingDetailsKey, sendHotelConfirmation } from "@/lib/reservations/hotelBooking";
 
 export default function AdminReservationDetails() {
   const { bookingId } = useParams();
@@ -19,8 +21,10 @@ export default function AdminReservationDetails() {
   const [refundDialog, setRefundDialog] = useState<{ open: boolean; revolut: string }>({ open: false, revolut: "" });
   const [forceRefundDialog, setForceRefundDialog] = useState<{ open: boolean; amount: string }>({ open: false, amount: "" });
 
+  const [editOpen, setEditOpen] = useState(false);
+
   const { data: booking, isLoading } = useQuery({
-    queryKey: ["admin-booking-details-hg", bookingId],
+    queryKey: hotelBookingDetailsKey(bookingId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookings_hg")
@@ -36,12 +40,9 @@ export default function AdminReservationDetails() {
   const resendEmailMutation = useMutation({
     mutationFn: async () => {
       if (!booking?.id) throw new Error("Réservation introuvable");
-      const { error } = await supabase.functions.invoke("admin-resend-email", {
-        body: { booking_id: booking.id },
-      });
-      if (error) throw error;
+      await sendHotelConfirmation(booking.id);
     },
-    onSuccess: () => toast.success("Email de confirmation renvoyé"),
+    onSuccess: () => toast.success(`Email de confirmation envoyé à ${booking?.customer_email}`),
     onError: (error: any) => toast.error("Erreur", { description: error.message }),
   });
 
@@ -158,6 +159,10 @@ export default function AdminReservationDetails() {
 
       {/* Quick actions */}
       <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+          <Pencil className="h-4 w-4 mr-2" />
+          Modifier
+        </Button>
         {booking.confirmation_token && (
           <Button
             variant="outline"
@@ -180,7 +185,7 @@ export default function AdminReservationDetails() {
             ) : (
               <Mail className="h-4 w-4 mr-2" />
             )}
-            Renvoyer l'email de confirmation
+            Envoyer l'email de confirmation
           </Button>
         )}
       </div>
@@ -281,6 +286,12 @@ export default function AdminReservationDetails() {
                 </a>
               ) : <p className="text-sm">-</p>}
             </div>
+            {booking.customer_phone && (
+              <div>
+                <p className="text-xs text-muted-foreground">Téléphone</p>
+                <p className="text-sm">{booking.customer_phone}</p>
+              </div>
+            )}
             <div>
               <p className="text-xs text-muted-foreground">Personnes</p>
               <p className="font-medium">{booking.party_size} guest{booking.party_size > 1 ? "s" : ""}</p>
@@ -433,6 +444,8 @@ export default function AdminReservationDetails() {
           </div>
         </CardContent>
       </Card>
+
+      {editOpen && <EditHotelBookingDialog bookingId={booking.id} onClose={() => setEditOpen(false)} />}
 
       <Dialog
         open={refundDialog.open}

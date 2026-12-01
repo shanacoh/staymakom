@@ -1,5 +1,53 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getAdminEmail } from '../_shared/internal-auth.ts';
+import { customerEmailLang } from '../_shared/email-lang.ts';
+import { buildHotelConfirmationEmail } from '../_shared/hotel-booking/content.ts';
+
+// Envoi (ou renvoi) par un admin de l'email de confirmation d'une réservation d'hôtel.
+// - Réservation synchronisée : même email que l'envoi automatique (send-booking-confirmation).
+// - Réservation saisie à la main : email dédié (_shared/hotel-booking/content.ts).
+
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+
+async function sendManualHotelConfirmation(booking: any): Promise<void> {
+  const hotel = booking.hotels2;
+  const lang = customerEmailLang(booking.client_locale, booking.preferred_lang);
+  const own = (base: string): string => (lang === 'fr' || lang === 'he' ? hotel?.[`${base}_${lang}`] : null) || hotel?.[base] || '';
+  const { subject, html } = buildHotelConfirmationEmail({
+    lang,
+    bookingId: booking.id,
+    guestName: booking.customer_name || '',
+    hotelName: own('name') || booking.hotel_name || '',
+    hotelCity: own('city'),
+    hotelAddress: own('address'),
+    checkinTime: hotel?.check_in_time,
+    checkoutTime: hotel?.check_out_time,
+    checkin: booking.checkin,
+    checkout: booking.checkout,
+    nights: booking.nights,
+    partySize: booking.party_size,
+    roomName: booking.room_name,
+    boardType: booking.board_type,
+    totalPrice: Number(booking.sell_price) || 0,
+    currency: booking.currency || 'ILS',
+  });
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'Staymakom Reservations <reservations@staymakom.com>',
+      reply_to: 'shana@staymakom.com',
+      to: [booking.customer_email],
+      subject,
+      html,
+    }),
+  });
+  if (!response.ok) {
+    console.error('Resend error:', await response.text());
+    throw new Error("L'email n'est pas parti, vérifie l'adresse du client");
+  }
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,15 +67,31 @@ const handler = async (req: Request): Promise<Response> => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
+    if (!(await getAdminEmail(req, adminClient))) {
+      return new Response(JSON.stringify({ error: "Action réservée aux administrateurs" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     // Fetch booking with related data
     const { data: booking, error: bookingError } = await adminClient
       .from('bookings_hg')
-      .select('*, experiences2(title, title_he), hotels2(name, name_he)')
+      .select('*, experiences2(title, title_he), hotels2(name, name_he, name_fr, city, city_he, city_fr, address, address_he, address_fr, check_in_time, check_out_time)')
       .eq('id', booking_id)
       .single();
 
     if (bookingError || !booking) throw new Error("Réservation introuvable");
     if (!booking.customer_email) throw new Error("Aucun email client pour cette réservation");
+    if (booking.is_cancelled) throw new Error("Cette réservation est annulée");
+
+    if (booking.source === 'manual_admin') {
+      await sendManualHotelConfirmation(booking);
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     const hgRaw = booking.hg_raw_data as any;
     const guestName = hgRaw?.rooms?.[0]?.guests?.[0]?.name

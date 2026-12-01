@@ -4,6 +4,33 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 01/12/2026 : Email de confirmation d'hôtel, envoi réservé à l'équipe et aux envois automatiques
+
+### Ce qui a changé côté code
+- `supabase/functions/send-booking-confirmation` : n'accepte plus un contenu libre que de nos fonctions serveur (réservation payée, renvoi du back-office) et des admins connectés. Le site ne fait que désigner une réservation (jeton pour renvoyer la confirmation, client connecté et propriétaire pour l'annulation) ; le destinataire et le contenu sont relus en base. Tout autre appel est refusé.
+- `supabase/functions/_shared/hotel-booking/request.ts` et `client-body.ts` (créés, règles testées).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- N'importe qui pouvait faire partir un email au nom de Staymakom, avec le destinataire et le contenu de son choix.
+
+## 01/12/2026 : Réservations d'hôtel modifiables et email de confirmation des réservations saisies à la main
+
+### Ce qui a changé côté code
+- `src/components/admin/ReservationsHub/EditHotelBookingDialog.tsx` et `src/lib/reservations/hotelBooking.ts` (créés, règles testées) : fenêtre « Modifier » (nom, personnes, email, téléphone, chambre, formule, langue de l'email, notes) avec « Enregistrer et envoyer la confirmation ». Une réservation synchronisée n'ouvre que le contact, la langue et les notes.
+- `ReservationDetails.tsx` : bouton « Modifier », téléphone affiché. `ReservationRowMenu.tsx`, `ReservationActionDialogs.tsx`, `Reservations.tsx`, `types.ts` : même action dans le menu « … » des lignes hôtel.
+- `supabase/functions/_shared/hotel-booking/content.ts` (créé, testé) : email d'un hôtel saisi à la main, dans l'habillage de référence et la langue du client, sans total si le séjour est offert, toujours avec la phrase légale sur la TVA, sans lien vers une page inexistante.
+- `supabase/functions/_shared/hotel-booking/vat.ts` (créé) : phrase légale sur la TVA, en 6 langues, partagée avec `send-booking-confirmation` ; le permis d'entrée « sera demandé » (au lieu de « peut être demandé »).
+- `supabase/functions/admin-resend-email` : utilise cet email pour les réservations saisies à la main, refuse une réservation annulée, réservé aux admins connectés.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Une réservation d'hôtel saisie sans email ne pouvait plus être complétée, et le bouton d'envoi restait caché.
+
 ## 30/11/2026 : Contrat expérience, phrase de signature corrigée
 
 ### Ce qui a changé côté code

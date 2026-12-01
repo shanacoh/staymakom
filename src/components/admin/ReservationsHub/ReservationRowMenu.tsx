@@ -1,7 +1,7 @@
 /**
  * Menu « … » d'une ligne (Vue et Saisie). Demande : la convertir en réservation à tout moment,
  * sans attendre la dispo, ou l'archiver avec un motif. Réservation d'expérience ou d'hôtel :
- * l'annuler ou noter son remboursement.
+ * l'annuler ou noter son remboursement ; celle d'un hôtel se modifie aussi (email, chambre, notes).
  */
 
 import { MoreHorizontal } from "lucide-react";
@@ -12,13 +12,16 @@ import type { NextAction, ReservationRow } from "@/lib/reservations/types";
 
 const CONVERT: NextAction = { kind: "convert_request", label: "Convertir en réservation", urgent: false };
 const ARCHIVE: NextAction = { kind: "archive_request", label: "Archiver", urgent: false };
+const EDIT_HOTEL: NextAction = { kind: "edit_hotel_booking", label: "Modifier / envoyer la confirmation", urgent: false };
 const CANCEL: NextAction = { kind: "cancel_refund", label: "Annuler / Rembourser", urgent: false };
 const EDIT_CANCELLATION: NextAction = { kind: "cancel_refund", label: "Annulation et remboursement", urgent: false };
 
 /** Les actions du menu d'une ligne ; aucune pour un dossier de voyage (il a son onglet). */
 function rowMenuActions(row: ReservationRow): NextAction[] {
   if (row.source === "request") return [CONVERT, ARCHIVE];
-  if (row.source === "booking" || row.source === "hotel") return [isCancellation(row) ? EDIT_CANCELLATION : CANCEL];
+  const cancellation = isCancellation(row) ? EDIT_CANCELLATION : CANCEL;
+  if (row.source === "hotel") return [EDIT_HOTEL, cancellation];
+  if (row.source === "booking") return [cancellation];
   return [];
 }
 
