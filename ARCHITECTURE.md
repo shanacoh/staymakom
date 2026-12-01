@@ -725,6 +725,13 @@ Single JS chunk: 3.8MB (982KB gzipped). Needs code splitting via dynamic imports
 
 ## Security Summary
 
+> Note (2026-12-01) : audit de sécurité.
+> - **Inscription** : `handle_new_user` inscrit toujours « customer ». Les autres rôles sont posés ensuite par `manage-users` (admin) ou `admin_link_partner_user` (partenaires).
+> - **Réservations et cartes cadeaux** : aucune création directe par le public (`standalone_bookings`, `bookings_hg`, `gift_cards`), seulement nos fonctions serveur ou un admin. La page de confirmation hôtel lit une réservation par `hotel_booking_by_token`, la page Itinéraires par `itinerary_by_password`.
+> - **Emails** : `send-booking-confirmation` n'accepte un contenu libre que des fonctions serveur et des admins ; le site ne fait que désigner une réservation (`_shared/hotel-booking/request.ts`). `admin-resend-email` envoie l'email des hôtels saisis à la main (`_shared/hotel-booking/content.ts`), avec la phrase TVA commune (`vat.ts`).
+> - **Reste ouvert, à traiter au changement d'outil de paiement (décision de Shana)** : contrôles dans `revolut-payment`, `revolut-webhook`, `process-booking` et `hyperguest`.
+> - Test rejouable : `supabase/tests/security_access_test.sql`.
+
 | Aspect | Status |
 |--------|--------|
 | Auth + JWT | ✅ Supabase Auth, role-based |
