@@ -6,6 +6,7 @@
 // l'admin dans review_requests), pas un deuxième système.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getAdminEmail, isInternalCron } from '../_shared/internal-auth.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
@@ -168,6 +169,14 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+  // Réservé aux admins connectés et aux tâches internes.
+  if (!(await getAdminEmail(req, supabase)) && !(await isInternalCron(req, supabase))) {
+    return new Response(JSON.stringify({ error: 'Action réservée aux administrateurs' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   const yesterday = toDateStr(daysAgo(1));
   let sentCount = 0;

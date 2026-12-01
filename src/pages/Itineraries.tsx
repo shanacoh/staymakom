@@ -95,11 +95,8 @@ const GateScreen = ({ onUnlock }: { onUnlock: (row: ItineraryRow) => void }) => 
     setLoading(true);
     setError(false);
 
-    const { data } = await supabase
-      .from("itineraries")
-      .select("client_name, itinerary_content")
-      .eq("password", password.trim())
-      .maybeSingle();
+    // Un seul itinéraire, retrouvé par son mot de passe exact (la table n'est pas lisible du public).
+    const { data } = await (supabase as any).rpc("itinerary_by_password", { p_password: password.trim() });
 
     setLoading(false);
 

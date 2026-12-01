@@ -4,6 +4,37 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 01/12/2026 : Audit de sécurité (hors paiement, HyperGuest et checkout)
+
+### Ce qui a changé côté code
+- `supabase/functions/manage-users` : le rôle choisi par l'admin est posé par le serveur (la base inscrit toujours « client »).
+- `send-gift-card`, `send-review-requests`, `send-cart-reminder`, `send-tailor-questionnaire`, `send-booking-status-update` : réservés aux admins connectés et aux tâches internes. `send-test-review-email` (programme de test oublié) : fermé.
+- `src/pages/Itineraries.tsx` : lit un itinéraire par la fonction `itinerary_by_password`.
+
+### Ce qui a changé côté base de données
+- `20261201110000_inscription_toujours_client.sql` : un nouveau compte est toujours « client ».
+- `20261201110100_retrait_anciens_admins.sql` : accès admin retiré à deux anciens comptes (sauvegarde `backup_20261201`).
+- `20261201120000_cartes_et_reservations_ajout_ferme.sql` : plus d'ajout libre de cartes cadeaux ni de réservations d'expérience.
+- `20261201130000_droits_restants.sql` : extras d'hôtel, étiquettes, fiche de responsable d'hôtel, alertes, itinéraires.
+- Test rejouable (transaction annulée) : `supabase/tests/security_access_test.sql`.
+
+### Pourquoi ce changement
+- Un inconnu pouvait se donner le rôle admin, créer des cartes cadeaux et de fausses réservations, ou modifier des prix d'extras.
+
+### Non traité (décision de Shana)
+- Paiement Revolut, checkout, HyperGuest et `download-image` : points relevés, code non touché.
+
+## 01/12/2026 : Réservations d'hôtel, accès public fermé
+
+### Ce qui a changé côté code
+- `src/pages/BookingConfirmationPage.tsx` : lit la réservation par la fonction `hotel_booking_by_token` au lieu de la table.
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261201100000_reservations_hotel_acces_protege.sql` : fonction `hotel_booking_by_token` (une réservation, avec son jeton exact) ; suppression des règles qui laissaient un inconnu lire toutes les réservations d'hôtel ayant un jeton, et en ajouter de fausses.
+
+### Pourquoi ce changement
+- Les coordonnées d'un client réservant un hôtel sur le site auraient été lisibles, et une fausse réservation aurait pu déclencher un email. Aucune donnée n'était exposée au moment de la correction.
+
 ## 01/12/2026 : Email de confirmation d'hôtel, envoi réservé à l'équipe et aux envois automatiques
 
 ### Ce qui a changé côté code

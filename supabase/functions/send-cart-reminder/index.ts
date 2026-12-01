@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { getAdminEmail, isInternalCron } from '../_shared/internal-auth.ts';
 
 const ALLOWED_ORIGINS = [
   'https://staymakom.com', 'https://www.staymakom.com',
@@ -24,6 +25,14 @@ Deno.serve(async (req) => {
     const resendKey = Deno.env.get("RESEND_API_KEY")!;
 
     const supabase = createClient(supabaseUrl, serviceKey);
+
+    // Réservé aux admins connectés et aux tâches internes.
+    if (!(await getAdminEmail(req, supabase)) && !(await isInternalCron(req, supabase))) {
+      return new Response(JSON.stringify({ error: 'Action réservée aux administrateurs' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // Find carts where reminder should be sent
     // reminder_sent_at IS NULL and created_at + reminder_hours has passed

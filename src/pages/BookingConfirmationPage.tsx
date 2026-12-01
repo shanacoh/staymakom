@@ -42,11 +42,8 @@ export default function BookingConfirmationPage() {
     queryKey: ["booking-confirmation", token],
     queryFn: async () => {
       if (!token) throw new Error("No token");
-      const { data, error } = await supabase
-        .from("bookings_hg")
-        .select("id, hg_booking_id, experience_id, hotel_id, checkin, checkout, nights, party_size, sell_price, paid_amount, currency, status, hg_status, board_type, room_code, room_name, rate_plan, customer_email, hg_raw_data, confirmation_token, is_cancelled, cancelled_at")
-        .eq("confirmation_token", token)
-        .maybeSingle();
+      // Une seule réservation, retrouvée par son jeton exact (la table n'est pas lisible du public).
+      const { data, error } = await (supabase as any).rpc("hotel_booking_by_token", { p_token: token });
       if (error || !data) throw new Error("Not found");
       return data as any;
     },

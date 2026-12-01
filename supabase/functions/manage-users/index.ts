@@ -63,7 +63,7 @@ serve(async (req) => {
         // Create the user in auth
         // The database trigger handle_new_user() will automatically create:
         // - user_profiles (from display_name and locale in metadata)
-        // - user_roles (from role in metadata)
+        // - user_roles (always customer; the chosen role is set below)
         const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
           email,
           password,
@@ -73,8 +73,6 @@ serve(async (req) => {
             last_name: lastName,
             display_name: `${firstName} ${lastName}`,
             locale: 'en',
-            role: role, // Trigger will create user_role from this
-            hotel_id: hotelId, // Trigger will use this for hotel_admin role
             country: country, // Will be used if we extend user_profiles
           }
         });
@@ -89,6 +87,19 @@ serve(async (req) => {
 
         // Wait briefly for trigger to complete
         await new Promise(resolve => setTimeout(resolve, 100));
+
+        // La base inscrit toujours « customer » : le rôle choisi par l'admin est posé ici.
+        if (role && role !== 'customer') {
+          const { error: roleError } = await supabaseAdmin
+            .from('user_roles')
+            .upsert({ user_id: newUser.user.id, role, hotel_id: hotelId || null }, { onConflict: 'user_id' });
+
+          if (roleError) {
+            console.error('Role assignment error:', roleError);
+            await supabaseAdmin.auth.admin.deleteUser(newUser.user.id);
+            throw new Error('Failed to assign role');
+          }
+        }
 
         // If customer, create customer profile
         if (role === 'customer') {
