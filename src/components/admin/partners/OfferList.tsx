@@ -48,6 +48,8 @@ async function copy(text: string, done: string) {
 const listingUrl = (offer: PartnerOfferRow, item: PartnerOfferRow["items"][number]) =>
   item.kind === "hotel"
     ? `/admin/hotels2/edit/${item.id}`
+    : item.kind === "stay"
+    ? `/admin/experiences2/edit/${item.id}`
     : offer.provider.provider_type === "boat"
       ? `/admin/boats/edit/${item.id}`
       : `/admin/experiences2/standalone/edit/${item.id}`;

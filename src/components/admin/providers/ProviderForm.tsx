@@ -216,6 +216,7 @@ export function ProviderForm({ draft, onChange, provider, hotels }: ProviderForm
                     commission_type: type,
                     commission_value: type ? draft.commission_value : null,
                     commission_fixed_unit: type === "fixed" ? draft.commission_fixed_unit ?? "per_person" : null,
+                    commission_min: type === "percent" ? draft.commission_min : null,
                   });
                 }}
               >
@@ -234,6 +235,21 @@ export function ProviderForm({ draft, onChange, provider, hotels }: ProviderForm
                   value={draft.commission_value ?? ""}
                   onChange={(e) => onChange({ commission_value: e.target.value === "" ? null : Number(e.target.value) })}
                 />
+              )}
+              {draft.commission_type === "percent" && draft.provider_type !== "hotel" && (
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  minimum
+                  <Input
+                    type="number"
+                    min={0}
+                    step="any"
+                    placeholder="aucun"
+                    className="w-24"
+                    value={draft.commission_min ?? ""}
+                    onChange={(e) => onChange({ commission_min: Number(e.target.value) > 0 ? Number(e.target.value) : null })}
+                  />
+                  ₪ par personne
+                </label>
               )}
               {draft.commission_type === "fixed" && (
                 <select

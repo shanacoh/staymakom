@@ -25,6 +25,8 @@ interface Experience {
 }
 
 interface PracticalInfoProps {
+  /** Lignes déjà chargées (aperçu d'un brouillon) : aucune requête. */
+  items?: any[];
   experience: Experience;
   lang?: Language;
 }
@@ -33,8 +35,8 @@ const iconMap: Record<string, any> = {
   Users, Clock, MapPin, Calendar, AlertCircle, Accessibility, Sun, Globe, Timer,
 };
 
-const PracticalInfo = ({ experience, lang = "en" }: PracticalInfoProps) => {
-  const { data: customItems } = useQuery({
+const PracticalInfo = ({ experience, lang = "en", items }: PracticalInfoProps) => {
+  const { data: loadedItems } = useQuery({
     queryKey: ["experience2-practical-info", experience.id],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -46,8 +48,9 @@ const PracticalInfo = ({ experience, lang = "en" }: PracticalInfoProps) => {
       if (error) throw error;
       return data || [];
     },
-    enabled: !!experience.id,
+    enabled: !!experience.id && !items,
   });
+  const customItems = items ?? loadedItems;
 
   // Build default items from experience fields
   const defaultItems = [

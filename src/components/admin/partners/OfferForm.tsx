@@ -35,6 +35,7 @@ const EMPTY_PROVIDER: OfferProvider = {
   commission_type: "percent",
   commission_value: null,
   commission_fixed_unit: null,
+  commission_min: null,
 };
 
 const toOfferProvider = (p: Provider): OfferProvider => ({
@@ -48,6 +49,7 @@ const toOfferProvider = (p: Provider): OfferProvider => ({
   commission_type: p.commission_type,
   commission_value: p.commission_value == null ? null : Number(p.commission_value),
   commission_fixed_unit: p.commission_fixed_unit,
+  commission_min: p.commission_min == null ? null : Number(p.commission_min),
 });
 
 /** Le brouillon du formulaire à partir d'une proposition existante. */
@@ -64,6 +66,7 @@ export function draftOfOffer(offer: PartnerOfferRow): OfferDraft {
       commission_type: offer.provider.commission_type,
       commission_value: offer.provider.commission_value,
       commission_fixed_unit: offer.provider.commission_fixed_unit,
+      commission_min: offer.provider.commission_min,
     },
     items: offer.items.map((item) => ({ key: item.id, kind: item.kind, source: "existing" as const, id: item.id, title: item.title, status: item.status })),
     requested_fields: offer.requested_fields,
@@ -135,7 +138,8 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
     signed &&
     (provider.commission_type !== row!.provider.commission_type ||
       provider.commission_value !== row!.provider.commission_value ||
-      provider.commission_fixed_unit !== row!.provider.commission_fixed_unit);
+      provider.commission_fixed_unit !== row!.provider.commission_fixed_unit ||
+      provider.commission_min !== row!.provider.commission_min);
 
   const setProvider = (patch: Partial<OfferProvider>) =>
     setDraft((d) => {
@@ -253,6 +257,7 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
                       commission_type: type,
                       commission_value: type ? provider.commission_value : null,
                       commission_fixed_unit: type === "fixed" ? (provider.commission_fixed_unit ?? "per_person") : null,
+                      commission_min: type === "percent" ? provider.commission_min : null,
                     });
                   }}
                 >
@@ -274,6 +279,18 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
                 )}
               </div>
             </Field>
+            {provider.commission_type === "percent" && kind !== "hotel" && (
+              <Field label="Minimum par personne (₪, facultatif)">
+                <Input
+                  type="number"
+                  min={0}
+                  step="any"
+                  placeholder="aucun"
+                  value={provider.commission_min ?? ""}
+                  onChange={(e) => setProvider({ commission_min: Number(e.target.value) > 0 ? Number(e.target.value) : null })}
+                />
+              </Field>
+            )}
             {provider.commission_type === "fixed" && (
               <Field label="Montant fixe">
                 <select className={SELECT_CLASS} value={provider.commission_fixed_unit ?? "per_person"} onChange={(e) => setProvider({ commission_fixed_unit: e.target.value as OfferProvider["commission_fixed_unit"] })}>
@@ -302,7 +319,7 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
 
       <Block
         step={2}
-        title={kind === "hotel" ? "Sa page hôtel" : "Ses fiches"}
+        title={kind === "hotel" ? "Ses pages" : "Ses fiches"}
         hint={`Tout ce que tu crées ici est un brouillon : seul le partenaire le voit, par son lien. Retirer une fiche d'ici ne la supprime pas.`}
       >
         <OfferListingPicker
@@ -320,7 +337,7 @@ export function OfferForm({ initial, offers, existing, onOpenOffer, onDone }: Pr
         hint="Les informations légales (société, numéro, adresse, signataire) sont toujours demandées, et obligatoires pour signer."
       >
         {kind === "hotel" ? (
-          <p className="text-sm text-muted-foreground">L'hôtel relit sa page, complète ses informations légales et signe.</p>
+          <p className="text-sm text-muted-foreground">L'hôtel relit les pages choisies, complète ses informations légales et signe.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
             {REQUESTED_FIELD_OPTIONS.map((o) => (

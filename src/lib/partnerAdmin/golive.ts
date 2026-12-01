@@ -124,9 +124,11 @@ export function derivedSupplierPrice(
   type: "percent" | "fixed" | null,
   value: number | null,
   unit: "per_person" | "per_booking" | null,
+  /** Minimum par personne, avec un pourcentage. */
+  min: number | null = null,
 ): number | null {
   if (publicPrice == null || type == null || value == null) return null;
-  if (type === "percent") return Math.round(publicPrice * (1 - value / 100) * 100) / 100;
+  if (type === "percent") return Math.round(Math.max(publicPrice - Math.max((publicPrice * value) / 100, min ?? 0), 0) * 100) / 100;
   if (unit === "per_person") return Math.max(publicPrice - value, 0);
   return null;
 }

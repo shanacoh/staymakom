@@ -55,7 +55,7 @@ async function notifyRulesChanged(supabase: any, id: string) {
     .maybeSingle();
   if (!entry) return { sent: false, reason: "not_found" };
   const providerName = (entry.providers as { name: string } | null)?.name ?? "Un prestataire";
-  const experience = entry.standalone_experiences as { title: string | null; title_fr: string | null } | null;
+  const experience = (entry.standalone_experiences ?? entry.experiences2) as { title: string | null; title_fr: string | null } | null;
   const after = (entry.after ?? {}) as Record<string, unknown>;
   const before = (entry.before ?? {}) as Record<string, unknown>;
   const html = renderPartnerEmail({
@@ -82,12 +82,12 @@ const json = (payload: unknown, status = 200) =>
 async function notifyProposalCreated(supabase: any, id: string) {
   const { data: proposal } = await supabase
     .from("partner_proposals")
-    .select("id, proposal_type, section, via_link, proposed, note, providers(name), standalone_experiences!partner_proposals_experience_id_fkey(title, title_fr), hotels2(name)")
+    .select("id, proposal_type, section, via_link, proposed, note, providers(name), standalone_experiences!partner_proposals_experience_id_fkey(title, title_fr), hotels2(name), experiences2(title, title_fr)")
     .eq("id", id)
     .maybeSingle();
   if (!proposal) return { sent: false, reason: "not_found" };
 
-  const experience = proposal.standalone_experiences as { title: string | null; title_fr: string | null } | null;
+  const experience = (proposal.standalone_experiences ?? proposal.experiences2) as { title: string | null; title_fr: string | null } | null;
   const providerName = (proposal.providers as { name: string } | null)?.name ?? "Un prestataire";
   const typeLabel = PROPOSAL_TYPE_LABELS[proposal.proposal_type] ?? proposal.proposal_type;
   const hotel = proposal.hotels2 as { name: string | null } | null;
@@ -151,12 +151,12 @@ async function notifyTermsAccepted(supabase: any, id: string) {
 async function notifyActivity(supabase: any, id: string, kind: "page_validated" | "bank_details") {
   const { data: entry } = await supabase
     .from("partner_activity_log")
-    .select("id, provider_id, after, providers(name), standalone_experiences(title, title_fr), hotels2(name)")
+    .select("id, provider_id, after, providers(name), standalone_experiences(title, title_fr), hotels2(name), experiences2(title, title_fr)")
     .eq("id", id)
     .maybeSingle();
   if (!entry) return { sent: false, reason: "not_found" };
   const providerName = (entry.providers as { name: string } | null)?.name ?? "Un prestataire";
-  const experience = entry.standalone_experiences as { title: string | null; title_fr: string | null } | null;
+  const experience = (entry.standalone_experiences ?? entry.experiences2) as { title: string | null; title_fr: string | null } | null;
   const hotel = entry.hotels2 as { name: string | null } | null;
   const page = kind === "page_validated";
   const after = (entry.after ?? {}) as Record<string, unknown>;

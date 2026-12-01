@@ -16,6 +16,7 @@ import { usePartner, usePartnerSession } from "@/lib/partner/context";
 import { SPACE_TEXTS } from "@/lib/partner/i18n-space";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
 import { displayText, formatMoney } from "@/lib/partner/logic";
+import { listingKindParam } from "@/lib/partner/golive";
 import { isLive, pageStep, type SpacePage } from "@/lib/partner/space";
 import { usePartnerSpace, useRefreshSpace, validatePage } from "@/lib/partner/spaceApi";
 import type { ListingKind } from "@/lib/partner/types";
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 export default function PagePage() {
   const { kind = "experience", id = "" } = useParams();
-  const listingKind: ListingKind = kind === "hotel" ? "hotel" : "experience";
+  const listingKind = listingKindParam(kind);
   const { t: base, lang } = usePartner();
   const t = SPACE_TEXTS[lang];
   const space = usePartnerSpace();
@@ -48,7 +49,9 @@ export default function PagePage() {
 
   const c = listing.data.content;
   const hero = typeof c.hero_image === "string" && c.hero_image ? [c.hero_image] : [];
-  const photos = [...hero, ...((c.photos as string[] | null) ?? [])].filter((p, i, all) => p && all.indexOf(p) === i);
+  const own = [...hero, ...((c.photos as string[] | null) ?? [])].filter((p, i, all) => p && all.indexOf(p) === i);
+  // Une page « expérience avec hôtel » est complétée par les photos de l'hôtel, comme sur le site.
+  const photos = listingKind === "stay" ? ((listing.data.fields.find((f) => f.key === "photos")?.value as string[] | null) ?? own) : own;
   const title = displayText(c, listingKind === "hotel" ? "name" : "title", lang) || page.slug;
   const story = displayText(c, listingKind === "hotel" ? "story" : "long_copy", lang);
   const subtitle = displayText(c, "subtitle", lang);
@@ -56,7 +59,7 @@ export default function PagePage() {
   const includes = (c.includes as IncludedItem[] | null) ?? [];
   const price = (c.public_price as { adult?: number | null } | null)?.adult;
   const rows =
-    listingKind === "hotel"
+    listingKind !== "experience"
       ? []
       : [
           [t.duration, displayText(c, "duration", lang)],
@@ -232,7 +235,7 @@ function Validate({ kind, id }: { kind: ListingKind; id: string }) {
   const refresh = useRefreshSpace();
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const statement = kind === "hotel" ? t.engagementHotel : t.engagement;
+  const statement = kind !== "experience" ? t.engagementHotel : t.engagement;
 
   if (session.terms.must_accept) return <Notice>{t.signFirst}</Notice>;
 

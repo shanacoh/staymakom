@@ -3,7 +3,7 @@ import { EMPTY_NEW_LISTING, offerErrorMessage, offerPayload, offerProblem, offer
 
 const provider = {
   id: null, name: "Dana", provider_type: "experience" as const, language: "fr", contact_name: null, email: null, whatsapp: null,
-  commission_type: null, commission_value: null, commission_fixed_unit: null,
+  commission_type: null, commission_value: null, commission_fixed_unit: null, commission_min: null,
 };
 const draft = (patch: Partial<OfferDraft> = {}): OfferDraft => ({
   provider,
@@ -34,6 +34,12 @@ describe("propositions envoyées", () => {
     expect(payload.items[0]).toMatchObject({ kind: "experience", new: { slug: "atelier ete", public_price: "250.5", category_id: null } });
     expect(payload.requested_fields).toEqual(["photos"]);
     expect(offerPayload(draft({ provider: { ...provider, provider_type: "hotel" } })).requested_fields).toEqual([]);
+  });
+  it("n'envoie un minimum qu'avec un pourcentage, jamais pour un hôtel", () => {
+    const percent = { ...provider, commission_type: "percent" as const, commission_value: 20, commission_min: 50 };
+    expect(offerPayload(draft({ provider: percent })).provider.commission_min).toBe(50);
+    expect(offerPayload(draft({ provider: { ...percent, provider_type: "hotel" } })).provider.commission_min).toBeNull();
+    expect(offerPayload(draft({ provider: { ...percent, commission_type: "fixed" } })).provider.commission_min).toBeNull();
   });
   it("traduit les refus de la base", () => {
     expect(offerErrorMessage("already_linked:YAM")).toBe("Cette fiche appartient déjà à « YAM ».");

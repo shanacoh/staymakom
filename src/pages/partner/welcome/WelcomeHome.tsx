@@ -50,7 +50,7 @@ export default function WelcomeHome() {
   const items = offer.data?.items ?? [];
   const kind = session.provider.provider_type === "hotel" ? "hotel" : "experience";
   const signed = !session.terms.must_accept;
-  const listing = items.length > 1 ? t.bubbles.listing.many : t.bubbles.listing[kind];
+  const listing = items.length > 1 ? t.bubbles.listing.many : t.bubbles.listing[items[0]?.kind === "stay" ? "experience" : kind];
   const reviewed = items.length > 0 && items.every((item) => item.reviewed);
   const note = offer.data?.personal_note;
   const spaceUrl = session.provider.email ? `/partner?email=${encodeURIComponent(session.provider.email)}` : "/partner";

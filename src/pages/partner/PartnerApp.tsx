@@ -21,6 +21,7 @@ import { goliveKeys, linkAccess } from "@/lib/partner/access";
 import { PARTNER_TEXTS } from "@/lib/partner/i18n";
 import { initialPartnerLang, normalizePartnerLang } from "@/lib/partner/logic";
 import type { PartnerLang, PartnerSession } from "@/lib/partner/types";
+import { setPartnerPageLocale } from "@/lib/translations";
 import PartnerLogin from "./PartnerLogin";
 import PartnerOnboarding from "./PartnerOnboarding";
 
@@ -72,6 +73,8 @@ export default function PartnerApp() {
   // (Le paramètre ?lang= de l'adresse appartient au site public : on ne s'en sert pas ici.)
   const [chosenLang, setChosenLang] = useState<PartnerLang | null>(storedLang);
   const lang = chosenLang ?? initialPartnerLang(session?.provider.language, navigator.language);
+  // Avant le rendu des écrans : les blocs du site public (aperçu) parlent la même langue.
+  setPartnerPageLocale(lang);
 
   const setSession = useCallback(
     (next: PartnerSession) =>

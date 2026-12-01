@@ -92,6 +92,9 @@ export interface AdminProposal {
   /** Proposition sur une page hôtel (type « note »). */
   hotel_id: string | null;
   hotel_name: string | null;
+  /** Proposition sur une page « expérience avec hôtel » (type « note »). */
+  stay_id: string | null;
+  stay_title: string | null;
   section: string | null;
   via_link: boolean;
   proposal_type: ProposalType;
@@ -110,22 +113,24 @@ export async function fetchProposals(): Promise<AdminProposal[]> {
   const { data, error } = await db
     .from("partner_proposals")
     .select(
-      "id, provider_id, experience_id, hotel_id, section, via_link, proposal_type, lang, proposed, current, note, status, admin_comment, created_at, reviewed_at, created_experience_id, providers(name), standalone_experiences!partner_proposals_experience_id_fkey(title, title_fr), hotels2(name)",
+      "id, provider_id, experience_id, hotel_id, stay_id, section, via_link, proposal_type, lang, proposed, current, note, status, admin_comment, created_at, reviewed_at, created_experience_id, providers(name), standalone_experiences!partner_proposals_experience_id_fkey(title, title_fr), hotels2(name), experiences2(title)",
     )
     .order("created_at", { ascending: false })
     .limit(300);
   if (error) throw error;
   return (data ?? []).map((row) => {
-    const { providers, standalone_experiences: experience, hotels2: hotel, ...proposal } = row as unknown as Record<string, unknown> & {
+    const { providers, standalone_experiences: experience, hotels2: hotel, experiences2: stay, ...proposal } = row as unknown as Record<string, unknown> & {
       providers: { name: string } | null;
       standalone_experiences: { title: string | null; title_fr: string | null } | null;
       hotels2: { name: string | null } | null;
+      experiences2: { title: string | null } | null;
     };
     return {
       ...proposal,
       provider_name: providers?.name ?? "Prestataire supprimé",
       experience_title: experience?.title_fr || experience?.title || null,
       hotel_name: hotel?.name ?? null,
+      stay_title: stay?.title ?? null,
     } as AdminProposal;
   });
 }

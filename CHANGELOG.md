@@ -4,6 +4,34 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 01/12/2026 : Propositions hôtel, les pages « expérience avec hôtel »
+
+### Ce qui a changé côté code
+- `OfferListingPicker.tsx`, `OfferForm.tsx`, `OfferList.tsx`, `offers.ts` : une proposition hôtel peut montrer une page « expérience avec hôtel », la page hôtel, ou les deux.
+- `StayPreview.tsx` (nouveau), `PartnerListingPage.tsx`, `SectionReview.tsx`, `WelcomeHome.tsx`, `PagePage.tsx`, `golive.ts`, `types.ts` : le partenaire voit la vraie page racontée au client (récit, photos, inclus, hébergement), sans prix, même en brouillon.
+- `WhatsIncludedPhotos2.tsx`, `PracticalInfo.tsx` : peuvent recevoir leurs données toutes prêtes pour l'aperçu (page publique inchangée).
+- `translations.ts`, `PartnerApp.tsx` : dans l'espace partenaire, les blocs du site montrés en aperçu suivent la langue choisie par le partenaire (avant : celle du navigateur).
+- `ProposalCard.tsx`, `ProviderSpaceSection.tsx`, `partnerAdmin/queries.ts`, fonction `partner-notify` : les demandes et validations affichent le titre et ouvrent la bonne fiche.
+
+### Ce qui a changé côté base de données
+- Migration `20261201110000_partner_stays.sql` : une colonne « page expérience avec hôtel » sur cinq tables partenaires, et les fonctions de l'espace complétées. Un hôtel ne voit que ses pages en ligne ou mises dans sa proposition, jamais un autre brouillon.
+- Test : `supabase/tests/partner_stays_test.sql`.
+
+### Pourquoi ce changement
+- Shana crée une page racontée pour un hôtel (ex. « Love in the Treetops » pour On The Tree) : c'est celle que voit le client, donc celle que l'hôtel doit relire.
+
+## 01/12/2026 : Commission avec minimum par personne, photo de « Nos chiffres »
+
+### Ce qui a changé côté code
+- Fiche prestataire et proposition (`ProviderForm.tsx`, `OfferForm.tsx`) : avec une commission en pourcentage, un minimum par personne facultatif (ex. 20 %, minimum 50 ₪). Prix fournisseur déduit avec ce minimum (`ProviderGoLiveSection.tsx`, `src/lib/partnerAdmin/golive.ts`), libellé de la commission côté partenaire (`src/lib/partner/golive.ts`).
+- `src/pages/partner/welcome/NumbersPage.tsx` : photo du haut remplacée par celle de la catégorie Romantic Escape.
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261201100000_commission_minimum.sql` : colonne `providers.commission_min`, prise en compte dans la commission, le contrat, le prix fournisseur et la trace gardée au paiement. Sans minimum, rien ne change. Test : `supabase/tests/commission_minimum_test.sql` (9 vérifications OK, transaction annulée).
+
+### Pourquoi ce changement
+- Pour M&H, Shana veut 50 ₪ par personne en dessous de 250 ₪ de prix public et 20 % au-dessus, ce qui revient à « 20 %, minimum 50 ₪ ».
+
 ## 01/12/2026 : Audit de sécurité (hors paiement, HyperGuest et checkout)
 
 ### Ce qui a changé côté code

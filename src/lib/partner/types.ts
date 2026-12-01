@@ -28,6 +28,8 @@ export interface PartnerCommission {
   type?: "percent" | "fixed";
   value?: number;
   unit?: "per_person" | "per_booking";
+  /** Minimum par personne (ILS), avec un pourcentage. */
+  min?: number;
   experiences?: Record<string, { type?: "percent" | "fixed"; value?: number; unit?: "per_person" | "per_booking" }>;
 }
 
@@ -195,7 +197,8 @@ export interface PartnerUser {
 
 // ── Parcours go live (lien partenaire, aperçu de l'annonce, règles) ─────────────────────────────
 
-export type ListingKind = "experience" | "hotel";
+/** « stay » = page « expérience avec hôtel ». */
+export type ListingKind = "experience" | "hotel" | "stay";
 export type StepActor = "staymakom" | "partner";
 
 export interface GoLiveStep {

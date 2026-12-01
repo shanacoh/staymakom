@@ -101,6 +101,8 @@ export interface Provider {
   commission_type: ProviderCommissionType | null;
   commission_value: number | null;
   commission_fixed_unit: ProviderCommissionUnit | null;
+  /** Pourcentage : minimum par personne (ILS), facultatif. La plus grande des deux parts s'applique. */
+  commission_min: number | null;
   /** Canal de réservation par défaut : celui de l'expérience reste prioritaire. */
   booking_channel: ProviderBookingChannel | null;
   booking_url: string | null;
@@ -142,6 +144,7 @@ export const EMPTY_PROVIDER_DRAFT: ProviderDraft = {
   commission_type: null,
   commission_value: null,
   commission_fixed_unit: null,
+  commission_min: null,
   booking_channel: null,
   booking_url: null,
   conditions: null,

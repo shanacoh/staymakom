@@ -111,7 +111,7 @@ export function SectionReview({ kind, targetId, section, fields: allFields, note
       : kind === "experience" && section === "practical" && canFillSection(section, requested ?? null)
         ? { to: `${access.base}/practical/${targetId}`, label: t.editPractical }
         : null;
-  const useNote = kind === "hotel" || section !== "story";
+  const useNote = kind !== "experience" || section !== "story";
   const askPhotos = section === "photos" && requested !== undefined && isRequested(requested, "photos");
 
   if (requested === undefined || fields.length === 0) return null;

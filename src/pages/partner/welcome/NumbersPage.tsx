@@ -2,7 +2,7 @@
 // réseaux). Textes : i18n-numbers.ts.
 
 import { Link } from "react-router-dom";
-import heroRoad from "@/assets/partner-proof-hero.jpg";
+import heroCouple from "@/assets/partner-proof-hero.jpg";
 import heroDefault from "@/assets/hero-road-desert.jpg";
 import { Eyebrow } from "@/components/partner/golive/PitchBlocks";
 import { resizedImageUrl } from "@/lib/imageUrl";
@@ -92,9 +92,9 @@ export default function NumbersPage() {
       <div className="space-y-4">
         <BackLink />
         <section className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-[18px]">
-          <img src={heroRoad} alt="" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/25" aria-hidden />
-          <div className="relative min-h-[520px] space-y-4 px-5 py-12 sm:min-h-[470px] text-white sm:px-8">
+          <img src={heroCouple} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" aria-hidden />
+          <div className="relative flex min-h-[520px] flex-col justify-end gap-3 px-5 pb-8 pt-40 sm:min-h-[490px] text-white sm:px-8">
             <p className="text-[13px] text-white/85">{t.heroEyebrow}</p>
             <h1 className="text-[30px] font-bold leading-[1.1] text-white sm:text-[38px]">{t.heroTitle}</h1>
             <p className="max-w-[580px] text-[15px] leading-relaxed text-white/90">{t.heroText}</p>

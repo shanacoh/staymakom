@@ -7,20 +7,21 @@ import { ArrowLeft } from "lucide-react";
 import { CancellationCard } from "@/components/partner/golive/CancellationCard";
 import { IncludedPhotos, type IncludedItem } from "@/components/partner/golive/IncludedPhotos";
 import { ExperiencePreview } from "@/components/partner/golive/ExperiencePreview";
+import { StayPreview } from "@/components/partner/golive/StayPreview";
 import { SectionReview } from "@/components/partner/golive/SectionReview";
 import HotelPageSections from "@/components/hotel/HotelPageSections";
 import { Empty, PageLoader } from "@/components/partner/ui";
 import { goliveKeys, usePartnerAccess } from "@/lib/partner/access";
 import { usePartner } from "@/lib/partner/context";
 import { resizedImageUrl } from "@/lib/imageUrl";
-import { fieldsOf, LISTING_SECTIONS } from "@/lib/partner/golive";
+import { fieldsOf, LISTING_SECTIONS, listingKindParam } from "@/lib/partner/golive";
 import { GOLIVE_TEXTS } from "@/lib/partner/i18n-golive";
 import { WELCOME_TEXTS } from "@/lib/partner/i18n-welcome";
-import type { ListingKind, PartnerListing } from "@/lib/partner/types";
+import type { PartnerListing } from "@/lib/partner/types";
 
 export default function PartnerListingPage() {
   const { kind = "experience", id = "" } = useParams();
-  const listingKind: ListingKind = kind === "hotel" ? "hotel" : "experience";
+  const listingKind = listingKindParam(kind);
   const { t: base, lang } = usePartner();
   const t = GOLIVE_TEXTS[lang];
   const access = usePartnerAccess();
@@ -74,6 +75,8 @@ export default function PartnerListingPage() {
           slot={slot}
           cancellation={cancellation && <CancellationCard key={`${cancellation.source}-${cancellation.value}`} experienceId={id} field={cancellation} />}
         />
+      ) : listingKind === "stay" ? (
+        <StayPreview content={data.content} photos={(data.fields.find((f) => f.key === "photos")?.value as string[] | null) ?? []} slot={slot} />
       ) : (
         // La page hôtel publique est large : l'aperçu la montre telle quelle, dans un cadre.
         <div className="space-y-4">

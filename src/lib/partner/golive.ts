@@ -8,7 +8,11 @@ import type { FieldState, GoLive, GoLiveStep, ListingField, ListingKind, Partner
 export const LISTING_SECTIONS: Record<ListingKind, string[]> = {
   experience: ["story", "photos", "inclusions", "practical", "rules"],
   hotel: ["story", "photos", "rooms", "practical"],
+  stay: ["story", "photos", "inclusions", "practical"],
 };
+
+/** Le type de fiche lu dans une adresse. */
+export const listingKindParam = (value: string | undefined): ListingKind => (value === "hotel" || value === "stay" ? value : "experience");
 
 /** Sections qui se proposent en texte libre (« note ») plutôt que champ par champ. */
 export const NOTE_SECTIONS = new Set(["photos", "inclusions", "rooms"]);
@@ -226,7 +230,11 @@ export function buildReminderMessage(params: {
 
 /** « 20 % », « 30 ILS par personne »... Le partenaire voit sa commission, jamais le prix client. */
 export function commissionLabel(commission: NonNullable<GoLive["commission"]>, lang: string): string {
-  if (commission.type === "percent") return `${commission.value}%`;
+  if (commission.type === "percent") {
+    const minimum = { fr: "minimum", en: "minimum", he: "מינימום" }[lang as "fr" | "en" | "he"] ?? "minimum";
+    const person = { fr: "par personne", en: "per person", he: "לאדם" }[lang as "fr" | "en" | "he"] ?? "per person";
+    return commission.min ? `${commission.value}% (${minimum} ${commission.min} ILS ${person})` : `${commission.value}%`;
+  }
   const unit =
     commission.unit === "per_person"
       ? { fr: "par personne", en: "per person", he: "לאדם" }

@@ -28,6 +28,7 @@ export interface OfferProvider {
   commission_type: ProviderCommissionType | null;
   commission_value: number | null;
   commission_fixed_unit: ProviderCommissionUnit | null;
+  commission_min: number | null;
 }
 
 export interface OfferListItem {
@@ -124,7 +125,11 @@ export function offerProblem(draft: OfferDraft): string | null {
 export function offerPayload(draft: OfferDraft) {
   const { provider } = draft;
   return {
-    provider: { ...provider, commission_value: provider.commission_type ? provider.commission_value : null },
+    provider: {
+      ...provider,
+      commission_value: provider.commission_type ? provider.commission_value : null,
+      commission_min: provider.commission_type === "percent" && provider.provider_type !== "hotel" ? provider.commission_min : null,
+    },
     requested_fields: listingKindOf(provider.provider_type) === "hotel" ? [] : draft.requested_fields,
     personal_note: draft.personal_note,
     items: draft.items.map((item) =>
@@ -148,7 +153,8 @@ export function offerPayload(draft: OfferDraft) {
 export function offerErrorMessage(code: string): string {
   if (code.includes("already_linked:")) return `Cette fiche appartient déjà à « ${code.split("already_linked:")[1]} ».`;
   if (code.includes("provider_name_exists")) return "Un partenaire porte déjà ce nom : choisis-le dans la liste.";
-  if (code.includes("wrong_kind")) return "Un hôtel montre sa page hôtel, les autres partenaires montrent des expériences.";
+  if (code.includes("wrong_kind")) return "Un hôtel montre sa page hôtel ou ses pages expérience avec hôtel, les autres partenaires montrent des expériences.";
+  if (code.includes("stay_without_hotel")) return "Cette page n'est reliée à aucun hôtel : choisis l'hôtel dans sa fiche d'abord.";
   if (code.includes("items_required")) return "Ajoute au moins une fiche.";
   return code;
 }

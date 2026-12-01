@@ -119,6 +119,10 @@ export function ProposalCard({ proposal, busy, onReview }: ProposalCardProps) {
               <Link to={`/admin/hotels2/edit/${proposal.hotel_id}`} className="underline underline-offset-2 hover:text-red-600">
                 {proposal.hotel_name ?? "Hôtel"}
               </Link>
+            ) : proposal.stay_id ? (
+              <Link to={`/admin/experiences2/edit/${proposal.stay_id}`} className="underline underline-offset-2 hover:text-red-600">
+                {proposal.stay_title ?? "Expérience avec hôtel"}
+              </Link>
             ) : proposal.experience_id ? (
               <Link to={`/admin/experiences2/standalone/edit/${proposal.experience_id}`} className="underline underline-offset-2 hover:text-red-600">
                 {proposal.experience_title ?? "Expérience"}

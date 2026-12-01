@@ -4943,12 +4943,19 @@ function dictionaryOf(locale: Locale): UiDictionary {
 /** Texte d'interface dans la langue de la page, l'anglais si la clé n'est pas encore traduite. */
 export const t = (lang: Locale, key: UiKey): any => dictionaryOf(lang)[key] ?? translations.en[key];
 
+/** Langue choisie dans l'espace partenaire : elle vaut aussi pour les blocs du site montrés en aperçu. */
+let partnerLocale: Locale | null = null;
+export const setPartnerPageLocale = (locale: Locale): void => {
+  partnerLocale = locale;
+};
+
 /**
  * Langue réelle de la page en cours (en, fr, he, es, ru, de). Les espaces équipe (back-office,
  * hôtels, prestataires) ne passent jamais en espagnol / russe / allemand : anglais à la place.
  */
 export const pageLocale = (): Locale => {
   if (typeof window === "undefined") return "en";
+  if (partnerLocale && /^\/partner(\/|$)/.test(window.location.pathname)) return partnerLocale;
   const locale = resolveLocale();
   return isAutoLocale(locale) && /^\/(admin|hotel-admin|partner)(\/|$)/.test(window.location.pathname) ? "en" : locale;
 };

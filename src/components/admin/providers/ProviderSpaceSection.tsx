@@ -21,10 +21,12 @@ interface PageValidation {
   id: string;
   experience_id: string | null;
   hotel_id: string | null;
+  stay_id: string | null;
   validated_at: string;
   team_validated_at: string | null;
   standalone_experiences: { title: string | null; title_fr: string | null; status: string } | null;
   hotels2: { name: string; status: string } | null;
+  experiences2: { title: string; status: string } | null;
 }
 
 interface BankState {
@@ -42,7 +44,7 @@ export function ProviderSpaceSection({ provider }: { provider: Provider }) {
       const [pages, bank] = await Promise.all([
         db
           .from("partner_page_validations")
-          .select("id, experience_id, hotel_id, validated_at, team_validated_at, standalone_experiences(title, title_fr, status), hotels2(name, status)")
+          .select("id, experience_id, hotel_id, stay_id, validated_at, team_validated_at, standalone_experiences(title, title_fr, status), hotels2(name, status), experiences2(title, status)")
           .eq("provider_id", provider.id)
           .order("validated_at", { ascending: false }),
         db.from("providers").select("bank_branch, bank_confirmation_path, bank_submitted_at").eq("id", provider.id).single(),
@@ -100,11 +102,11 @@ export function ProviderSpaceSection({ provider }: { provider: Provider }) {
         ) : (
           <ul className="space-y-2">
             {data!.pages.map((page) => {
-              const kind: ListingKind = page.hotel_id ? "hotel" : "experience";
-              const id = (page.hotel_id ?? page.experience_id)!;
-              const live = (page.hotels2?.status ?? page.standalone_experiences?.status) === "published";
-              const title = page.hotels2?.name ?? page.standalone_experiences?.title_fr ?? page.standalone_experiences?.title ?? "Page";
-              const url = kind === "hotel" ? `/admin/hotels2/edit/${id}` : `/admin/experiences2/standalone/edit/${id}`;
+              const kind: ListingKind = page.hotel_id ? "hotel" : page.stay_id ? "stay" : "experience";
+              const id = (page.hotel_id ?? page.stay_id ?? page.experience_id)!;
+              const live = (page.hotels2?.status ?? page.experiences2?.status ?? page.standalone_experiences?.status) === "published";
+              const title = page.hotels2?.name ?? page.experiences2?.title ?? page.standalone_experiences?.title_fr ?? page.standalone_experiences?.title ?? "Page";
+              const url = kind === "hotel" ? `/admin/hotels2/edit/${id}` : kind === "stay" ? `/admin/experiences2/edit/${id}` : `/admin/experiences2/standalone/edit/${id}`;
               return (
                 <li key={page.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
                   <span>

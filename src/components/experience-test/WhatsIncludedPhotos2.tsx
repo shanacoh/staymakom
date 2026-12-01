@@ -9,10 +9,13 @@ interface WhatsIncludedPhotos2Props {
   lang?: string;
   longCopy?: string;
   source?: "experience2" | "standalone";
+  /** Inclus déjà chargés (aperçu d'un brouillon) : aucune requête. */
+  items?: any[];
 }
 
-const WhatsIncludedPhotos2 = ({ experienceId, lang = "en", longCopy, source = "experience2" }: WhatsIncludedPhotos2Props) => {
-  const { data: includes } = useExperienceIncludes(experienceId, source);
+const WhatsIncludedPhotos2 = ({ experienceId, lang = "en", longCopy, source = "experience2", items }: WhatsIncludedPhotos2Props) => {
+  const { data: loaded } = useExperienceIncludes(items ? undefined : experienceId, source);
+  const includes = items ?? loaded;
 
   if (!includes || includes.length === 0) {
     if (!longCopy) return null;

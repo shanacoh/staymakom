@@ -383,7 +383,7 @@ function ExperienceCommercialsRow({
     | "per_person"
     | "per_booking"
     | null;
-  const derived = derivedSupplierPrice(num(draft.publicAdult), effectiveType, effectiveValue, effectiveUnit);
+  const derived = derivedSupplierPrice(num(draft.publicAdult), effectiveType, effectiveValue, effectiveUnit, draft.type ? null : provider.commission_min);
   const toCheck = derived != null && experience.supplier_price_adult != null && Number(experience.supplier_price_adult) !== derived;
 
   const save = useMutation({
