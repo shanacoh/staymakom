@@ -11,6 +11,7 @@ import {
   type StayCredit,
 } from "../_shared/sejour/credit.ts";
 import { loadSejourEmailData, sejourConfirmationBlocks } from "../_shared/sejour/email.ts";
+import { brandButton, brandCard, brandContact, brandEmail, brandField, brandGreeting, brandNotice } from "../_shared/email-brand.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -131,25 +132,22 @@ const handler = async (req: Request): Promise<Response> => {
     const otherRemarks = [...new Set(rawRemarks.filter((r: string) => !isVatRemark(r)))];
 
     const vatHtml = !isCancellation
-      ? `<div style="background-color:#f9f9f6;border-left:3px solid #c9a87c;padding:14px 16px;margin-bottom:16px;border-radius:0 6px 6px 0;">
-           <p style="color:#555;font-size:13px;line-height:1.7;margin:0;">${escapeHTML(vatTextForEmail)}</p>
-         </div>`
+      ? brandCard(`<p style="margin:0;font-size:13px;color:#555;line-height:1.6;">${escapeHTML(vatTextForEmail)}</p>`,
+          pick({ en: "Good to know", fr: "À savoir", he: "חשוב לדעת", es: "Bueno saber", ru: "Полезно знать", de: "Gut zu wissen" }))
       : '';
     const otherRemarksHtml = otherRemarks.length > 0
-      ? `<div style="margin-bottom:20px;">
+      ? `<div style="margin-bottom:24px;">
            ${otherRemarks.map((r: string) => `<p style="color:#888;font-size:13px;line-height:1.6;margin:3px 0;">· ${escapeHTML(r)}</p>`).join('')}
          </div>`
       : '';
 
-    // Build cancellation policy HTML — inclut la date butoir explicite si disponible.
+    // Politique d'annulation : inclut la date butoir explicite si disponible.
+    // Habillage de référence : carte neutre si remboursable, encadré rouge marque si non remboursable (jamais de vert).
     let cancellationHtml = '';
     if (!isCancellation && cancellationPolicy?.summaryText) {
-      const bgColor = cancellationPolicy.isNonRefundable ? '#ffebee' : '#e8f5e9';
-      const textColor = cancellationPolicy.isNonRefundable ? '#c62828' : '#2e7d32';
-      const icon = cancellationPolicy.isNonRefundable ? '⚠️' : '✓';
       const label = pick({ en: "Cancellation Policy", fr: "Politique d'annulation", he: "מדיניות ביטול", es: "Política de cancelación", ru: "Условия отмены", de: "Stornierungsbedingungen" });
 
-      // Date butoir explicite — formatée dans la langue du client.
+      // Date butoir explicite, formatée dans la langue du client.
       let deadlineLine = '';
       if (!cancellationPolicy.isNonRefundable && cancellationPolicy.deadline) {
         const deadlineDate = new Date(cancellationPolicy.deadline);
@@ -161,39 +159,32 @@ const handler = async (req: Request): Promise<Response> => {
             : deadlineDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
           const cancelUntilLabel = pick({ en: "Free cancellation until", fr: "Annulation gratuite jusqu'au", he: "ניתן לבטל בחינם עד", es: "Cancelación gratuita hasta el", ru: "Бесплатная отмена до", de: "Kostenlose Stornierung bis" });
           deadlineLine = `
-            <p style="color:${textColor};font-size:15px;font-weight:700;margin:10px 0 0;border-top:1px solid ${textColor}33;padding-top:10px;">
+            <p style="color:#1a1a1a;font-size:15px;font-weight:700;margin:12px 0 0;border-top:1px solid #eee;padding-top:12px;">
               📅 ${cancelUntilLabel} <span style="text-transform:capitalize;">${escapeHTML(formatted)}</span>
             </p>`;
         }
       }
 
-      cancellationHtml = `
-        <div style="background-color:${bgColor};border-radius:8px;padding:15px;margin-bottom:20px;">
-          <p style="color:${textColor};font-size:14px;font-weight:600;margin:0 0 4px;">${icon} ${label}</p>
-          <p style="color:${textColor};font-size:13px;margin:0;">${escapeHTML(cancellationPolicy.summaryText)}</p>
-          ${deadlineLine}
-        </div>`;
+      cancellationHtml = cancellationPolicy.isNonRefundable
+        ? brandNotice(`⚠️ ${label}`, escapeHTML(cancellationPolicy.summaryText))
+        : brandCard(`<p style="margin:0;font-size:14px;color:#1a1a1a;line-height:1.6;">${escapeHTML(cancellationPolicy.summaryText)}</p>${deadlineLine}`, label);
     }
 
-    // ✅ #2d: Display taxes HTML
+    // Taxes à régler à l'hôtel
     let displayTaxesHtml = '';
     if (!isCancellation && displayTaxesTotal && Number(displayTaxesTotal) > 0) {
       const taxLabel = pick({ en: "Taxes & fees payable at the hotel", fr: "Taxes et frais à régler à l'hôtel", he: "מסים ועמלות לתשלום במלון", es: "Impuestos y tasas a pagar en el hotel", ru: "Налоги и сборы оплачиваются в отеле", de: "Steuern und Gebühren zahlbar im Hotel" });
-      displayTaxesHtml = `
-        <div style="background-color:#fff3e0;border-radius:8px;padding:15px;margin-bottom:20px;">
-          <p style="color:#e65100;font-size:14px;font-weight:600;margin:0;">⚠ ${taxLabel}: ${formatCurrency(Number(displayTaxesTotal), currency)}</p>
-          <p style="color:#e65100;font-size:12px;margin:4px 0 0;">${pick({ en: "This amount is not included in the online total", fr: "Ce montant n'est pas inclus dans le total en ligne", he: "סכום זה אינו כלול במחיר המקוון", es: "Este importe no está incluido en el total online", ru: "Эта сумма не входит в стоимость, оплаченную онлайн", de: "Dieser Betrag ist nicht im Online-Gesamtpreis enthalten" })}</p>
-        </div>`;
+      displayTaxesHtml = brandNotice(
+        `⚠ ${taxLabel}: ${formatCurrency(Number(displayTaxesTotal), currency)}`,
+        pick({ en: "This amount is not included in the online total", fr: "Ce montant n'est pas inclus dans le total en ligne", he: "סכום זה אינו כלול במחיר המקוון", es: "Este importe no está incluido en el total online", ru: "Эта сумма не входит в стоимость, оплаченную онлайн", de: "Dieser Betrag ist nicht im Online-Gesamtpreis enthalten" }),
+      );
     }
 
-    // ✅ #9: Cancellation penalty HTML
+    // Frais d'annulation
     let penaltyHtml = '';
     if (isCancellation && cancellationPenalty && Number(cancellationPenalty) > 0) {
       const penaltyLabel = pick({ en: "Cancellation fee", fr: "Frais d'annulation", he: "עמלת ביטול", es: "Gastos de cancelación", ru: "Плата за отмену", de: "Stornogebühr" });
-      penaltyHtml = `
-        <div style="background-color:#ffebee;border-radius:8px;padding:15px;margin-bottom:20px;">
-          <p style="color:#c62828;font-size:14px;font-weight:600;margin:0;">⚠ ${penaltyLabel}: ${formatCurrency(Number(cancellationPenalty), currency)}</p>
-        </div>`;
+      penaltyHtml = brandNotice(`⚠ ${penaltyLabel}: ${formatCurrency(Number(cancellationPenalty), currency)}`);
     }
 
     // Séjour hôtel : inclus du séjour, crédit expérience (émis seulement si Revolut confirme le paiement),
@@ -222,111 +213,58 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Status badge
-    const statusBadge = isCancellation
-      ? `<div style="display:inline-block;background-color:#ffebee;color:#c62828;padding:8px 20px;border-radius:20px;font-size:14px;font-weight:600;">
-           ✕ ${pick({ en: "Booking Cancelled", fr: "Réservation annulée", he: "הזמנה בוטלה", es: "Reserva cancelada", ru: "Бронирование отменено", de: "Buchung storniert" })}
-         </div>`
-      : `<div style="display:inline-block;background-color:#e8f5e9;color:#2e7d32;padding:8px 20px;border-radius:20px;font-size:14px;font-weight:600;">
-           ✓ ${pick({ en: "Booking Confirmed", fr: "Réservation confirmée", he: "הזמנה אושרה", es: "Reserva confirmada", ru: "Бронирование подтверждено", de: "Buchung bestätigt" })}
-         </div>`;
+    const banner = isCancellation
+      ? `✕ ${pick({ en: "Booking Cancelled", fr: "Réservation annulée", he: "הזמנה בוטלה", es: "Reserva cancelada", ru: "Бронирование отменено", de: "Buchung storniert" })}`
+      : `✓ ${pick({ en: "Booking Confirmed", fr: "Réservation confirmée", he: "הזמנה אושרה", es: "Reserva confirmada", ru: "Бронирование подтверждено", de: "Buchung bestätigt" })}`;
 
     const greeting = isCancellation
       ? (pick({ en: "Your booking has been cancelled.", fr: "Votre réservation a été annulée.", he: "ההזמנה שלך בוטלה.", es: "Tu reserva ha sido cancelada.", ru: "Ваше бронирование отменено.", de: "Deine Buchung wurde storniert." }))
       : (pick({ en: "Your booking has been confirmed!", fr: "Votre réservation a été confirmée !", he: "ההזמנה שלך אושרה בהצלחה!", es: "¡Tu reserva está confirmada!", ru: "Ваше бронирование подтверждено!", de: "Deine Buchung ist bestätigt!" }));
 
-    const emailHtml = `
-<!DOCTYPE html>
-<html dir="${isHebrew ? 'rtl' : 'ltr'}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:0;font-family:'Helvetica Neue',Arial,sans-serif;background-color:#f5f5f0;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f0;padding:40px 20px;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,0.1);">
-        <tr><td style="background:linear-gradient(135deg,#1a1a1a 0%,#333 100%);padding:40px;text-align:center;">
-          <h1 style="color:#fff;margin:0;font-size:28px;font-weight:300;letter-spacing:2px;">STAYMAKOM</h1>
-          <p style="color:#c9a87c;margin:10px 0 0;font-size:14px;letter-spacing:1px;">${pick({ en: "MORE THAN A STAY, IT'S AN EXPERIENCE", fr: "PLUS QU'UN SÉJOUR, C'EST UNE EXPÉRIENCE", he: "יותר משהייה, זו חוויה", es: "MÁS QUE UNA ESTANCIA, UNA EXPERIENCIA", ru: "БОЛЬШЕ, ЧЕМ ПРОСТО ОТДЫХ: НАСТОЯЩЕЕ ВПЕЧАТЛЕНИЕ", de: "MEHR ALS EIN AUFENTHALT, EIN ERLEBNIS" })}</p>
-        </td></tr>
-        <tr><td style="padding:40px;">
-          <div style="text-align:center;margin-bottom:30px;">
-            ${statusBadge}
-          </div>
-          <h2 style="color:#1a1a1a;margin:0 0 10px;font-size:24px;font-weight:500;text-align:center;">
-            ${pick({ en: `Hello ${customerName},`, fr: `Bonjour ${customerName},`, he: `שלום ${customerName},`, es: `Hola, ${customerName}:`, ru: `Здравствуйте, ${customerName}!`, de: `Hallo ${customerName},` })}
-          </h2>
-          <p style="color:#666;font-size:16px;line-height:1.6;text-align:center;margin-bottom:30px;">
-            ${greeting}
-          </p>
-          ${penaltyHtml}
-          <div style="background-color:#f9f9f6;border-radius:8px;padding:25px;margin-bottom:30px;">
-            <h3 style="color:#1a1a1a;margin:0 0 20px;font-size:18px;font-weight:600;border-bottom:2px solid #c9a87c;padding-bottom:10px;">
-              ${pick({ en: "Booking Details", fr: "Détails de la réservation", he: "פרטי ההזמנה", es: "Detalles de la reserva", ru: "Детали бронирования", de: "Buchungsdetails" })}
-            </h3>
-            <table width="100%" cellpadding="0" cellspacing="0">
-              ${escapeHTML(hgBookingId || '') ? `<tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Confirmation #", fr: "N° de confirmation", he: "מספר אישור", es: "N.º de confirmación", ru: "Номер подтверждения", de: "Bestätigungsnummer" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;font-weight:600;">${escapeHTML(hgBookingId || '')}</p>
-              </td></tr>` : ''}
-              <tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Experience", fr: "Expérience", he: "חוויה", es: "Experiencia", ru: "Впечатление", de: "Erlebnis" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;font-weight:600;">${safeTitle}</p>
-              </td></tr>
-              <tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Hotel", fr: "Hôtel", he: "מלון", es: "Hotel", ru: "Отель", de: "Hotel" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;">${safeHotel}</p>
-              </td></tr>
-              <tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Check-in", fr: "Arrivée", he: "צ'ק-אין", es: "Llegada", ru: "Заезд", de: "Anreise" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;">${formatDate(checkIn, mailLang)}</p>
-              </td></tr>
-              <tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Check-out", fr: "Départ", he: "צ'ק-אאוט", es: "Salida", ru: "Выезд", de: "Abreise" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;">${formatDate(checkOut, mailLang)} (${nights} ${pick({ en: nights === 1 ? 'night' : 'nights', fr: 'nuits', he: 'לילות', es: nights === 1 ? 'noche' : 'noches', ru: nights % 10 === 1 && nights % 100 !== 11 ? 'ночь' : [2, 3, 4].includes(nights % 10) && ![12, 13, 14].includes(nights % 100) ? 'ночи' : 'ночей', de: nights === 1 ? 'Nacht' : 'Nächte' })})</p>
-              </td></tr>
-              <tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Guests", fr: "Voyageurs", he: "אורחים", es: "Viajeros", ru: "Гости", de: "Gäste" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;">${partySize} ${pick({ en: partySize === 1 ? 'guest' : 'guests', fr: 'voyageurs', he: 'אורחים', es: partySize === 1 ? 'viajero' : 'viajeros', ru: partySize % 10 === 1 && partySize % 100 !== 11 ? 'гость' : [2, 3, 4].includes(partySize % 10) && ![12, 13, 14].includes(partySize % 100) ? 'гостя' : 'гостей', de: partySize === 1 ? 'Gast' : 'Gäste' })}</p>
-              </td></tr>
-              ${safeRoom ? `<tr><td style="padding:12px 0;border-bottom:1px solid #eee;">
-                <p style="color:#999;font-size:12px;margin:0 0 3px;text-transform:uppercase;letter-spacing:1px;">${pick({ en: "Room", fr: "Chambre", he: "חדר", es: "Habitación", ru: "Номер", de: "Zimmer" })}</p>
-                <p style="color:#1a1a1a;font-size:16px;margin:0;">${safeRoom}</p>
-              </td></tr>` : ''}
-            </table>
-            ${!isCancellation ? `<div style="margin-top:20px;padding-top:20px;border-top:2px solid #1a1a1a;">
-              <table width="100%"><tr>
-                <td><p style="color:#1a1a1a;font-size:18px;margin:0;font-weight:600;">${pick({ en: "Total", fr: "Total", he: "סה\"כ", es: "Total", ru: "Итого", de: "Gesamt" })}</p></td>
-                <td style="text-align:${isHebrew ? 'left' : 'right'};"><p style="color:#1a1a1a;font-size:24px;margin:0;font-weight:700;">${formatCurrency(totalPrice || 0, currency)}</p></td>
-              </tr></table>
-            </div>` : ''}
-          </div>
-          ${sejourHtml}
-          ${displayTaxesHtml}
-          ${cancellationHtml}
-          ${vatHtml}
-          ${otherRemarksHtml}
-          ${specialRequests && !isCancellation ? `<div style="background-color:#f0f4ff;border-radius:8px;padding:15px;margin-bottom:20px;">
-            <p style="color:#666;font-size:13px;margin:0;"><strong>${pick({ en: "Special requests:", fr: "Demandes spéciales :", he: "בקשות מיוחדות:", es: "Peticiones especiales:", ru: "Особые пожелания:", de: "Besondere Wünsche:" })}</strong> ${escapeHTML(specialRequests)}</p>
-          </div>` : ''}
-          <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-            <a href="https://staymakom.com/booking/confirmation/${confirmationToken || ''}${langParam}" style="display:inline-block;background-color:#c9a87c;color:#fff;text-decoration:none;padding:16px 40px;border-radius:4px;font-size:14px;font-weight:600;letter-spacing:1px;margin-bottom:12px;">
-              ${pick({ en: "VIEW MY CONFIRMATION", fr: "VOIR MA CONFIRMATION", he: "צפה באישור שלי", es: "VER MI CONFIRMACIÓN", ru: "ОТКРЫТЬ ПОДТВЕРЖДЕНИЕ", de: "MEINE BESTÄTIGUNG ANSEHEN" })}
-            </a>
-          </td></tr></table>
-          <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr><td align="center">
-            <a href="https://staymakom.com/account?tab=bookings${isAuto ? `&lang=${mailLang}` : ''}" style="display:inline-block;background-color:transparent;color:#c9a87c;text-decoration:none;padding:12px 40px;border-radius:4px;font-size:13px;font-weight:500;letter-spacing:1px;border:1px solid #c9a87c;">
-              ${pick({ en: "VIEW MY BOOKINGS", fr: "VOIR MES RÉSERVATIONS", he: "צפה בהזמנות שלי", es: "VER MIS RESERVAS", ru: "МОИ БРОНИРОВАНИЯ", de: "MEINE BUCHUNGEN ANSEHEN" })}
-            </a>
-          </td></tr></table>
-        </td></tr>
-        <tr><td style="background-color:#f9f9f6;padding:30px;text-align:center;border-top:1px solid #eee;">
-          <p style="color:#999;font-size:12px;margin:0;">© ${new Date().getFullYear()} Staymakom. ${pick({ en: "All rights reserved.", fr: "Tous droits réservés.", he: "כל הזכויות שמורות.", es: "Todos los derechos reservados.", ru: "Все права защищены.", de: "Alle Rechte vorbehalten." })}</p>
-          <p style="color:#999;font-size:12px;margin:10px 0 0;">${pick({ en: "Questions? Contact us at", fr: "Questions ? Contactez-nous à", he: "שאלות? צור/י קשר", es: "¿Tienes preguntas? Escríbenos a", ru: "Есть вопросы? Напишите нам:", de: "Fragen? Schreib uns an" })} <a href="mailto:shana@staymakom.com" style="color:#c9a87c;">shana@staymakom.com</a></p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
+    const nightsLabel = pick({ en: nights === 1 ? 'night' : 'nights', fr: 'nuits', he: 'לילות', es: nights === 1 ? 'noche' : 'noches', ru: nights % 10 === 1 && nights % 100 !== 11 ? 'ночь' : [2, 3, 4].includes(nights % 10) && ![12, 13, 14].includes(nights % 100) ? 'ночи' : 'ночей', de: nights === 1 ? 'Nacht' : 'Nächte' });
+    const guestsLabel = pick({ en: partySize === 1 ? 'guest' : 'guests', fr: 'voyageurs', he: 'אורחים', es: partySize === 1 ? 'viajero' : 'viajeros', ru: partySize % 10 === 1 && partySize % 100 !== 11 ? 'гость' : [2, 3, 4].includes(partySize % 10) && ![12, 13, 14].includes(partySize % 100) ? 'гостя' : 'гостей', de: partySize === 1 ? 'Gast' : 'Gäste' });
+
+    const detailFields = [
+      escapeHTML(hgBookingId || '') ? brandField(pick({ en: "Confirmation #", fr: "N° de confirmation", he: "מספר אישור", es: "N.º de confirmación", ru: "Номер подтверждения", de: "Bestätigungsnummer" }), escapeHTML(hgBookingId || '')) : '',
+      brandField(pick({ en: "Experience", fr: "Expérience", he: "חוויה", es: "Experiencia", ru: "Впечатление", de: "Erlebnis" }), safeTitle),
+      brandField(pick({ en: "Hotel", fr: "Hôtel", he: "מלון", es: "Hotel", ru: "Отель", de: "Hotel" }), safeHotel),
+      brandField(pick({ en: "Check-in", fr: "Arrivée", he: "צ'ק-אין", es: "Llegada", ru: "Заезд", de: "Anreise" }), formatDate(checkIn, mailLang)),
+      brandField(pick({ en: "Check-out", fr: "Départ", he: "צ'ק-אאוט", es: "Salida", ru: "Выезд", de: "Abreise" }), `${formatDate(checkOut, mailLang)} (${nights} ${nightsLabel})`),
+      brandField(pick({ en: "Guests", fr: "Voyageurs", he: "אורחים", es: "Viajeros", ru: "Гости", de: "Gäste" }), `${partySize} ${guestsLabel}`, { last: !safeRoom }),
+      safeRoom ? brandField(pick({ en: "Room", fr: "Chambre", he: "חדר", es: "Habitación", ru: "Номер", de: "Zimmer" }), safeRoom, { last: true }) : '',
+    ].join('');
+    const totalRow = !isCancellation
+      ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;border-top:1px solid #1a1a1a;"><tr>
+           <td style="padding-top:14px;"><p style="color:#1a1a1a;font-size:16px;margin:0;font-weight:700;">${pick({ en: "Total", fr: "Total", he: "סה\"כ", es: "Total", ru: "Итого", de: "Gesamt" })}</p></td>
+           <td style="padding-top:14px;text-align:${isHebrew ? 'left' : 'right'};"><p style="color:#ad1414;font-size:22px;margin:0;font-weight:800;">${formatCurrency(totalPrice || 0, currency)}</p></td>
+         </tr></table>`
+      : '';
+
+    const specialRequestsHtml = specialRequests && !isCancellation
+      ? brandCard(`<p style="margin:0;font-size:13px;color:#555;line-height:1.6;">${escapeHTML(specialRequests)}</p>`,
+          pick({ en: "Special requests", fr: "Demandes spéciales", he: "בקשות מיוחדות", es: "Peticiones especiales", ru: "Особые пожелания", de: "Besondere Wünsche" }))
+      : '';
+
+    const emailHtml = brandEmail({
+      lang: mailLang,
+      rtl: isHebrew,
+      pageTitle: `${banner} · Staymakom`,
+      eyebrow: pick({ en: "Your stay", fr: "Votre séjour", he: "השהייה שלך", es: "Tu estancia", ru: "Ваше проживание", de: "Dein Aufenthalt" }),
+      banner,
+      body: `
+              ${brandGreeting(pick({ en: `Hello <strong>${customerName}</strong>,`, fr: `Bonjour <strong>${customerName}</strong>,`, he: `שלום <strong>${customerName}</strong>,`, es: `Hola, <strong>${customerName}</strong>:`, ru: `Здравствуйте, <strong>${customerName}</strong>!`, de: `Hallo <strong>${customerName}</strong>,` }), greeting)}
+              ${penaltyHtml}
+              ${brandCard(detailFields + totalRow, pick({ en: "Booking Details", fr: "Détails de la réservation", he: "פרטי ההזמנה", es: "Detalles de la reserva", ru: "Детали бронирования", de: "Buchungsdetails" }))}
+              ${sejourHtml}
+              ${displayTaxesHtml}
+              ${cancellationHtml}
+              ${vatHtml}
+              ${otherRemarksHtml}
+              ${specialRequestsHtml}
+              ${brandButton(`https://staymakom.com/booking/confirmation/${confirmationToken || ''}${langParam}`, pick({ en: "View my confirmation", fr: "Voir ma confirmation", he: "צפה באישור שלי", es: "Ver mi confirmación", ru: "Открыть подтверждение", de: "Meine Bestätigung ansehen" }))}
+              ${brandButton(`https://staymakom.com/account?tab=bookings${isAuto ? `&lang=${mailLang}` : ''}`, pick({ en: "View my bookings", fr: "Voir mes réservations", he: "צפה בהזמנות שלי", es: "Ver mis reservas", ru: "Мои бронирования", de: "Meine Buchungen ansehen" }), { outline: true })}
+              ${brandContact(pick({ en: "Questions? Reply to this email or contact us at", fr: "Une question ? Répondez à cet email ou écrivez-nous à", he: "יש שאלה? אפשר להשיב למייל הזה או לכתוב לנו אל", es: "¿Tienes preguntas? Responde a este correo o escríbenos a", ru: "Есть вопросы? Ответьте на это письмо или напишите нам:", de: "Fragen? Antworte auf diese E-Mail oder schreib uns an" }))}`,
+    });
 
     const subject = isCancellation
       ? pick({ en: `✕ Booking cancelled - ${experienceTitle || 'Experience'}`, fr: `✕ Réservation annulée - ${experienceTitle || 'Experience'}`, he: `✕ הזמנתך בוטלה - ${experienceTitle || 'Experience'}`, es: `✕ Reserva cancelada: ${experienceTitle || 'Experiencia'}`, ru: `✕ Бронирование отменено: ${experienceTitle || 'Впечатление'}`, de: `✕ Buchung storniert: ${experienceTitle || 'Erlebnis'}` })

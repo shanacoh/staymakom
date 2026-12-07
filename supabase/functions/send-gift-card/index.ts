@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAdminEmail, isInternalCron } from '../_shared/internal-auth.ts';
+import { BRAND_RED, brandButton, brandContact, brandEmail, brandGreeting } from '../_shared/email-brand.ts';
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -161,113 +162,50 @@ const handler = async (req: Request): Promise<Response> => {
     const isHebrew = language === 'he';
     const expiresAt = new Date(valid_until);
     
-    // Email to recipient
-    const recipientEmailHtml = `
-<!DOCTYPE html>
-<html dir="${isHebrew ? 'rtl' : 'ltr'}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f0;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f0; padding: 40px 20px;">
-    <tr>
-      <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-          <!-- Header -->
-          <tr>
-            <td style="background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%); padding: 40px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 300; letter-spacing: 2px;">STAYMAKOM</h1>
-              <p style="color: #c9a87c; margin: 10px 0 0; font-size: 14px; letter-spacing: 1px;">
-                ${isHebrew ? 'יותר משהייה, זו חוויה' : 'MORE THAN A STAY, IT\'S AN EXPERIENCE'}
-              </p>
-            </td>
-          </tr>
-          
-          <!-- Content -->
-          <tr>
-            <td style="padding: 40px;">
-              <h2 style="color: #1a1a1a; margin: 0 0 20px; font-size: 24px; font-weight: 500; text-align: center;">
-                ${isHebrew ? '🎁 קיבלת מתנה!' : '🎁 You\'ve Received a Gift!'}
-              </h2>
-              
-              <p style="color: #666666; font-size: 16px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
-                ${isHebrew 
-                  ? `<strong>${escapeHTML(sender_name)}</strong> שלח/ה לך כרטיס מתנה של Staymakom!`
-                  : `<strong>${escapeHTML(sender_name)}</strong> has sent you a Staymakom gift card!`
-                }
-              </p>
-
-              ${message ? `
-              <div style="background-color: #f9f9f6; border-${isHebrew ? 'right' : 'left'}: 4px solid #c9a87c; padding: 20px; margin-bottom: 30px; border-radius: 4px;">
-                <p style="color: #666666; font-size: 14px; margin: 0 0 10px; font-weight: 600;">
-                  ${isHebrew ? 'ההודעה שלהם:' : 'Their message:'}
-                </p>
-                <p style="color: #1a1a1a; font-size: 16px; line-height: 1.6; margin: 0; font-style: italic;">
-                  "${escapeHTML(message)}"
-                </p>
-              </div>
-              ` : ''}
-
-              <!-- Gift Card Code -->
-              <div style="background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%); border-radius: 8px; padding: 30px; text-align: center; margin-bottom: 30px;">
-                <p style="color: #c9a87c; font-size: 12px; margin: 0 0 10px; letter-spacing: 2px;">
-                  ${isHebrew ? 'קוד הכרטיס שלך' : 'YOUR GIFT CARD CODE'}
-                </p>
-                <p style="color: #ffffff; font-size: 32px; font-weight: 700; margin: 0 0 15px; letter-spacing: 4px; font-family: monospace;">
-                  ${code}
-                </p>
-                <p style="color: #ffffff; font-size: 28px; font-weight: 300; margin: 0;">
-                  ${formatCurrency(amount, currency || 'ILS')}
-                </p>
-              </div>
-
-              <p style="color: #666666; font-size: 14px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
-                ${isHebrew 
-                  ? 'השתמש/י בקוד זה בעת ביצוע ההזמנה באתר שלנו כדי לממש את המתנה שלך.'
-                  : 'Use this code during checkout on our website to redeem your gift.'
-                }
-              </p>
-
-              <!-- CTA Button -->
-              <table width="100%" cellpadding="0" cellspacing="0">
+    // Email to recipient (habillage de référence : photo désert, bannière, carte, bouton rouge marque)
+    const messageHtml = message
+      ? `<table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border-radius:8px;border:1px solid #eee;margin-bottom:24px;">
                 <tr>
-                  <td align="center">
-                    <a href="https://staymakom.com" style="display: inline-block; background-color: #c9a87c; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 4px; font-size: 14px; font-weight: 600; letter-spacing: 1px;">
-                      ${isHebrew ? 'גלה חוויות' : 'DISCOVER EXPERIENCES'}
-                    </a>
+                  <td style="padding:20px 24px;">
+                    <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#999;">${isHebrew ? 'ההודעה שלהם' : 'Their message'}</p>
+                    <p style="margin:0;font-size:16px;color:#1a1a1a;line-height:1.6;font-style:italic;">"${escapeHTML(message)}"</p>
                   </td>
                 </tr>
-              </table>
+              </table>`
+      : '';
+    const codeHtml = `<table width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${BRAND_RED};border-radius:12px;margin-bottom:24px;">
+                <tr>
+                  <td style="padding:28px 24px;text-align:center;">
+                    <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${BRAND_RED};">${isHebrew ? 'קוד הכרטיס שלך' : 'Your gift card code'}</p>
+                    <p style="margin:0 0 16px;font-size:30px;font-weight:800;color:#1a1a1a;">${formatCurrency(amount, currency || 'ILS')}</p>
+                    <div style="display:inline-block;border:1px dashed ${BRAND_RED};border-radius:6px;padding:12px 24px;background:#FAF9F6;">
+                      <span dir="ltr" style="font-family:'Courier New',monospace;font-size:24px;font-weight:700;letter-spacing:0.15em;color:#1a1a1a;">${escapeHTML(code)}</span>
+                    </div>
+                    <p style="margin:16px 0 0;font-size:13px;color:#555;line-height:1.6;">${isHebrew
+                      ? 'השתמש/י בקוד זה בעת ביצוע ההזמנה באתר שלנו כדי לממש את המתנה שלך.'
+                      : 'Use this code during checkout on our website to redeem your gift.'}</p>
+                    <p style="margin:8px 0 0;font-size:12px;color:#999;">${isHebrew
+                      ? `כרטיס זה תקף עד ${expiresAt.toLocaleDateString('he-IL')}`
+                      : `This gift card is valid until ${expiresAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`}</p>
+                  </td>
+                </tr>
+              </table>`;
 
-              <p style="color: #999999; font-size: 12px; text-align: center; margin-top: 30px;">
-                ${isHebrew 
-                  ? `כרטיס זה תקף עד ${expiresAt.toLocaleDateString('he-IL')}`
-                  : `This gift card is valid until ${expiresAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
-                }
-              </p>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="background-color: #f9f9f6; padding: 30px; text-align: center; border-top: 1px solid #eeeeee;">
-              <p style="color: #999999; font-size: 12px; margin: 0;">
-                © ${new Date().getFullYear()} Staymakom. ${isHebrew ? 'כל הזכויות שמורות.' : 'All rights reserved.'}
-              </p>
-              <p style="color: #999999; font-size: 12px; margin: 10px 0 0;">
-                ${isHebrew ? 'שאלות? צור/י קשר' : 'Questions? Contact us at'} 
-                <a href="mailto:shana@staymakom.com" style="color: #c9a87c;">shana@staymakom.com</a>
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-    `;
+    const recipientEmailHtml = brandEmail({
+      lang: isHebrew ? 'he' : 'en',
+      rtl: isHebrew,
+      pageTitle: isHebrew ? 'כרטיס מתנה · Staymakom' : 'Gift Card · Staymakom',
+      eyebrow: isHebrew ? 'כרטיס מתנה' : 'Gift card',
+      banner: isHebrew ? '🎁 קיבלת מתנה!' : '🎁 You\'ve Received a Gift!',
+      body: `
+              ${brandGreeting(isHebrew
+                ? `<strong>${escapeHTML(sender_name)}</strong> שלח/ה לך כרטיס מתנה של Staymakom!`
+                : `<strong>${escapeHTML(sender_name)}</strong> has sent you a Staymakom gift card!`)}
+              ${messageHtml}
+              ${codeHtml}
+              ${brandButton('https://staymakom.com', isHebrew ? 'גלה חוויות' : 'Discover experiences')}
+              ${brandContact(isHebrew ? 'שאלות? צור/י קשר:' : 'Questions? Contact us at')}`,
+    });
 
     const subject = isHebrew
       ? `🎁 ${sender_name} שלח/ה לך מתנה מ-Staymakom!`

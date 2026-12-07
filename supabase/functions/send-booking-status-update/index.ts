@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAdminEmail, isInternalCron } from "../_shared/internal-auth.ts";
+import { brandButton, brandCard, brandContact, brandEmail, brandField, brandGreeting } from "../_shared/email-brand.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -49,8 +50,6 @@ const getStatusConfig = (status: string) => {
   const configs: Record<string, { 
     title: { en: string; he: string }; 
     message: { en: string; he: string }; 
-    color: string; 
-    bgColor: string;
     emoji: string;
   }> = {
     confirmed: {
@@ -59,8 +58,6 @@ const getStatusConfig = (status: string) => {
         en: 'Great news! The hotel has confirmed your booking. Your experience awaits!',
         he: 'חדשות מעולות! המלון אישר את ההזמנה שלך. החוויה מחכה לך!'
       },
-      color: '#2e7d32',
-      bgColor: '#e8f5e9',
       emoji: '🎉'
     },
     accepted: {
@@ -69,8 +66,6 @@ const getStatusConfig = (status: string) => {
         en: 'Great news! The hotel has accepted your booking request.',
         he: 'חדשות מעולות! המלון קיבל את בקשת ההזמנה שלך.'
       },
-      color: '#2e7d32',
-      bgColor: '#e8f5e9',
       emoji: '✅'
     },
     cancelled: {
@@ -79,8 +74,6 @@ const getStatusConfig = (status: string) => {
         en: 'Your booking has been cancelled. If you have any questions, please contact us.',
         he: 'ההזמנה שלך בוטלה. אם יש לך שאלות, אנא צור/י קשר.'
       },
-      color: '#c62828',
-      bgColor: '#ffebee',
       emoji: '❌'
     },
     failed: {
@@ -89,8 +82,6 @@ const getStatusConfig = (status: string) => {
         en: 'Unfortunately, we couldn\'t process your booking. Please try again or contact us for assistance.',
         he: 'לצערנו, לא יכולנו לעבד את ההזמנה שלך. נסה/י שוב או צור/י קשר לעזרה.'
       },
-      color: '#c62828',
-      bgColor: '#ffebee',
       emoji: '⚠️'
     },
     paid: {
@@ -99,8 +90,6 @@ const getStatusConfig = (status: string) => {
         en: 'We\'ve received your payment. Your booking is being finalized.',
         he: 'קיבלנו את התשלום שלך. ההזמנה שלך בתהליך סיום.'
       },
-      color: '#1565c0',
-      bgColor: '#e3f2fd',
       emoji: '💳'
     },
     hold: {
@@ -109,8 +98,6 @@ const getStatusConfig = (status: string) => {
         en: 'Your booking is currently on hold. We\'ll update you soon.',
         he: 'ההזמנה שלך כרגע בהמתנה. נעדכן אותך בקרוב.'
       },
-      color: '#f57c00',
-      bgColor: '#fff8e1',
       emoji: '⏸️'
     },
     pending: {
@@ -119,8 +106,6 @@ const getStatusConfig = (status: string) => {
         en: 'Your booking is pending review by the hotel.',
         he: 'ההזמנה שלך ממתינה לבדיקה על ידי המלון.'
       },
-      color: '#f57c00',
-      bgColor: '#fff8e1',
       emoji: '⏳'
     }
   };
@@ -207,134 +192,33 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Sending status update to:", customerEmail);
 
-    const emailHtml = `
-<!DOCTYPE html>
-<html dir="${isHebrew ? 'rtl' : 'ltr'}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f0;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f0; padding: 40px 20px;">
-    <tr>
-      <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-          <tr>
-            <td style="background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%); padding: 40px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 300; letter-spacing: 2px;">STAYMAKOM</h1>
-              <p style="color: #c9a87c; margin: 10px 0 0; font-size: 14px; letter-spacing: 1px;">
-                ${isHebrew ? 'יותר משהייה, זו חוויה' : 'MORE THAN A STAY, IT\'S AN EXPERIENCE'}
-              </p>
-            </td>
-          </tr>
-          ${heroImage ? `
-          <tr>
-            <td>
-              <img src="${heroImage}" alt="${escapeHTML(experienceTitle)}" style="width: 100%; height: 200px; object-fit: cover;">
-            </td>
-          </tr>
-          ` : ''}
-          <tr>
-            <td style="padding: 40px;">
-              <div style="text-align: center; margin-bottom: 30px;">
-                <div style="display: inline-block; background-color: ${statusConfig.bgColor}; color: ${statusConfig.color}; padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 600;">
-                  ${statusConfig.emoji} ${isHebrew ? statusConfig.title.he : statusConfig.title.en}
-                </div>
-              </div>
-              <h2 style="color: #1a1a1a; margin: 0 0 10px; font-size: 22px; font-weight: 500; text-align: center;">
-                ${isHebrew ? `שלום ${escapeHTML(customerName)},` : `Hello ${escapeHTML(customerName)},`}
-              </h2>
-              <p style="color: #666666; font-size: 16px; line-height: 1.6; text-align: center; margin-bottom: 30px;">
-                ${isHebrew ? statusConfig.message.he : statusConfig.message.en}
-              </p>
-              <div style="background-color: #f9f9f6; border-radius: 8px; padding: 25px; margin-bottom: 30px;">
-                <h3 style="color: #1a1a1a; margin: 0 0 20px; font-size: 16px; font-weight: 600; border-bottom: 2px solid #c9a87c; padding-bottom: 10px;">
-                  ${isHebrew ? 'פרטי ההזמנה' : 'Booking Details'}
-                </h3>
-                <table width="100%" cellpadding="0" cellspacing="0">
-                  <tr>
-                    <td style="padding: 10px 0; border-bottom: 1px solid #eeeeee;">
-                      <p style="color: #999999; font-size: 11px; margin: 0 0 3px; text-transform: uppercase; letter-spacing: 1px;">
-                        ${isHebrew ? 'חוויה' : 'Experience'}
-                      </p>
-                      <p style="color: #1a1a1a; font-size: 15px; margin: 0; font-weight: 600;">${escapeHTML(experienceTitle)}</p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 10px 0; border-bottom: 1px solid #eeeeee;">
-                      <p style="color: #999999; font-size: 11px; margin: 0 0 3px; text-transform: uppercase; letter-spacing: 1px;">
-                        ${isHebrew ? 'מלון' : 'Hotel'}
-                      </p>
-                      <p style="color: #1a1a1a; font-size: 15px; margin: 0;">${escapeHTML(hotelName)}${hotelCity ? ` · ${escapeHTML(hotelCity)}` : ''}</p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 10px 0; border-bottom: 1px solid #eeeeee;">
-                      <p style="color: #999999; font-size: 11px; margin: 0 0 3px; text-transform: uppercase; letter-spacing: 1px;">
-                        ${isHebrew ? 'תאריכים' : 'Dates'}
-                      </p>
-                      <p style="color: #1a1a1a; font-size: 15px; margin: 0;">
-                        ${formatDate(booking.checkin, isHebrew)} → ${formatDate(booking.checkout, isHebrew)}
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 10px 0;">
-                      <p style="color: #999999; font-size: 11px; margin: 0 0 3px; text-transform: uppercase; letter-spacing: 1px;">
-                        ${isHebrew ? 'סה"כ' : 'Total'}
-                      </p>
-                      <p style="color: #1a1a1a; font-size: 18px; margin: 0; font-weight: 700;">
-                        ${formatCurrency(booking.total_price, booking.currency || 'ILS')}
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              </div>
-              ${newStatus === 'confirmed' || newStatus === 'accepted' ? `
-              <div style="background-color: #e8f5e9; border-radius: 8px; padding: 20px; margin-bottom: 30px; text-align: center;">
-                <p style="color: #2e7d32; font-size: 14px; margin: 0; line-height: 1.6;">
-                  ${isHebrew 
-                    ? '🌟 מחכים לראות אותך! אל תשכח/י להביא את אישור ההזמנה הזה.'
-                    : '🌟 We can\'t wait to see you! Don\'t forget to bring this booking confirmation.'
-                  }
-                </p>
-              </div>
-              ` : ''}
-              <table width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center">
-                    <a href="https://staymakom.com/account?tab=bookings" style="display: inline-block; background-color: #c9a87c; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 4px; font-size: 14px; font-weight: 600; letter-spacing: 1px;">
-                      ${isHebrew ? 'צפה בהזמנות שלי' : 'VIEW MY BOOKINGS'}
-                    </a>
-                  </td>
-                </tr>
-              </table>
-              <p style="color: #666666; font-size: 14px; text-align: center; margin-top: 30px;">
-                ${isHebrew 
-                  ? 'יש לך שאלות? אנחנו תמיד כאן בשבילך.'
-                  : 'Have questions? We\'re always here to help.'
-                }
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td style="background-color: #f9f9f6; padding: 30px; text-align: center; border-top: 1px solid #eeeeee;">
-              <p style="color: #999999; font-size: 12px; margin: 0;">
-                © ${new Date().getFullYear()} Staymakom. ${isHebrew ? 'כל הזכויות שמורות.' : 'All rights reserved.'}
-              </p>
-              <p style="color: #999999; font-size: 12px; margin: 10px 0 0;">
-                ${isHebrew ? 'צור/י קשר' : 'Contact us at'} 
-                <a href="mailto:shana@staymakom.com" style="color: #c9a87c;">shana@staymakom.com</a>
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-    `;
+    const isGoodNews = newStatus === 'confirmed' || newStatus === 'accepted';
+    const heroHtml = heroImage
+      ? `<img src="${escapeHTML(heroImage)}" alt="${escapeHTML(experienceTitle)}" width="100%" style="display:block;width:100%;height:200px;object-fit:cover;border-radius:8px;margin-bottom:24px;" />`
+      : '';
+    const details = [
+      brandField(isHebrew ? 'חוויה' : 'Experience', escapeHTML(experienceTitle)),
+      brandField(isHebrew ? 'מלון' : 'Hotel', `${escapeHTML(hotelName)}${hotelCity ? ` · ${escapeHTML(hotelCity)}` : ''}`),
+      brandField(isHebrew ? 'תאריכים' : 'Dates', `${formatDate(booking.checkin, isHebrew)} → ${formatDate(booking.checkout, isHebrew)}`),
+      brandField(isHebrew ? 'סה"כ' : 'Total', `<span style="color:#ad1414;font-size:18px;font-weight:800;">${formatCurrency(booking.total_price, booking.currency || 'ILS')}</span>`, { last: true }),
+    ].join('');
+
+    const emailHtml = brandEmail({
+      lang: isHebrew ? 'he' : 'en',
+      rtl: isHebrew,
+      pageTitle: `${isHebrew ? statusConfig.title.he : statusConfig.title.en} · Staymakom`,
+      eyebrow: isHebrew ? 'ההזמנה שלך' : 'Your booking',
+      banner: `${statusConfig.emoji} ${isHebrew ? statusConfig.title.he : statusConfig.title.en}`,
+      body: `
+              ${brandGreeting(isHebrew ? `שלום <strong>${escapeHTML(customerName)}</strong>,` : `Hello <strong>${escapeHTML(customerName)}</strong>,`, isHebrew ? statusConfig.message.he : statusConfig.message.en)}
+              ${heroHtml}
+              ${brandCard(details, isHebrew ? 'פרטי ההזמנה' : 'Booking Details')}
+              ${isGoodNews ? brandCard(`<p style="margin:0;font-size:14px;color:#1a1a1a;line-height:1.6;text-align:center;">${isHebrew
+                ? '🌟 מחכים לראות אותך! אל תשכח/י להביא את אישור ההזמנה הזה.'
+                : '🌟 We can\'t wait to see you! Don\'t forget to bring this booking confirmation.'}</p>`) : ''}
+              ${brandButton('https://staymakom.com/account?tab=bookings', isHebrew ? 'צפה בהזמנות שלי' : 'View my bookings')}
+              ${brandContact(isHebrew ? 'יש לך שאלות? אנחנו תמיד כאן בשבילך:' : 'Have questions? We\'re always here to help:')}`,
+    });
 
     const subject = `${statusConfig.emoji} ${isHebrew ? statusConfig.title.he : statusConfig.title.en} - ${experienceTitle}`;
 

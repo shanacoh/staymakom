@@ -7,14 +7,13 @@
 
 import type { EmailLang } from "../email-lang.ts";
 import type { StayBooking, StayCredit } from "./credit.ts";
+import { brandButton, brandContact, brandEmail, brandGreeting } from "../email-brand.ts";
 
 // deno-lint-ignore no-explicit-any
 type Admin = any;
 
 const SITE = "https://www.staymakom.com";
-const HERO = "https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public/NL/email/confirmation-hero-desert-road.jpg";
 const BRAND_RED = "#ad1414";
-const CONTACT = "shana@staymakom.com";
 
 const DATE_LOCALE: Record<EmailLang, string> = { en: "en-GB", fr: "fr-FR", he: "he-IL", es: "es-ES", ru: "ru-RU", de: "de-DE" };
 
@@ -304,61 +303,27 @@ export function stayCreditEmail(params: {
 }): { subject: string; html: string } {
   const { lang, credit } = params;
   const t = T[lang];
-  const dir = lang === "he" ? ' dir="rtl"' : "";
-  const html = `<!DOCTYPE html>
-<html lang="${lang}"${dir}>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(t.mailTitle)}</title>
-  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');</style>
-</head>
-<body style="margin:0;padding:0;background:#FAF9F6;font-family:'Inter',Helvetica,Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;padding:40px 0;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-        <tr>
-          <td background="${HERO}" bgcolor="#1a1a1a" style="background-image:url('${HERO}');background-size:cover;background-position:center;padding:44px 40px;text-align:center;">
-            <p style="margin:0 0 10px;color:rgba(255,255,255,0.75);font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,0.5);">${esc(t.mailEyebrow)}</p>
-            <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;text-shadow:0 2px 20px rgba(0,0,0,0.5);">STAYMAKOM</h1>
-          </td>
-        </tr>
-        <tr>
-          <td style="background:#FAF9F6;padding:24px 40px;text-align:center;border-bottom:1px solid #eee;">
-            <p style="margin:0;font-size:16px;font-weight:700;color:${BRAND_RED};">${esc(t.mailBanner)}</p>
-            ${params.hotelName ? `<p style="margin:6px 0 0;font-size:14px;color:#666;">${esc(t.mailBannerSub(params.hotelName))}</p>` : ""}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:40px;"${dir}>
-            <p style="margin:0 0 24px;font-size:16px;color:#1a1a1a;">${esc(t.dear)} <strong>${esc(params.guestName)}</strong>,</p>
-            <p style="margin:0 0 32px;font-size:15px;color:#555;line-height:1.6;">${esc(t.mailIntro)}</p>
+  const html = brandEmail({
+    lang,
+    rtl: lang === "he",
+    pageTitle: t.mailTitle,
+    eyebrow: esc(t.mailEyebrow),
+    banner: esc(t.mailBanner),
+    bannerSub: params.hotelName ? esc(t.mailBannerSub(params.hotelName)) : undefined,
+    body: `
+            ${brandGreeting(`${esc(t.dear)} <strong>${esc(params.guestName)}</strong>,`, esc(t.mailIntro))}
             <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border-radius:8px;border:1px solid #eee;margin-bottom:32px;">
               <tr><td style="padding:24px;text-align:center;">
                 <p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#999;">${esc(t.creditTitle)}</p>
                 <p style="margin:6px 0 14px;font-size:15px;color:#1a1a1a;line-height:1.5;">${esc(t.creditIntro(formatShekels(credit.discount_amount), formatCreditDate(credit.valid_until, lang)))}</p>
                 <p style="margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#999;">${esc(t.creditCode)}</p>
-                <p style="display:inline-block;margin:0 0 14px;background:#ffffff;border:1px dashed ${BRAND_RED};border-radius:6px;padding:10px 22px;font-family:'Courier New',monospace;font-size:22px;font-weight:700;letter-spacing:0.12em;color:#1a1a1a;">${esc(credit.code)}</p>
+                <p dir="ltr" style="display:inline-block;margin:0 0 14px;background:#ffffff;border:1px dashed ${BRAND_RED};border-radius:6px;padding:10px 22px;font-family:'Courier New',monospace;font-size:22px;font-weight:700;letter-spacing:0.12em;color:#1a1a1a;">${esc(credit.code)}</p>
                 <p style="margin:0;font-size:13px;color:#555;line-height:1.6;">${esc(t.creditRules)}</p>
               </td></tr>
             </table>
-            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:32px;"><tr><td align="center">
-              <a href="${experiencesUrl(lang)}" style="display:inline-block;background:${BRAND_RED};color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:999px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;">${esc(t.creditCta)}</a>
-            </td></tr></table>
+            ${brandButton(experiencesUrl(lang), esc(t.creditCta))}
             ${nearbyHtml(params.nearby, lang)}
-            <p style="margin:0;font-size:14px;color:#888;line-height:1.6;">${esc(t.contact)} <a href="mailto:${CONTACT}" style="color:${BRAND_RED};text-decoration:none;">${CONTACT}</a></p>
-          </td>
-        </tr>
-        <tr>
-          <td style="background:#ffffff;padding:24px 40px;text-align:center;border-top:1px solid #eee;">
-            <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#1a1a1a;">STAYMAKOM</p>
-            <p style="margin:6px 0 0;font-size:12px;color:#999;">The Israel most people never find.</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
+            ${brandContact(esc(t.contact))}`,
+  });
   return { subject: `🎁 ${t.mailTitle}: ${formatShekels(credit.discount_amount)}`, html };
 }

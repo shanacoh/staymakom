@@ -4,6 +4,20 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 07/12/2026 : Mails clients passés au nouvel habillage (photo désert)
+
+### Ce qui a changé côté code
+- `supabase/functions/_shared/email-brand.ts` (nouveau) : un seul habillage commun pour les mails clients, d'après l'email de référence (photo désert avec « STAYMAKOM », bannière de contexte, cartes sur fond gris clair, bouton arrondi rouge `#ad1414`, police Inter, pied de page « The Israel most people never find. »). Test : `email-brand.test.ts` (vérifie aussi que l'ancien doré n'est plus utilisé).
+- `send-booking-confirmation` (confirmation et annulation d'hôtel), `send-booking-status-update`, `send-gift-card` : même contenu et mêmes informations, nouvel habillage. Plus de vert : politique d'annulation remboursable en carte neutre, non remboursable, frais et taxes en encadré rouge marque.
+- `_shared/sejour/email.ts` : le mail « votre crédit expérience » utilise le même habillage commun ; une expérience sans photo garde un cadre neutre à la place.
+- Non modifiés : `send-tailor-questionnaire` (plus envoyé depuis le 07/10/2026), `send-contact-request` et `send-partner-request` (envoyés uniquement à l'équipe).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Plusieurs mails clients étaient restés dans l'ancien style (bandeau noir et doré) alors que les autres ont l'habillage photo désert : Shana veut une identité unique.
+
 ## 07/12/2026 : Séjours hôtel (chambre + petit-déjeuner + crédit expérience)
 
 ### Ce qui a changé côté code
