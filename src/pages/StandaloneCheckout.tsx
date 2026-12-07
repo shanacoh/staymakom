@@ -339,6 +339,8 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
       const { data, error } = await (supabase.rpc as any)("validate_promo_code", {
         p_code: promoCodeValue.trim().toUpperCase(),
         p_email: leadGuest.email.trim(),
+        // Paiement des expériences seules : le seul endroit où un crédit expérience (séjour) est accepté.
+        p_context: "standalone",
       });
       if (error || !data) {
         trackPromoCodeFailed(promoCodeValue.trim().toUpperCase(), "rpc_error");
@@ -364,6 +366,7 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
           max_uses_reached: uiRecord("standaloneCheckoutThisCodeHasReachedIts"),
           already_used_by_email: uiRecord("standaloneCheckoutYouVeAlreadyUsedThis"),
           invalid_input: uiRecord("standaloneCheckoutInvalidCodeOrEmail"),
+          not_owner: uiRecord("standaloneCheckoutCodeLinkedToAnotherEmail"),
         };
         const key = result.error || "not_found";
         trackPromoCodeFailed(promoCodeValue.trim().toUpperCase(), key);

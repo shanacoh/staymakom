@@ -2,6 +2,15 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isTrustedCaller, resolveClientRequest } from "../_shared/hotel-booking/request.ts";
 import { HOTEL_VAT_TEXT } from "../_shared/hotel-booking/vat.ts";
+import {
+  ensureStayCredit,
+  findStayBooking,
+  findStayCredit,
+  isSejourBooking,
+  markCreditNotified,
+  type StayCredit,
+} from "../_shared/sejour/credit.ts";
+import { loadSejourEmailData, sejourConfirmationBlocks } from "../_shared/sejour/email.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -187,6 +196,32 @@ const handler = async (req: Request): Promise<Response> => {
         </div>`;
     }
 
+    // Séjour hôtel : inclus du séjour, crédit expérience (émis seulement si Revolut confirme le paiement),
+    // expériences « Autour de l'hôtel ». Rien ne change pour les packages ni pour les annulations.
+    // Ne bloque jamais l'envoi de la confirmation : en cas de souci, l'email part sans ces blocs.
+    let sejourHtml = '';
+    let creditToMark: StayCredit | null = null;
+    if (!isCancellation) {
+      try {
+        const stayBooking = await findStayBooking(serviceClient, { confirmationToken, hgBookingId });
+        if (stayBooking && isSejourBooking(stayBooking)) {
+          const sejourData = await loadSejourEmailData(serviceClient, stayBooking, mailLang);
+          const sentToClient = !!stayBooking.customer_email
+            && String(to).trim().toLowerCase() === stayBooking.customer_email.trim().toLowerCase();
+          let credit: StayCredit | null = null;
+          if (sentToClient) {
+            credit = body.preview
+              ? await findStayCredit(serviceClient, stayBooking.id)
+              : (await ensureStayCredit(serviceClient, stayBooking)).credit;
+          }
+          sejourHtml = sejourConfirmationBlocks(sejourData, credit, mailLang, { hideCredit: !sentToClient });
+          if (credit?.is_active && !body.preview) creditToMark = credit;
+        }
+      } catch (sejourErr) {
+        console.error('Séjour : blocs non ajoutés à la confirmation (non bloquant):', sejourErr);
+      }
+    }
+
     // Status badge
     const statusBadge = isCancellation
       ? `<div style="display:inline-block;background-color:#ffebee;color:#c62828;padding:8px 20px;border-radius:20px;font-size:14px;font-weight:600;">
@@ -264,6 +299,7 @@ const handler = async (req: Request): Promise<Response> => {
               </tr></table>
             </div>` : ''}
           </div>
+          ${sejourHtml}
           ${displayTaxesHtml}
           ${cancellationHtml}
           ${vatHtml}
@@ -325,6 +361,15 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     console.log(`${isCancellation ? 'Cancellation' : 'Booking confirmation'} sent successfully to:`, to);
+
+    // Le code du crédit est parti avec la confirmation : pas d'email « crédit » séparé ensuite.
+    if (creditToMark && !creditToMark.credit_notified_at) {
+      try {
+        await markCreditNotified(serviceClient, creditToMark.id);
+      } catch (markErr) {
+        console.error('Séjour : crédit non marqué comme envoyé (non bloquant):', markErr);
+      }
+    }
 
     return new Response(
       JSON.stringify({ success: true, message: `${isCancellation ? 'Cancellation' : 'Booking confirmation'} sent successfully` }),

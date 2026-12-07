@@ -1656,6 +1656,23 @@ export const translations = {
 
     // ── Noms des moods : page /launch ──
     launchRomanticEscape: "Romantic Escape",
+
+    // ── Séjours hôtel : crédit expérience, à propos de l'hôtel, autour de l'hôtel ──
+    sejourCreditUpTo: (amount: number) => `Up to ₪${amount} to spend on STAYMAKOM experiences`,
+    sejourCreditTiersTitle: "Your experience credit",
+    sejourCreditTierOneNight: "1 night",
+    sejourCreditTierNights: (n: number) => `${n} nights`,
+    sejourCreditTierNightsOrMore: (n: number) => `${n} nights or more`,
+    sejourCreditTiersNote: "Sent by email once your stay is paid and confirmed. Valid on all our experiences until 30 days after check-out.",
+    sejourCreditHowItWorks: "How it works",
+    sejourAboutTheHotel: "About the hotel",
+    sejourHighlights: "Highlights",
+    sejourAmenities: "Amenities",
+    sejourRooms: "The rooms",
+    sejourLocation: "The location",
+    sejourAroundTheHotel: "Around the hotel",
+    sejourAroundTheHotelIntro: "The STAYMAKOM team's picks nearby, to enjoy with your experience credit.",
+    standaloneCheckoutCodeLinkedToAnotherEmail: "This code is linked to another email address.",
   },
   he: {
     // Category page
@@ -3293,6 +3310,23 @@ export const translations = {
 
     // ── Noms des moods : page /launch ──
     launchRomanticEscape: "בריחה רומנטית",
+
+    // ── Séjours hôtel : crédit expérience, à propos de l'hôtel, autour de l'hôtel ──
+    sejourCreditUpTo: (amount: number) => `עד ₪${amount} לחוויות של STAYMAKOM`,
+    sejourCreditTiersTitle: "קרדיט החוויות שלך",
+    sejourCreditTierOneNight: "לילה אחד",
+    sejourCreditTierNights: (n: number) => `${n} לילות`,
+    sejourCreditTierNightsOrMore: (n: number) => `${n} לילות ומעלה`,
+    sejourCreditTiersNote: "נשלח במייל ברגע שהשהייה שולמה ואושרה. בתוקף לכל החוויות שלנו עד 30 יום אחרי הצ'ק-אאוט.",
+    sejourCreditHowItWorks: "איך זה עובד",
+    sejourAboutTheHotel: "על המלון",
+    sejourHighlights: "נקודות בולטות",
+    sejourAmenities: "מתקנים",
+    sejourRooms: "החדרים",
+    sejourLocation: "המיקום",
+    sejourAroundTheHotel: "בסביבת המלון",
+    sejourAroundTheHotelIntro: "ההמלצות של צוות STAYMAKOM בסביבה, ליהנות מהן עם קרדיט החוויות שלך.",
+    standaloneCheckoutCodeLinkedToAnotherEmail: "הקוד הזה משויך לכתובת מייל אחרת.",
   },
   fr: {
     // Category page
@@ -4927,6 +4961,23 @@ export const translations = {
 
     // ── Noms des moods : page /launch ──
     launchRomanticEscape: "Escapade romantique",
+
+    // ── Séjours hôtel : crédit expérience, à propos de l'hôtel, autour de l'hôtel ──
+    sejourCreditUpTo: (amount: number) => `Jusqu'à ${amount} ₪ à dépenser sur les expériences STAYMAKOM`,
+    sejourCreditTiersTitle: "Votre crédit expérience",
+    sejourCreditTierOneNight: "1 nuit",
+    sejourCreditTierNights: (n: number) => `${n} nuits`,
+    sejourCreditTierNightsOrMore: (n: number) => `${n} nuits ou plus`,
+    sejourCreditTiersNote: "Envoyé par email dès que votre séjour est payé et confirmé. Valable sur toutes nos expériences jusqu'à 30 jours après votre départ.",
+    sejourCreditHowItWorks: "Comment ça marche",
+    sejourAboutTheHotel: "À propos de l'hôtel",
+    sejourHighlights: "Les points forts",
+    sejourAmenities: "Équipements",
+    sejourRooms: "Les chambres",
+    sejourLocation: "L'emplacement",
+    sejourAroundTheHotel: "Autour de l'hôtel",
+    sejourAroundTheHotelIntro: "Les coups de cœur de l'équipe STAYMAKOM à proximité, à vivre avec votre crédit expérience.",
+    standaloneCheckoutCodeLinkedToAnotherEmail: "Ce code est lié à une autre adresse email.",
   },
 };
 

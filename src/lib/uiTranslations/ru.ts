@@ -1341,4 +1341,21 @@ export const ru: UiDictionary = {
 
   // ── Noms des moods : page /launch ──
   launchRomanticEscape: "Романтика для двоих",
+
+  // ── Séjours hôtel : crédit expérience, à propos de l'hôtel, autour de l'hôtel ──
+  sejourCreditUpTo: (amount: number) => `До ₪${amount} на впечатления STAYMAKOM`,
+  sejourCreditTiersTitle: "Ваш кредит на впечатления",
+  sejourCreditTierOneNight: "1 ночь",
+  sejourCreditTierNights: (n: number) => `${n} ${ruPlural(n, "ночь", "ночи", "ночей")}`,
+  sejourCreditTierNightsOrMore: (n: number) => `${n} ${ruPlural(n, "ночь", "ночи", "ночей")} и больше`,
+  sejourCreditTiersNote: "Отправляется по электронной почте, как только проживание оплачено и подтверждено. Действует на все наши впечатления до 30 дней после выезда.",
+  sejourCreditHowItWorks: "Как это работает",
+  sejourAboutTheHotel: "Об отеле",
+  sejourHighlights: "Главное",
+  sejourAmenities: "Удобства",
+  sejourRooms: "Номера",
+  sejourLocation: "Расположение",
+  sejourAroundTheHotel: "Рядом с отелем",
+  sejourAroundTheHotelIntro: "Рекомендации команды STAYMAKOM поблизости: используйте ваш кредит на впечатления.",
+  standaloneCheckoutCodeLinkedToAnotherEmail: "Этот код привязан к другому адресу электронной почты.",
 };

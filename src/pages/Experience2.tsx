@@ -27,6 +27,9 @@ import ExtrasSection2, { type SelectedExtra } from "@/components/experience-test
 import ShareWithFriendsSection from "@/components/experience/ShareWithFriendsSection";
 import OtherExperiences2 from "@/components/experience-test/OtherExperiences2";
 import WhatsIncludedPhotos2 from "@/components/experience-test/WhatsIncludedPhotos2";
+import StayCreditBadge from "@/components/sejour/StayCreditBadge";
+import AroundTheHotel from "@/components/sejour/AroundTheHotel";
+import { isSejour, SEJOUR_BOARD_TYPE } from "@/lib/sejour/offerType";
 
 import V3Header from "@/components/V3Header";
 import LaunchFooter from "@/components/LaunchFooter";
@@ -332,6 +335,13 @@ export default function Experience2() {
   const category = experience.categories;
   const hyperguestPropertyId = primaryHotel?.hyperguest_property_id;
 
+  // Page séjour : toujours le tarif chambre avec petit-déjeuner (mécanisme existant de la pension
+  // préférée, en mode strict). Package : pension de la fiche, inchangée.
+  const sejour = isSejour(experience);
+  const preferredBoard: string | null = sejour
+    ? SEJOUR_BOARD_TYPE
+    : ((experience as any).preferred_board_type ?? null);
+
   // All prices are computed in ILS internally, converted at display time via CurrencyContext
   const displayCurrency = "ILS";
 
@@ -391,6 +401,24 @@ export default function Experience2() {
       property_type: hotel.property_type || undefined,
       latitude: hotel.latitude ?? undefined,
       longitude: hotel.longitude ?? undefined,
+      // Page séjour : « À propos de l'hôtel », lu dans la fiche hôtel (hotels2).
+      ...(sejour && {
+        story: hotel.story || undefined,
+        story_fr: hotel.story_fr || undefined,
+        story_he: hotel.story_he || undefined,
+        highlights: hotel.highlights || undefined,
+        highlights_fr: hotel.highlights_fr || undefined,
+        highlights_he: hotel.highlights_he || undefined,
+        amenities: hotel.amenities || undefined,
+        amenities_fr: hotel.amenities_fr || undefined,
+        amenities_he: hotel.amenities_he || undefined,
+        description_room: hotel.description_room || undefined,
+        description_room_fr: hotel.description_room_fr || undefined,
+        description_room_he: hotel.description_room_he || undefined,
+        description_location: hotel.description_location || undefined,
+        description_location_fr: hotel.description_location_fr || undefined,
+        description_location_he: hotel.description_location_he || undefined,
+      }),
     };
   };
 
@@ -479,14 +507,14 @@ export default function Experience2() {
       return parcoursHotels.map((ph, idx) => {
         const hotelData = buildHotelData(ph.hotel);
         if (!hotelData) return null;
-        return <YourStaySection key={ph.hotel?.id || idx} hotel={hotelData} lang={lang as "en" | "he" | "fr"} />;
+        return <YourStaySection key={ph.hotel?.id || idx} hotel={hotelData} lang={lang as "en" | "he" | "fr"} showAbout={sejour} />;
       });
     }
 
     // Legacy single hotel
     const hotelData = buildHotelData(legacyHotel);
     if (!hotelData) return null;
-    return <YourStaySection hotel={hotelData} lang={lang as "en" | "he" | "fr"} />;
+    return <YourStaySection hotel={hotelData} lang={lang as "en" | "he" | "fr"} showAbout={sejour} />;
   };
 
   // ---------------------------------------------------------------------------
@@ -620,7 +648,7 @@ export default function Experience2() {
             facts={buildHotelKeyFacts(
               {
                 minNights: experience.min_nights,
-                boardType: (experience as any).preferred_board_type,
+                boardType: preferredBoard,
                 cancellation_policy: experience.cancellation_policy,
                 cancellation_policy_fr: (experience as any).cancellation_policy_fr,
                 cancellation_policy_he: experience.cancellation_policy_he,
@@ -630,7 +658,7 @@ export default function Experience2() {
             // Mêmes réglages que l'encart prix du panneau de réservation et la barre du bas.
             experienceId={experience.id}
             hyperguestPropertyId={hyperguestPropertyId || null}
-            preferredBoardType={(experience as any).preferred_board_type ?? null}
+            preferredBoardType={preferredBoard}
             minParty={experience.min_party || 2}
             minNights={experience.min_nights || 1}
             availabilityRules={availabilityRules as any}
@@ -656,6 +684,13 @@ export default function Experience2() {
             {/* Journey Overview (multi-hotel) */}
             {renderJourneyOverview()}
 
+            {/* Page séjour, mobile : crédit expérience juste sous le prix du haut de page */}
+            {sejour && (
+              <div className="md:hidden -mt-4">
+                <StayCreditBadge />
+              </div>
+            )}
+
             {/* What's on the program */}
             <WhatsIncludedPhotos2 experienceId={experience.id} lang={lang} longCopy={longCopy || undefined} />
 
@@ -675,6 +710,9 @@ export default function Experience2() {
             <Suspense fallback={<Skeleton className="h-[300px] w-full rounded-xl" />}>
               {renderMaps()}
             </Suspense>
+
+            {/* Page séjour : expériences seules conseillées autour de l'hôtel */}
+            {sejour && <AroundTheHotel hotelId={primaryHotel?.id} lang={lang as "en" | "he" | "fr"} />}
 
             {/* Share with Friends — below map */}
             <ShareWithFriendsSection
@@ -735,6 +773,9 @@ export default function Experience2() {
                 </div>
               )}
 
+              {/* Page séjour : crédit expérience près du prix */}
+              {sejour && <StayCreditBadge className="shrink-0" />}
+
               <div id="booking-panel-v2" className="flex-1 min-h-0 flex flex-col">
                 <BookingPanel2
                   experienceId={experience.id}
@@ -743,7 +784,7 @@ export default function Experience2() {
                   hotelId={primaryHotel?.id || ""}
                   hotelName={lang === "he" ? (primaryHotel?.name_he || primaryHotel?.name || "") : (primaryHotel?.name || "")}
                   hyperguestPropertyId={hyperguestPropertyId || null}
-                  preferredBoardType={(experience as any).preferred_board_type ?? null}
+                  preferredBoardType={preferredBoard}
                   currency={displayCurrency}
                   minParty={experience.min_party || 2}
                   maxParty={experience.max_party || 4}
@@ -770,7 +811,7 @@ export default function Experience2() {
           }}
           footerRef={footerRef}
           hyperguestPropertyId={hyperguestPropertyId || null}
-          preferredBoardType={(experience as any).preferred_board_type ?? null}
+          preferredBoardType={preferredBoard}
           selectedExtrasTotal={selectedExtras.reduce((sum, e) => sum + e.price, 0)}
           minParty={experience.min_party || 2}
           minNights={experience.min_nights || 1}
@@ -801,6 +842,7 @@ export default function Experience2() {
                   </ul>
                 </div>
               )}
+              {sejour && <StayCreditBadge compact />}
               <BookingPanel2
                 experienceId={experience.id}
                 experienceTitle={lang === "he" ? experience.title_he || experience.title : experience.title}
@@ -808,6 +850,8 @@ export default function Experience2() {
                 hotelId={primaryHotel?.id || ""}
                 hotelName={lang === "he" ? (primaryHotel?.name_he || primaryHotel?.name || "") : (primaryHotel?.name || "")}
                 hyperguestPropertyId={hyperguestPropertyId || null}
+                // Séjour : petit-déjeuner imposé aussi sur mobile. Package : réglage inchangé (aucune pension transmise).
+                {...(sejour ? { preferredBoardType: SEJOUR_BOARD_TYPE } : {})}
                 currency={displayCurrency}
                 minParty={experience.min_party || 2}
                 maxParty={experience.max_party || 4}

@@ -27,6 +27,8 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Switch } from "@/components/ui/switch";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { OfferTypeBadge } from "@/components/admin/OfferTypeBadge";
+import { normalizeOfferType, type OfferType } from "@/lib/sejour/offerType";
 import { MissingProviderBadge } from "@/components/admin/providers/ProviderBadges";
 import { hotelExperienceProviderId } from "@/lib/providers/compute";
 import { useProviderLinks } from "@/lib/providers/queries";
@@ -84,6 +86,8 @@ const AdminExperiences2 = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [hotelFilter, setHotelFilter] = useState<string>("all");
+  // Type d'offre des fiches avec hôtel : package (hôtel + activité) ou séjour (chambre + petit-déjeuner + crédit)
+  const [offerFilter, setOfferFilter] = useState<"all" | OfferType>("all");
   const [providerFilter, setProviderFilter] = useState<"all" | "missing">("all");
   const [sortBy, setSortBy] = useState<"updated_desc" | "manual" | "created_desc" | "status">("updated_desc");
   const [showArchived, setShowArchived] = useState(false);
@@ -128,7 +132,7 @@ const AdminExperiences2 = () => {
           `
           id, title, status, slug, hero_image, photos, thumbnail_image, hotel_id, display_order,
           pricing_model, room_net_rate, bar_rate_markup_value, bar_rate, created_at, updated_at,
-          commission_room_pct, commission_addons_pct, show_on_v3_only,
+          commission_room_pct, commission_addons_pct, show_on_v3_only, offer_type,
           hotels2 (id, name, hyperguest_property_id),
           categories (id, name, slug),
           experience2_addons (id, type, name, value, is_percentage, is_active),
@@ -201,10 +205,11 @@ const AdminExperiences2 = () => {
         const ids = ((exp as any).experience2_hotels || []).map((eh: any) => eh.hotels2?.id);
         matchesHotel = exp.hotel_id === hotelFilter || ids.includes(hotelFilter);
       }
-      return matchesCategory && matchesSearch && matchesStatus && matchesHotel && matchesProviderFilter(exp.id);
+      const matchesOffer = offerFilter === "all" || normalizeOfferType((exp as any).offer_type) === offerFilter;
+      return matchesCategory && matchesSearch && matchesStatus && matchesHotel && matchesOffer && matchesProviderFilter(exp.id);
     });
     return splitArchived(sortExperiences(filtered));
-  }, [experiences, selectedCategory, searchQuery, statusFilter, hotelFilter, sortExperiences, matchesProviderFilter]);
+  }, [experiences, selectedCategory, searchQuery, statusFilter, hotelFilter, offerFilter, sortExperiences, matchesProviderFilter]);
 
   // Expériences standalone filtrées puis triées ; les archivées ne s'affichent que dépliées, en fin de liste.
   const standaloneLists = useMemo(() => {
@@ -449,7 +454,7 @@ const AdminExperiences2 = () => {
   });
 
   // Archives dépliées = filtre actif : le glisser-déposer ne doit réordonner que les fiches actives.
-  const hasActiveFilters = searchQuery !== "" || statusFilter !== "all" || hotelFilter !== "all" || providerFilter !== "all" || showArchived;
+  const hasActiveFilters = searchQuery !== "" || statusFilter !== "all" || hotelFilter !== "all" || offerFilter !== "all" || providerFilter !== "all" || showArchived;
   const hasActiveFiltersStandalone = searchQuery !== "" || statusFilter !== "all" || providerFilter !== "all" || showArchived;
   const isManualSort = sortBy === "manual";
   const dragDisabled = hasActiveFilters || !isManualSort;
@@ -650,6 +655,18 @@ const AdminExperiences2 = () => {
                 </SelectContent>
               </Select>
               {mode === "hotel" && (
+                <Select value={offerFilter} onValueChange={(v) => setOfferFilter(v as typeof offerFilter)}>
+                  <SelectTrigger aria-label="Filtrer par type d'offre">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Packages et séjours</SelectItem>
+                    <SelectItem value="package">Packages</SelectItem>
+                    <SelectItem value="sejour">Séjours</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+              {mode === "hotel" && (
                 <Select value={hotelFilter} onValueChange={setHotelFilter}>
                   <SelectTrigger>
                     <SelectValue placeholder="All hotels" />
@@ -761,6 +778,7 @@ const AdminExperiences2 = () => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-semibold text-sm text-foreground truncate">{experience.title}</span>
                           <StatusBadge status={experience.status || "draft"} />
+                          <OfferTypeBadge offerType={normalizeOfferType((experience as any).offer_type)} />
                           {missingProviderIds.has(experience.id) && <MissingProviderBadge />}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">

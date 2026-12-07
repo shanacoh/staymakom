@@ -4,6 +4,26 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 07/12/2026 : Séjours hôtel (chambre + petit-déjeuner + crédit expérience)
+
+### Ce qui a changé côté code
+- `src/lib/sejour/` (nouveau) : type d'offre package / séjour, paliers du crédit, vérification du tarif petit-déjeuner sur 30 jours. Tests : `sejour.test.ts`.
+- Formulaire expérience hôtel (`UnifiedExperience2Form.tsx` + `src/components/forms/sejour/`) : bascule Package / Séjour en haut ; en séjour, les champs propres à l'activité sont masqués, la pension est verrouillée sur petit-déjeuner, un encadré dit si un tarif petit-déjeuner existe (bouton « Vérifier »), et on choisit les expériences « Autour de l'hôtel ». Publication refusée sans tarif petit-déjeuner.
+- Liste des expériences hôtel (`admin/Experiences2.tsx`, `OfferTypeBadge.tsx`) : filtre Packages / Séjours et étiquette.
+- Page publique (`Experience2.tsx`, `YourStaySection.tsx`, `src/components/sejour/`) : pour un séjour seulement, badge « Up to ₪400 to spend on STAYMAKOM experiences » avec les paliers au survol / toucher, « À propos de l'hôtel » tiré de la fiche hôtel, « Autour de l'hôtel ». Les packages s'affichent exactement comme avant.
+- Codes promo (`admin/PromoCodes.tsx`, `StayCreditsSection.tsx`) : réglage des paliers et liste des crédits émis (client, séjour, montant, expiration, utilisé ou non et sur quelle expérience). Les crédits n'apparaissent pas dans la liste des codes classiques.
+- Paiement des expériences seules (`StandaloneCheckout.tsx`) : seul changement, l'appel de vérification du code précise qu'il vient des expériences seules, et un message si le code appartient à une autre adresse.
+- Traductions (`translations.ts`, `uiTranslations/es.ts`, `ru.ts`, `de.ts`) : textes du badge, des blocs et du message de code.
+- Mail de confirmation hôtel (`send-booking-confirmation`) : pour un séjour, ajoute les inclus, le crédit (montant, code, date limite, lien vers les expériences) et 2 à 3 expériences autour de l'hôtel. Rien ne change pour les packages. `supabase/functions/_shared/sejour/` (nouveau) : émission du crédit après vérification Revolut, textes du mail en 6 langues. Tests : `supabase/functions/_shared/sejour/sejour.test.ts`.
+- Nouvelle fonction `issue-stay-credits` (+ `config.toml`) : rattrapage toutes les 10 minutes, émet le crédit quand Revolut confirme le paiement et envoie le mail « votre crédit expérience ».
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261207120000_sejours_hotel.sql` : colonnes ajoutées `experiences2.offer_type` (`package` par défaut / `sejour`), `breakfast_rate_found`, `breakfast_rate_dates`, `breakfast_rate_checked_at` ; `hotels2.nearby_standalone_ids` ; `promo_codes.kind`, `scope`, `owner_email`, `source_booking_hg_id`, `credit_nights`, `credit_notified_at`, `deactivated_reason`. Fonctions `get_hotel_nearby_experiences`, `get_stay_credit_tiers`, `stay_credit_amount`, `issue_stay_credit`, `admin_list_stay_credits`, `validate_promo_code` (paramètre facultatif `p_context` ajouté, comportement identique pour les codes classiques). Déclencheurs : règles du séjour, désactivation du crédit si séjour annulé et remboursé, libération du crédit si paiement d'expérience abandonné. Paliers par défaut dans `admin_settings` (150 / 300 / 400 ₪). Aucune colonne existante modifiée.
+- Migration `supabase/migrations/20261207120100_cron_issue_stay_credits.sql` : tâche planifiée toutes les 10 minutes vers `issue-stay-credits`.
+
+### Pourquoi ce changement
+- Nouvelle façon de vendre les hôtels : une page « séjour » par hôtel (chambre avec petit-déjeuner, inclus fixes) avec un crédit à dépenser sur les expériences STAYMAKOM, pour faire découvrir les expériences seules aux clients des hôtels. Shana crée elle-même les pages séjour.
+
 ## 01/12/2026 : Propositions hôtel, les pages « expérience avec hôtel »
 
 ### Ce qui a changé côté code

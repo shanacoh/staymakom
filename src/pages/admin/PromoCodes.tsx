@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { StayCreditsSection } from "@/components/admin/sejour/StayCreditsSection";
 
 type PromoCode = {
   id: string;
@@ -106,6 +107,8 @@ export default function PromoCodes() {
       const { data, error } = await supabase
         .from("promo_codes")
         .select("*")
+        // Les crédits expérience des séjours ont leur propre liste, plus bas.
+        .eq("kind", "promo")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as PromoCode[];
@@ -420,6 +423,9 @@ export default function PromoCodes() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Crédits expérience offerts avec les séjours hôtel */}
+      <StayCreditsSection />
     </div>
   );
 }

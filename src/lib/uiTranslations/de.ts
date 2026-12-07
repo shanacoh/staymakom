@@ -1315,4 +1315,20 @@ export const de: UiDictionary = {
 
   // ── Noms des moods : page /launch ──
   launchRomanticEscape: "Romantik zu zweit",
+
+  // ── Séjours hôtel : crédit expérience, à propos de l'hôtel, autour de l'hôtel ──
+  sejourCreditUpTo: (amount: number) => `Bis zu ₪${amount} für STAYMAKOM-Erlebnisse`,
+  sejourCreditTiersTitle: "Dein Erlebnis-Guthaben",
+  sejourCreditTierOneNight: "1 Nacht",
+  sejourCreditTierNights: (n: number) => `${n} Nächte`,
+  sejourCreditTierNightsOrMore: (n: number) => `ab ${n} Nächten`,
+  sejourCreditTiersNote: "Wird per E-Mail geschickt, sobald dein Aufenthalt bezahlt und bestätigt ist. Gültig für alle unsere Erlebnisse bis 30 Tage nach dem Check-out.",
+  sejourCreditHowItWorks: "So funktioniert es",
+  sejourAboutTheHotel: "Über das Hotel",
+  sejourAmenities: "Ausstattung",
+  sejourRooms: "Die Zimmer",
+  sejourLocation: "Die Lage",
+  sejourAroundTheHotel: "Rund um das Hotel",
+  sejourAroundTheHotelIntro: "Die Tipps des STAYMAKOM-Teams in der Nähe, mit deinem Erlebnis-Guthaben.",
+  standaloneCheckoutCodeLinkedToAnotherEmail: "Dieser Code ist an eine andere E-Mail-Adresse gebunden.",
 };

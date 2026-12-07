@@ -2511,6 +2511,10 @@ export type Database = {
           og_title_he: string | null
           photos: string[] | null
           preferred_board_type: string | null
+          offer_type: string
+          breakfast_rate_found: boolean | null
+          breakfast_rate_dates: number | null
+          breakfast_rate_checked_at: string | null
           pricing_model: string
           promo_is_percentage: boolean | null
           promo_type: string | null
@@ -2606,6 +2610,10 @@ export type Database = {
           og_title_he?: string | null
           photos?: string[] | null
           preferred_board_type?: string | null
+          offer_type?: string
+          breakfast_rate_found?: boolean | null
+          breakfast_rate_dates?: number | null
+          breakfast_rate_checked_at?: string | null
           pricing_model?: string
           promo_is_percentage?: boolean | null
           promo_type?: string | null
@@ -2701,6 +2709,10 @@ export type Database = {
           og_title_he?: string | null
           photos?: string[] | null
           preferred_board_type?: string | null
+          offer_type?: string
+          breakfast_rate_found?: boolean | null
+          breakfast_rate_dates?: number | null
+          breakfast_rate_checked_at?: string | null
           pricing_model?: string
           promo_is_percentage?: boolean | null
           promo_type?: string | null
@@ -3414,6 +3426,7 @@ export type Database = {
           photos: string[] | null
           practical_info: Json | null
           preferred_board_type: string | null
+          nearby_standalone_ids: string[]
           property_type: string | null
           region: string | null
           region_fr: string | null
@@ -3497,6 +3510,7 @@ export type Database = {
           photos?: string[] | null
           practical_info?: Json | null
           preferred_board_type?: string | null
+          nearby_standalone_ids?: string[]
           property_type?: string | null
           region?: string | null
           region_fr?: string | null
@@ -3580,6 +3594,7 @@ export type Database = {
           photos?: string[] | null
           practical_info?: Json | null
           preferred_board_type?: string | null
+          nearby_standalone_ids?: string[]
           property_type?: string | null
           region?: string | null
           region_fr?: string | null
@@ -4060,6 +4075,13 @@ export type Database = {
           discount_amount: number | null
           discount_pct: number | null
           discount_type: string
+          kind: string
+          scope: string
+          owner_email: string | null
+          source_booking_hg_id: string | null
+          credit_nights: number | null
+          credit_notified_at: string | null
+          deactivated_reason: string | null
           id: string
           is_active: boolean
           max_uses: number | null
@@ -4074,6 +4096,13 @@ export type Database = {
           discount_amount?: number | null
           discount_pct?: number | null
           discount_type?: string
+          kind?: string
+          scope?: string
+          owner_email?: string | null
+          source_booking_hg_id?: string | null
+          credit_nights?: number | null
+          credit_notified_at?: string | null
+          deactivated_reason?: string | null
           id?: string
           is_active?: boolean
           max_uses?: number | null
@@ -4088,6 +4117,13 @@ export type Database = {
           discount_amount?: number | null
           discount_pct?: number | null
           discount_type?: string
+          kind?: string
+          scope?: string
+          owner_email?: string | null
+          source_booking_hg_id?: string | null
+          credit_nights?: number | null
+          credit_notified_at?: string | null
+          deactivated_reason?: string | null
           id?: string
           is_active?: boolean
           max_uses?: number | null

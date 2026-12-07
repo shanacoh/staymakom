@@ -74,6 +74,11 @@ import { useGenerateSeo } from "@/components/forms/shared/useGenerateSeo";
 import { MustHaveCoveredField } from "@/components/forms/shared/MustHaveCoveredField";
 import { useMustHaveLink } from "@/lib/offerPlan/useMustHaveLink";
 import { Moon, Utensils, Users } from "lucide-react";
+import { OfferTypeToggle } from "@/components/forms/sejour/OfferTypeToggle";
+import { BreakfastRateCheckCard } from "@/components/forms/sejour/BreakfastRateCheckCard";
+import { NearbyExperiencesPicker } from "@/components/forms/sejour/NearbyExperiencesPicker";
+import { normalizeOfferType, SEJOUR_BOARD_TYPE, type OfferType } from "@/lib/sejour/offerType";
+import type { BreakfastRateCheckResult } from "@/lib/sejour/breakfastRateCheck";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -234,6 +239,10 @@ export function UnifiedExperience2Form({
   const [homeDisplayOrder, setHomeDisplayOrder] = useState(0);
   const [showOnV3Only, setShowOnV3Only] = useState(false);
   const [barRateRefreshEnabled, setBarRateRefreshEnabled] = useState(false);
+  // Type d'offre « Package / Séjour » et contrôle du tarif petit-déjeuner (séjours)
+  const [offerType, setOfferType] = useState<OfferType>("package");
+  const [breakfastCheck, setBreakfastCheck] = useState<BreakfastRateCheckResult | null>(null);
+  const isSejourOffer = offerType === "sejour";
   const [simulatorNights, setSimulatorNights] = useState(1);
   const [simulatorGuests, setSimulatorGuests] = useState(2);
   const [taxesOpen, setTaxesOpen] = useState(false);
@@ -594,8 +603,27 @@ export function UnifiedExperience2Form({
       setFeaturedOnHome((existingExperience as any).featured_on_home ?? false);
       setHomeDisplayOrder((existingExperience as any).home_display_order ?? 0);
       setShowOnV3Only((existingExperience as any).show_on_v3_only ?? false);
+
+      // Type d'offre et dernière vérification du tarif petit-déjeuner (séjours)
+      setOfferType(normalizeOfferType((existingExperience as any).offer_type));
+      const checkedAt = (existingExperience as any).breakfast_rate_checked_at as string | null;
+      setBreakfastCheck(
+        checkedAt
+          ? {
+              found: (existingExperience as any).breakfast_rate_found === true,
+              datesWithBreakfast: (existingExperience as any).breakfast_rate_dates ?? 0,
+              datesChecked: 30,
+              checkedAt,
+            }
+          : null,
+      );
     }
   }, [existingExperience, setValue, propHotelId]);
+
+  // Un séjour vend toujours la chambre avec petit-déjeuner : la pension est verrouillée sur BB.
+  useEffect(() => {
+    if (offerType === "sejour") setValue("preferred_board_type", SEJOUR_BOARD_TYPE, { shouldDirty: true });
+  }, [offerType, setValue]);
 
   // Restore showExtras toggle when experience has linked extras
   useEffect(() => {
@@ -817,11 +845,21 @@ export function UnifiedExperience2Form({
       experience_net_cost: data.experience_net_cost ?? null,
       provider_id: data.provider_id || null,
       room_net_rate: data.room_net_rate ?? null,
-      experience_cost_fixed: data.experience_cost_fixed ?? null,
-      experience_cost_per_person: data.experience_cost_per_person ?? null,
-      experience_sell_fixed: data.experience_sell_fixed ?? null,
-      experience_sell_per_person: data.experience_sell_per_person ?? null,
-      preferred_board_type: data.preferred_board_type ?? null,
+      // Séjour : aucune activité payante dans le prix (les champs de l'activité sont vidés).
+      experience_cost_fixed: isSejourOffer ? null : data.experience_cost_fixed ?? null,
+      experience_cost_per_person: isSejourOffer ? null : data.experience_cost_per_person ?? null,
+      experience_sell_fixed: isSejourOffer ? null : data.experience_sell_fixed ?? null,
+      experience_sell_per_person: isSejourOffer ? null : data.experience_sell_per_person ?? null,
+      preferred_board_type: isSejourOffer ? SEJOUR_BOARD_TYPE : data.preferred_board_type ?? null,
+      offer_type: offerType,
+      // Dernier contrôle « tarif petit-déjeuner » (séjours) : la base refuse la publication sans tarif trouvé.
+      ...(isSejourOffer && breakfastCheck
+        ? {
+            breakfast_rate_found: breakfastCheck.found,
+            breakfast_rate_dates: breakfastCheck.datesWithBreakfast,
+            breakfast_rate_checked_at: breakfastCheck.checkedAt,
+          }
+        : {}),
     };
   };
 
@@ -936,6 +974,10 @@ export function UnifiedExperience2Form({
   const handlePublish = async (data: Experience2FormData) => {
     if (experienceHotels.length === 0) {
       toast.error("Ajoutez au moins un hôtel au parcours");
+      return;
+    }
+    if (isSejourOffer && breakfastCheck?.found !== true) {
+      toast.error("Séjour non publié : aucun tarif avec petit-déjeuner trouvé sur les 30 prochains jours (voir « 4. Prix & dispo »).");
       return;
     }
     setIsSaving(true);
@@ -1373,6 +1415,7 @@ export function UnifiedExperience2Form({
           <div className="space-y-2.5 min-w-0">
             {/* ═══════════════ Démarrer ═══════════════ */}
             <FormSection id="sec-demarrer" title="Démarrer" description="Type et catégorie">
+              <OfferTypeToggle value={offerType} onChange={setOfferType} disabled={isSaving} />
               <div>
                 <Label className="mb-3 block">
                   Catégorie <span className="text-destructive">*</span>
@@ -1548,12 +1591,23 @@ export function UnifiedExperience2Form({
                 )}
               </div>
 
-              <HotelExperienceProviderField
-                value={watch("provider_id") ?? null}
-                onChange={(id) => setValue("provider_id", id, { shouldDirty: true })}
-                hotelId={experienceHotels.length > 0 ? experienceHotels[0].hotel_id : null}
-                disabled={isSaving}
-              />
+              {/* Prestataire de l'activité : sans objet pour un séjour (pas d'activité payante) */}
+              {!isSejourOffer && (
+                <HotelExperienceProviderField
+                  value={watch("provider_id") ?? null}
+                  onChange={(id) => setValue("provider_id", id, { shouldDirty: true })}
+                  hotelId={experienceHotels.length > 0 ? experienceHotels[0].hotel_id : null}
+                  disabled={isSaving}
+                />
+              )}
+
+              {/* Séjour : expériences seules conseillées « Autour de l'hôtel » */}
+              {isSejourOffer && (
+                <NearbyExperiencesPicker
+                  hotelId={experienceHotels.length > 0 ? experienceHotels[0].hotel_id : null}
+                  hotelName={firstHotel?.name ?? null}
+                />
+              )}
 
               <Separator />
 
@@ -1954,7 +2008,7 @@ export function UnifiedExperience2Form({
                               : (val as "RO" | "BB" | "HB" | "FB" | "AI"),
                           )
                         }
-                        disabled={isSaving}
+                        disabled={isSaving || isSejourOffer}
                       >
                         <SelectTrigger id="preferred_board_type">
                           <SelectValue placeholder="Le moins cher (par défaut)" />
@@ -1976,7 +2030,21 @@ export function UnifiedExperience2Form({
                     Si la pension choisie n'est pas dispo pour des dates → l'expérience
                     apparaît "indisponible aux dates choisies".
                   </p>
+                  {isSejourOffer && (
+                    <p className="text-[11px] font-medium text-[#1a1814]">
+                      Séjour : pension verrouillée sur le petit-déjeuner (BB), sans repli sur la chambre seule.
+                    </p>
+                  )}
                 </div>
+
+                {/* Séjour : tarif petit-déjeuner trouvé / introuvable sur 30 jours */}
+                {isSejourOffer && (
+                  <BreakfastRateCheckCard
+                    hyperguestPropertyId={primaryHyperguestId}
+                    result={breakfastCheck}
+                    onResult={setBreakfastCheck}
+                  />
+                )}
 
                   <InternalOnlyBox>
                 {/* ── Bloc 0 : Indicatif HyperGuest ── */}
@@ -2124,8 +2192,8 @@ export function UnifiedExperience2Form({
                   </div>
                 </div>
 
-                {/* ── Bloc 2 : Expérience ── */}
-                <div className="rounded-[9px] border border-[#dbe3ea] bg-white p-3 space-y-3">
+                {/* ── Bloc 2 : Expérience (masqué pour un séjour : pas d'activité payante) ── */}
+                <div className={cn("rounded-[9px] border border-[#dbe3ea] bg-white p-3 space-y-3", isSejourOffer && "hidden")}>
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4 text-primary" />
                     <p className="font-semibold text-sm">Expérience <span className="text-xs font-normal text-muted-foreground ml-1">(remplis l'un ou l'autre)</span></p>

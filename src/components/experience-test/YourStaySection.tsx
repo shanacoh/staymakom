@@ -23,8 +23,18 @@ interface Hotel {
   region_fr?: string;
   region_id?: string;
   amenities?: string[];
+  amenities_fr?: string[];
+  amenities_he?: string[];
   highlights?: string[];
+  highlights_fr?: string[];
   highlights_he?: string[];
+  story_fr?: string;
+  description_room?: string;
+  description_room_fr?: string;
+  description_room_he?: string;
+  description_location?: string;
+  description_location_fr?: string;
+  description_location_he?: string;
   star_rating?: number;
   check_in_time?: string;
   check_out_time?: string;
@@ -37,6 +47,18 @@ interface Hotel {
 interface YourStaySectionProps {
   hotel: Hotel | null;
   lang?: Language;
+  /**
+   * Page séjour : ajoute « À propos de l'hôtel » (équipements, chambres, localisation, récit complet),
+   * lus dans la fiche hôtel dans la langue du visiteur. Les points forts sont déjà affichés plus haut.
+   */
+  showAbout?: boolean;
+}
+
+/** Texte ou liste dans la langue du visiteur, sinon l'anglais. */
+function localized<T extends string | string[]>(hotel: Hotel, field: string, lang: Language): T | undefined {
+  const value = getLocalizedField(hotel, field, lang) as T | null;
+  const isEmpty = value == null || (Array.isArray(value) ? value.length === 0 : String(value).trim() === "");
+  return isEmpty ? ((hotel as unknown as Record<string, T | undefined>)[field] ?? undefined) : value;
 }
 
 const AMENITY_ICONS: Record<string, React.ReactNode> = {
@@ -48,7 +70,7 @@ const AMENITY_ICONS: Record<string, React.ReactNode> = {
   garden: <TreePine className="h-4 w-4" />,
 };
 
-const YourStaySection = ({ hotel, lang = "en" }: YourStaySectionProps) => {
+const YourStaySection = ({ hotel, lang = "en", showAbout = false }: YourStaySectionProps) => {
   const regionLabelOf = useRegionLabel(pageLocale());
   if (!hotel) return null;
 
@@ -56,7 +78,13 @@ const YourStaySection = ({ hotel, lang = "en" }: YourStaySectionProps) => {
   const city = getLocalizedField(hotel, "city", lang) as string || hotel.city;
   const region = regionLabelOf(hotel);
   const story = getLocalizedField(hotel, "story", lang) as string || hotel.story;
-  const highlights = (lang === 'he' ? hotel.highlights_he : hotel.highlights) || hotel.highlights || [];
+  // Pages séjour : points forts dans la langue du visiteur (FR compris). Ailleurs : lecture inchangée.
+  const highlights = showAbout
+    ? localized<string[]>(hotel, "highlights", lang) || []
+    : (lang === 'he' ? hotel.highlights_he : hotel.highlights) || hotel.highlights || [];
+  const amenities = showAbout ? localized<string[]>(hotel, "amenities", lang) || [] : [];
+  const roomText = showAbout ? localized<string>(hotel, "description_room", lang) : undefined;
+  const locationText = showAbout ? localized<string>(hotel, "description_location", lang) : undefined;
 
   // Get 3 photos for the grid
   const hotelPhotos = Array.from(
@@ -178,11 +206,44 @@ const YourStaySection = ({ hotel, lang = "en" }: YourStaySectionProps) => {
           </div>
         )}
 
-        {/* Story excerpt */}
+        {/* Story excerpt (récit complet sur une page séjour) */}
         {story && (
-          <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
+          <p className={showAbout ? "text-muted-foreground text-sm leading-relaxed whitespace-pre-line" : "text-muted-foreground text-sm leading-relaxed line-clamp-3"}>
             {story}
           </p>
+        )}
+
+        {/* À propos de l'hôtel (pages séjour) */}
+        {showAbout && (amenities.length > 0 || roomText || locationText) && (
+          <div className="space-y-5 pt-2">
+            <h3 className="font-sans text-sm font-bold uppercase tracking-[0.03em] text-foreground">
+              {tPage("sejourAboutTheHotel")}
+            </h3>
+            {amenities.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">{tPage("sejourAmenities")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {amenities.map((amenity, index) => (
+                    <span key={index} className="px-3 py-1.5 rounded-full bg-muted/60 text-sm text-foreground">
+                      {amenity}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {roomText && (
+              <div className="space-y-1.5">
+                <p className="text-sm font-semibold">{tPage("sejourRooms")}</p>
+                <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">{roomText}</p>
+              </div>
+            )}
+            {locationText && (
+              <div className="space-y-1.5">
+                <p className="text-sm font-semibold">{tPage("sejourLocation")}</p>
+                <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">{locationText}</p>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>
