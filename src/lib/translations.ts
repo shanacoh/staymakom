@@ -1673,6 +1673,7 @@ export const translations = {
     sejourAroundTheHotel: "Around the hotel",
     sejourAroundTheHotelIntro: "The STAYMAKOM team's picks nearby, to enjoy with your experience credit.",
     standaloneCheckoutCodeLinkedToAnotherEmail: "This code is linked to another email address.",
+    standaloneCheckoutOneCodePerOrder: "One code per order. Remove the current code to use another one.",
   },
   he: {
     // Category page
@@ -3327,6 +3328,7 @@ export const translations = {
     sejourAroundTheHotel: "בסביבת המלון",
     sejourAroundTheHotelIntro: "ההמלצות של צוות STAYMAKOM בסביבה, ליהנות מהן עם קרדיט החוויות שלך.",
     standaloneCheckoutCodeLinkedToAnotherEmail: "הקוד הזה משויך לכתובת מייל אחרת.",
+    standaloneCheckoutOneCodePerOrder: "קוד אחד בלבד להזמנה. יש להסיר את הקוד הנוכחי כדי להשתמש בקוד אחר.",
   },
   fr: {
     // Category page
@@ -4978,6 +4980,7 @@ export const translations = {
     sejourAroundTheHotel: "Autour de l'hôtel",
     sejourAroundTheHotelIntro: "Les coups de cœur de l'équipe STAYMAKOM à proximité, à vivre avec votre crédit expérience.",
     standaloneCheckoutCodeLinkedToAnotherEmail: "Ce code est lié à une autre adresse email.",
+    standaloneCheckoutOneCodePerOrder: "Un seul code par commande. Retirez le code actuel pour en utiliser un autre.",
   },
 };
 

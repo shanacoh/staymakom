@@ -1358,4 +1358,5 @@ export const ru: UiDictionary = {
   sejourAroundTheHotel: "Рядом с отелем",
   sejourAroundTheHotelIntro: "Рекомендации команды STAYMAKOM поблизости: используйте ваш кредит на впечатления.",
   standaloneCheckoutCodeLinkedToAnotherEmail: "Этот код привязан к другому адресу электронной почты.",
+  standaloneCheckoutOneCodePerOrder: "Только один код на заказ. Удалите текущий код, чтобы использовать другой.",
 };

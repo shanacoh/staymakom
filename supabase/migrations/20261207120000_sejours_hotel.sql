@@ -360,7 +360,7 @@ begin
       order by rr.redeemed_at desc limit 1
     ) r on true
     left join standalone_bookings sb on sb.id = r.booking_id
-    left join standalone_experiences se on se.id = sb.experience_id
+    left join standalone_experiences se on se.id = sb.standalone_experience_id
     where p.kind = 'stay_credit'
     order by p.created_at desc;
 end;

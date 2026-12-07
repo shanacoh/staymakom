@@ -8,6 +8,7 @@ import { slotsForDate } from '../_shared/time-slot.ts';
 import { loadSupplierPrices, supplierCostOf } from '../_shared/supplier-cost.ts';
 import { toClientLocale } from '../_shared/translations/catalog.ts';
 import { SITE_ORDER_METADATA, toRevolutPhone } from '../_shared/revolut-order.ts';
+import { oneCodePerOrderViolation, singleDiscountCode } from '../_shared/discount-codes/rules.ts';
 
 const ALLOWED_ORIGINS: (string | RegExp)[] = [
   'https://staymakom.com',
@@ -122,6 +123,8 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  // Commande dont le code est réservé mais pas encore enregistrée : à libérer en cas d'erreur imprévue.
+  let codeHeldForBooking: string | null = null;
 
   try {
     const body = await req.json();
@@ -139,12 +142,20 @@ Deno.serve(async (req: Request) => {
       customer_birth_date,
       selected_extras_ids,
       selected_rate_option_id,
-      promo_code: promoCodePayload,
       gift_card: giftCardPayload,
       lang,
       client_locale: clientLocaleRaw,
       special_requests: specialRequestsRaw,
     } = body;
+
+    // Un seul code de réduction par commande (code promo OU crédit séjour) : contrôlé ici, côté
+    // serveur, quelle que soit la forme de la demande. La carte cadeau (moyen de paiement) n'est pas comptée.
+    const codeViolation = oneCodePerOrderViolation(body);
+    if (codeViolation) {
+      return new Response(JSON.stringify({ success: false, error: codeViolation, error_code: codeViolation }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const preferredLang = ['fr', 'en', 'he'].includes(lang) ? lang : null;
     // Langue de la page (es / ru / de compris) : badge dans le back-office.
@@ -286,26 +297,47 @@ Deno.serve(async (req: Request) => {
       hasExtras: extrasSnapshot.length > 0,
     });
 
-    // ── Appliquer le code promo (re-validé côté serveur) ─────────────────────
+    // ── Appliquer le code promo ou le crédit séjour ───────────────────────────
+    // Réservé dans la base AVANT le paiement, en une seule opération verrouillée (reserve_promo_code) :
+    // vérification complète (dates, limite, une seule fois par client, crédit réservé à son propriétaire),
+    // réduction calculée et utilisation enregistrée. Code refusé = commande refusée, jamais un prix faux.
+    const bookingId = crypto.randomUUID();
     let promoDiscount = 0;
-    let validatedPromo: { id: string; code: string; discount_pct: number } | null = null;
+    const discountCode = singleDiscountCode(body);
 
-    if (promoCodePayload?.id && promoCodePayload?.code && customer_email) {
-      const { data: promoRow } = await supabase
-        .from('promo_codes')
-        .select('id, code, discount_type, discount_pct, discount_amount, valid_from, valid_until, max_uses, used_count, is_active')
-        .eq('id', promoCodePayload.id)
-        .single();
-
-      if (promoRow && promoRow.is_active && new Date(promoRow.valid_from) <= new Date() && new Date(promoRow.valid_until) >= new Date()) {
-        if (promoRow.max_uses === null || promoRow.used_count < promoRow.max_uses) {
-          promoDiscount = promoRow.discount_type === 'fixed_amount'
-            ? Math.min(promoRow.discount_amount ?? 0, basePrice)
-            : Math.round((basePrice * (promoRow.discount_pct ?? 0)) / 100);
-          validatedPromo = { id: promoRow.id, code: promoRow.code, discount_pct: promoRow.discount_pct };
-        }
+    if (discountCode) {
+      if (!customer_email) {
+        return new Response(JSON.stringify({ success: false, error: 'promo_invalid', error_code: 'invalid_input' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
+      const { data: reserved, error: reserveError } = await supabase.rpc('reserve_promo_code', {
+        p_code: discountCode,
+        p_email: String(customer_email),
+        p_booking_id: bookingId,
+        p_base_price: basePrice,
+      });
+      if (reserveError || !reserved?.valid) {
+        const reason = reserved?.error || 'not_found';
+        console.warn('Code refusé (standalone):', discountCode, reason, reserveError?.message);
+        return new Response(JSON.stringify({ success: false, error: 'promo_invalid', error_code: reason }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      promoDiscount = Number(reserved.amount_discounted ?? 0);
+      codeHeldForBooking = bookingId;
     }
+
+    // Commande non créée après réservation du code : le client récupère son code.
+    const releaseCode = async () => {
+      if (!discountCode) return;
+      codeHeldForBooking = null;
+      try {
+        await supabase.rpc('release_promo_code_reservation', { p_booking_id: bookingId });
+      } catch (releaseErr) {
+        console.error('⚠️ Code non libéré (standalone):', bookingId, releaseErr);
+      }
+    };
 
     const priceAfterPromo = Math.max(0, basePrice - promoDiscount);
 
@@ -327,7 +359,6 @@ Deno.serve(async (req: Request) => {
 
     // ── Cas carte cadeau couvre 100% : pas d'ordre Revolut nécessaire ─────────
     if (sellPrice === 0) {
-      const bookingId = crypto.randomUUID();
       const { data: booking, error: bookingError } = await supabase
         .from('standalone_bookings')
         .insert([{
@@ -351,10 +382,13 @@ Deno.serve(async (req: Request) => {
         .single();
 
       if (bookingError || !booking) {
+        await releaseCode();
         return new Response(JSON.stringify({ success: false, error: 'Impossible de créer la réservation' }), {
           status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
+
+      codeHeldForBooking = null;
 
       // Mettre à jour le solde de la carte cadeau (non-bloquant)
       if (giftCardPayload?.id && giftCardApplied > 0) {
@@ -378,7 +412,6 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── Créer l'ordre Revolut AVANT la réservation ────────────────────────────
-    const bookingId = crypto.randomUUID();
     const childSuffix = experience.has_child_price && children > 0
       ? ` (${adults} adultes + ${children} enfants)`
       : ` (${totalParty} pers.)`;
@@ -398,6 +431,7 @@ Deno.serve(async (req: Request) => {
       });
     } catch (err: unknown) {
       console.error('Revolut order creation error (standalone):', err);
+      await releaseCode();
       return new Response(JSON.stringify({ success: false, error: 'Impossible de créer le paiement', details: getErrorMessage(err) }), {
         status: 502,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -445,11 +479,14 @@ Deno.serve(async (req: Request) => {
         error: bookingError,
         message: 'Un ordre Revolut a été créé mais la réservation standalone n\'a pas pu être enregistrée. Réconciliation manuelle requise si le client revient avec un paiement effectué.',
       }, null, 2));
+      await releaseCode();
       return new Response(JSON.stringify({ success: false, error: 'Impossible de créer la réservation' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    codeHeldForBooking = null;
 
     // ── Mettre à jour le solde carte cadeau (utilisation partielle, non-bloquant) ──
     if (giftCardPayload?.id && giftCardApplied > 0) {
@@ -464,31 +501,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // ── Enregistrer l'utilisation du code promo (non-bloquant) ───────────────
-    if (validatedPromo && customer_email) {
-      try {
-        await supabase.from('promo_code_redemptions').insert({
-          promo_code_id: validatedPromo.id,
-          email: String(customer_email).toLowerCase().trim(),
-          booking_id: booking.id,
-          amount_discounted: promoDiscount,
-        });
-        // Incrémenter le compteur d'utilisations
-        const { data: existing } = await supabase
-          .from('promo_codes')
-          .select('used_count')
-          .eq('id', validatedPromo.id)
-          .maybeSingle();
-        if (existing) {
-          await supabase
-            .from('promo_codes')
-            .update({ used_count: (existing.used_count ?? 0) + 1 })
-            .eq('id', validatedPromo.id);
-        }
-      } catch (promoErr) {
-        console.error('⚠️ Promo redemption insert failed (non-blocking):', promoErr);
-      }
-    }
+    // L'utilisation du code est déjà enregistrée (réservée avant le paiement par reserve_promo_code).
 
     // ── Réponse au frontend ───────────────────────────────────────────────────
     return new Response(JSON.stringify({
@@ -509,6 +522,13 @@ Deno.serve(async (req: Request) => {
 
   } catch (err: unknown) {
     console.error('process-standalone-payment unexpected error:', err);
+    if (codeHeldForBooking) {
+      try {
+        await supabase.rpc('release_promo_code_reservation', { p_booking_id: codeHeldForBooking });
+      } catch (releaseErr) {
+        console.error('⚠️ Code non libéré après erreur (standalone):', codeHeldForBooking, releaseErr);
+      }
+    }
     return new Response(JSON.stringify({ success: false, error: 'Erreur interne', details: getErrorMessage(err) }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

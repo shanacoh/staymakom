@@ -329,6 +329,16 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
 
   const handleApplyPromo = useCallback(async () => {
     if (!promoCodeValue.trim()) return;
+    // Un seul code par commande (code promo ou crédit séjour). Le premier reste appliqué.
+    // La carte cadeau, moyen de paiement, reste utilisable en plus (champ séparé).
+    if (appliedPromo) {
+      if (promoCodeValue.trim().toUpperCase() === appliedPromo.code.toUpperCase()) {
+        setPromoCodeValue("");
+        return;
+      }
+      setPromoError(tPage("standaloneCheckoutOneCodePerOrder"));
+      return;
+    }
     if (!leadGuest.email.trim()) {
       setPromoError(tPage("standaloneCheckoutEnterYourEmailFirst"));
       return;
@@ -388,7 +398,7 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
     } finally {
       setIsValidatingPromo(false);
     }
-  }, [promoCodeValue, leadGuest.email, lang]);
+  }, [promoCodeValue, leadGuest.email, lang, appliedPromo]);
 
   const handleBook = useCallback(async () => {
     setIsBookingLoading(true);
@@ -426,7 +436,23 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
         },
       });
       if (error) throw error;
-      if (!data?.success) throw new Error(data?.error || (tPage("standaloneCheckoutUnableToCreateTheBooking2")));
+      if (!data?.success) {
+        // Code refusé par le serveur (un seul code par commande, déjà utilisé, expiré…) : message clair.
+        const serverCodeMessages: Record<string, string> = {
+          one_code_per_order: tPage("standaloneCheckoutOneCodePerOrder"),
+          already_used_by_email: tPage("standaloneCheckoutYouVeAlreadyUsedThis"),
+          expired: tPage("standaloneCheckoutThisCodeHasExpired"),
+          inactive: tPage("standaloneCheckoutThisCodeIsNoLonger"),
+          not_yet_valid: tPage("standaloneCheckoutThisCodeIsNotValid"),
+          max_uses_reached: tPage("standaloneCheckoutThisCodeHasReachedIts"),
+          not_owner: tPage("standaloneCheckoutCodeLinkedToAnotherEmail"),
+          not_found: tPage("standaloneCheckoutPromoCodeNotFound"),
+          invalid_input: tPage("standaloneCheckoutInvalidCodeOrEmail"),
+        };
+        const codeMessage = data?.error_code ? serverCodeMessages[data.error_code] : undefined;
+        if (codeMessage) setPromoError(codeMessage);
+        throw new Error(codeMessage || data?.error || (tPage("standaloneCheckoutUnableToCreateTheBooking2")));
+      }
       // Cas carte cadeau couvre 100% : pas de widget Revolut, on va directement à la confirmation
       if (user) saveProfileFields(user.id, leadGuest).catch(() => {/* non-bloquant */});
       if (data.no_payment_required) {
@@ -772,43 +798,40 @@ function StandaloneCheckoutContent({ state }: { state: StandaloneCheckoutState }
                 {/* Code promo */}
                 <div className="space-y-2">
                   <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{t.promoCode}</p>
-                  {appliedPromo ? (
-                    <div className="flex items-center justify-between px-3 py-2 bg-emerald-50 border border-emerald-200">
-                      <span className="text-sm text-emerald-800 font-medium">
+                  {appliedPromo && (
+                    <div className="flex items-center justify-between px-3 py-2 bg-[#FAF9F6] border border-[#e9e6e1]">
+                      <span className="text-sm text-[#1a1814] font-medium">
                         {appliedPromo.code} · -{promoDiscountLabel}
                         {" "}(-{currencySymbol}{promoDiscount})
                       </span>
                       <button
                         type="button"
                         className="text-xs text-muted-foreground underline ml-3"
-                        onClick={() => setAppliedPromo(null)}
+                        onClick={() => { setAppliedPromo(null); setPromoError(null); }}
                       >
                         {tPage("standaloneCheckoutRemove")}
                       </button>
                     </div>
-                  ) : (
-                    <>
-                      <div className="flex gap-2">
-                        <Input
-                          value={promoCodeValue}
-                          onChange={(e) => { setPromoCodeValue(e.target.value); setPromoError(null); }}
-                          onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
-                          placeholder={t.promoCodePlaceholder}
-                          style={inputStyle}
-                          className="flex-1"
-                        />
-                        <Button
-                          variant="outline"
-                          style={{ borderRadius: "999px", border: "1px solid #e9e6e1" }}
-                          disabled={isValidatingPromo || !promoCodeValue.trim()}
-                          onClick={handleApplyPromo}
-                        >
-                          {isValidatingPromo ? <Loader2 className="h-4 w-4 animate-spin" /> : t.apply}
-                        </Button>
-                      </div>
-                      {promoError && <p className="text-sm text-destructive">{promoError}</p>}
-                    </>
                   )}
+                  <div className="flex gap-2">
+                    <Input
+                      value={promoCodeValue}
+                      onChange={(e) => { setPromoCodeValue(e.target.value); setPromoError(null); }}
+                      onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
+                      placeholder={t.promoCodePlaceholder}
+                      style={inputStyle}
+                      className="flex-1"
+                    />
+                    <Button
+                      variant="outline"
+                      style={{ borderRadius: "999px", border: "1px solid #e9e6e1" }}
+                      disabled={isValidatingPromo || !promoCodeValue.trim()}
+                      onClick={handleApplyPromo}
+                    >
+                      {isValidatingPromo ? <Loader2 className="h-4 w-4 animate-spin" /> : t.apply}
+                    </Button>
+                  </div>
+                  {promoError && <p className="text-sm text-destructive">{promoError}</p>}
                 </div>
 
                 <Separator />

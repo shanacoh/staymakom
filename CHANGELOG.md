@@ -4,6 +4,21 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 07/12/2026 : Un seul code de réduction par commande (expériences seules)
+
+### Ce qui a changé côté code
+- `supabase/functions/_shared/discount-codes/rules.ts` (nouveau) : compte les codes de réduction d'une commande (code promo ou crédit séjour STAY-…), quelle que soit la forme de la demande ; la carte cadeau n'est pas comptée (moyen de paiement). Tests : `rules.test.ts` (deux codes promo, deux crédits, code promo + crédit refusés ; code ou crédit + carte cadeau autorisés).
+- `process-standalone-payment` : refuse une commande qui porte plus d'un code ; le code est désormais « réservé » dans la base avant la création du paiement (vérification complète, une seule fois par client) et libéré si la commande n'aboutit pas. Corrige deux défauts : un code promo n'était pas enregistré quand une carte cadeau payait tout le reste, et deux commandes simultanées pouvaient utiliser le même code. Un code refusé fait refuser la commande avec un message clair (avant : le code était ignoré sans prévenir).
+- `StandaloneCheckout.tsx` : le champ code reste visible quand un code est appliqué ; en saisir un second affiche « Un seul code par commande. Retirez le code actuel pour en utiliser un autre. », le premier reste appliqué. Messages traduits quand le serveur refuse un code. Pastille du code appliqué sans vert.
+- Traductions : `standaloneCheckoutOneCodePerOrder` (6 langues).
+- Paiement des hôtels et webhook Revolut : non touchés.
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261207130000_un_seul_code_par_commande.sql` : fonctions `reserve_promo_code` (vérifie, réserve et compte le code en une opération verrouillée) et `release_promo_code_reservation` (rend le code si la commande échoue), réservées au serveur. L'unicité code + email existait déjà dans `promo_code_redemptions`.
+
+### Pourquoi ce changement
+- Éviter le cumul de réductions (code promo + crédit séjour, ou deux codes) et la réutilisation d'un code par le même client, y compris par quelqu'un qui contournerait l'écran.
+
 ## 07/12/2026 : Mails clients passés au nouvel habillage (photo désert)
 
 ### Ce qui a changé côté code

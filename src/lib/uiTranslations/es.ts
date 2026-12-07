@@ -1325,4 +1325,5 @@ export const es: UiDictionary = {
   sejourAroundTheHotel: "Alrededor del hotel",
   sejourAroundTheHotelIntro: "Las recomendaciones del equipo STAYMAKOM cerca del hotel, para disfrutar con tu crédito de experiencias.",
   standaloneCheckoutCodeLinkedToAnotherEmail: "Este código está vinculado a otro email.",
+  standaloneCheckoutOneCodePerOrder: "Un solo código por pedido. Quita el código actual para usar otro.",
 };
