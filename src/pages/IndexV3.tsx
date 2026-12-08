@@ -352,7 +352,7 @@ const IndexV3 = () => {
           />
           <div className="absolute inset-0 bg-black/15" />
 
-          <div className="relative z-10 text-center text-white px-4 sm:px-6 max-w-3xl mx-auto translate-y-0 sm:translate-y-2">
+          <div className="relative z-10 text-center text-white px-4 sm:px-6 max-w-3xl mx-auto -translate-y-3 sm:-translate-y-4 md:-translate-y-6">
             {/* Sur-titre = titre principal (H1) de la page pour Google, même style que l'ancien
                 « STAYMAKOM » rouge qu'il remplace (visible aussi sur ordinateur). */}
             <h1 className="block font-sans font-bold tracking-[-0.04em] uppercase text-xs text-[#ad1414] mb-2 opacity-0 animate-hero-fade-up">

@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 08/12/2026 : Cartes d'hôtel sans « 0 » parasite, texte du hero de l'accueil remonté
+
+### Ce qui a changé côté code
+- `src/components/ExperienceCard.tsx` : quand une offre n'a aucun avis, la carte affichait un « 0 » isolé à droite des tags ; elle n'affiche plus rien. Même protection sur le badge de réduction « -X% », qui pouvait afficher « 0 » sans réduction.
+- `src/pages/IndexV3.tsx` : le bloc de texte du hero (« Don't choose a city, choose your escape » + phrase) est remonté un peu (un peu plus sur ordinateur que sur téléphone).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana a repéré un « 0 » incompréhensible sur les cartes d'hôtel de l'accueil, et voulait le texte du hero un peu plus haut sur la photo.
+
 ## 07/12/2026 : Haut de l'accueil simplifié (moods qui défilent, filtre en pilule, région dans le titre)
 
 ### Ce qui a changé côté code

@@ -359,7 +359,7 @@ export default function ExperienceCard({
               </div>
             ) : <span />}
             <div className="flex items-center gap-0.5 shrink-0">
-              {reviewCount && reviewCount > 0 && (
+              {!!reviewCount && reviewCount > 0 && (
                 <>
                   <span className="text-foreground text-[11px]">★</span>
                   <span className="font-semibold text-[11px] text-foreground">
@@ -418,7 +418,7 @@ export default function ExperienceCard({
               <span className="text-[10px] text-muted-foreground">
                 {t(locale, "cardPerPerson")}
               </span>
-              {discountPercent && (
+              {!!discountPercent && discountPercent > 0 && (
                 <span className="inline-block ml-1 px-1.5 py-px bg-accent text-accent-foreground text-[9px] font-medium rounded">
                   -{discountPercent}%
                 </span>
@@ -445,7 +445,7 @@ export default function ExperienceCard({
               <span className="text-[10px] text-muted-foreground">
                 {t(locale, "cardPerNightTwoGuests")}
               </span>
-              {discountPercent && (
+              {!!discountPercent && discountPercent > 0 && (
                 <span className="inline-block ml-1 px-1.5 py-px bg-accent text-accent-foreground text-[9px] font-medium rounded">
                   -{discountPercent}%
                 </span>
