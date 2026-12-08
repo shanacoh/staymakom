@@ -52,17 +52,17 @@ export function trackHeroCtaClicked(cta: "find" | "plan" | "see_dates", slug?: s
 }
 
 /** Filtre région de la home : ouverture de la liste. */
-export function trackRegionFilterOpened(mode: "stay" | "live") {
+export function trackRegionFilterOpened(mode: "stay" | "live" | "all") {
   safeTrack("region_filter_opened", { mode });
 }
 
 /** Filtre région de la home : choix d'une région ("all" = retour à toute Israël). */
-export function trackRegionFilterSelected(region: string, properties: { mode: "stay" | "live"; category?: string | null; results: number }) {
+export function trackRegionFilterSelected(region: string, properties: { mode: "stay" | "live" | "all"; category?: string | null; results: number }) {
   safeTrack("region_filter_selected", { region, ...properties });
 }
 
 /** « Autour de moi » : accepté, refusé, visiteur hors d'Israël, ou position indisponible. */
-export function trackNearMeResult(outcome: "granted" | "denied" | "outside" | "unavailable", mode: "stay" | "live") {
+export function trackNearMeResult(outcome: "granted" | "denied" | "outside" | "unavailable", mode: "stay" | "live" | "all") {
   safeTrack("near_me_result", { outcome, mode });
 }
 

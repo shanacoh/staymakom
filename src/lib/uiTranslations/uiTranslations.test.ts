@@ -21,7 +21,7 @@ describe("textes d'interface ES / RU / DE", () => {
     const sameAsEnglish: Record<(typeof AUTO)[number], string[]> = {
       es: ["Email", "Email *", "Email (optional)", "Total", "TOTAL", "Error", "Hotel", "Kosher", "No", "Israel", "Australia", "pts", "Journal", "Newsletter", "SHANA"],
       ru: [],
-      de: ["Hotel", "Israel", "Format", "All inclusive", "Elite", "optional", "Check-in", "Check-out", "Check-in / Check-out", "Journal", "Newsletter", "SHANA", "Pool", "Code", "Highlights"],
+      de: ["in", "Hotel", "Israel", "Format", "All inclusive", "Elite", "optional", "Check-in", "Check-out", "Check-in / Check-out", "Journal", "Newsletter", "SHANA", "Pool", "Code", "Highlights"],
     };
     const all = new Set(AUTO.flatMap((l) => Object.keys(AUTO_UI_TRANSLATIONS[l])));
     for (const l of AUTO) {

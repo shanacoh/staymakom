@@ -43,6 +43,13 @@ interface RegionFilterProps {
   isLocating?: boolean;
   onChange: (choice: RegionChoice) => void;
   onOpen?: () => void;
+  /**
+   * "underline" (par défaut) : lien discret avec un point rouge.
+   * "inline" : glissé dans une phrase (titre de la grille de l'accueil), en rouge souligné avec une flèche.
+   */
+  appearance?: "underline" | "inline";
+  /** Libellé quand aucune région n'est choisie, à la place de « Anywhere in Israel » (ex. en minuscule dans une phrase). */
+  everywhereLabel?: string;
 }
 
 /**
@@ -50,7 +57,7 @@ interface RegionFilterProps {
  * fenêtre sur ordinateur, un panneau qui monte du bas sur téléphone. Ne fait qu'afficher et remonter le
  * choix ; le filtrage lui-même est fait par la page.
  */
-export default function RegionFilter({ value, counts, regionList, lang, isLocating = false, onChange, onOpen }: RegionFilterProps) {
+export default function RegionFilter({ value, counts, regionList, lang, isLocating = false, onChange, onOpen, appearance = "underline", everywhereLabel }: RegionFilterProps) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const { locale } = useLanguage();
@@ -66,7 +73,21 @@ export default function RegionFilter({ value, counts, regionList, lang, isLocati
     onChange(choice);
   };
 
-  const trigger = (
+  const label = isLocating
+    ? copy.locating
+    : value === null && everywhereLabel
+    ? everywhereLabel
+    : regionChoiceLabel(value, lang, regionList, locale);
+
+  const trigger = appearance === "inline" ? (
+    <button
+      type="button"
+      className="inline-flex items-baseline gap-1 text-[#ad1414] underline decoration-[1.5px] underline-offset-[5px] hover:decoration-2"
+    >
+      {label}
+      <ChevronDown className="h-[0.6em] w-[0.6em] shrink-0 self-center" strokeWidth={2.5} />
+    </button>
+  ) : (
     <button
       type="button"
       className={cn(
@@ -75,7 +96,7 @@ export default function RegionFilter({ value, counts, regionList, lang, isLocati
       )}
     >
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ad1414]" />
-      {isLocating ? copy.locating : regionChoiceLabel(value, lang, regionList, locale)}
+      {label}
       <ChevronDown className="h-3 w-3 text-muted-foreground" />
     </button>
   );
@@ -150,7 +171,7 @@ export default function RegionFilter({ value, counts, regionList, lang, isLocati
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="end" sideOffset={6} className="max-h-[70vh] w-72 overflow-y-auto rounded-lg p-1.5">
+      <PopoverContent align={appearance === "inline" ? "start" : "end"} sideOffset={6} className="max-h-[70vh] w-72 overflow-y-auto rounded-lg p-1.5">
         {list}
       </PopoverContent>
     </Popover>

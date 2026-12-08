@@ -13,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import AccountBubble from "@/components/auth/AccountBubble";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import AuthPromptDialog from "@/components/auth/AuthPromptDialog";
@@ -23,6 +23,8 @@ interface V3HeaderProps {
   mode?: "stay" | "live";
   setMode?: (mode: "stay" | "live") => void;
   showModeToggle?: boolean;
+  /** Contenu libre au centre de l'en-tête (accueil : filtre « All / Experience only / With a hotel night » collé au scroll). */
+  centerSlot?: ReactNode;
 }
 
 // Langues proposées : suit l'interrupteur unique src/config/languages.json
@@ -41,7 +43,7 @@ const BLOB_SHAPES = [
   "rotate-[-2deg] rounded-[55%_45%_30%_70%/45%_65%_55%_35%]",
 ];
 
-const V3Header = ({ mode, setMode, showModeToggle = false }: V3HeaderProps) => {
+const V3Header = ({ mode, setMode, showModeToggle = false, centerSlot }: V3HeaderProps) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { lang, locale, setLanguage } = useLanguage();
@@ -79,6 +81,7 @@ const V3Header = ({ mode, setMode, showModeToggle = false }: V3HeaderProps) => {
 
         {/* Center — Toggle (uniquement sur /v3) */}
         <div className="flex-1 flex items-center justify-center mt-0.5" dir="ltr">
+          {centerSlot}
           {showModeToggle && mode !== undefined && setMode !== undefined && (
             <div className="flex items-center bg-white border border-[#C85555] rounded-full p-1 gap-0.5">
 

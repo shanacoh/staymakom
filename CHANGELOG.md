@@ -4,6 +4,22 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 07/12/2026 : Haut de l'accueil simplifié (moods qui défilent, filtre en pilule, région dans le titre)
+
+### Ce qui a changé côté code
+- `src/pages/IndexV3.tsx` : hero sans boutons (« Find an experience » et « Special request » retirés) ; le titre au-dessus des moods (« Handpicked Hotels. Unforgettable Experiences. » + phrase) devient une seule question « What are you in the mood for? » (clé `homeMoodQuestion`, 6 langues) ; plus d'interrupteur « With hotel / Experience only » dans l'en-tête. Un mood est toujours actif : ils défilent tout seuls toutes les 5 s (pause quand la souris est sur la grille), arrêt définitif au premier clic sur un mood, sur le filtre ou sur la région. Ligne « Mood in anywhere in Israel ⌄ » + sous-titre propre au mood, filtre « All / Experience only / With a hotel night » (All par défaut, `?mode=stay` ouvre toujours sur les offres avec hôtel). Grille de 2 lignes complètes (4, 6 ou 8 cartes selon l'écran) ; « See all » apparaît après un clic sur un mood et déplie tout sur place. En « All », les cartes sont mélangées 3 expériences seules pour 1 avec hôtel et portent une étiquette « Experience » / « With hotel ». L'ancien lien « View all experiences » sous la grille est retiré.
+- `src/components/home/` (nouveau) : `homeMoods.ts` (liste des moods et leur sous-titre), `HomeMoodChips.tsx` (rangée des moods, recentrage du mood actif sur téléphone), `OfferTypeFilter.tsx` (filtre en pilule, version normale et compacte).
+- `src/lib/homeGrid/offerMix.ts` (+ test) : mélange des deux familles d'offres selon le filtre.
+- `src/hooks/useMoodAutoplay.ts`, `useScrolledPast.ts`, `useGridColumns.ts` (nouveaux) : défilement des moods, détection du filtre sorti de l'écran (il se colle alors au centre de l'en-tête sur ordinateur, en bandeau fin sous l'en-tête sur téléphone), nombre de colonnes de la grille.
+- `src/components/RegionFilter.tsx` : nouvelle apparence « dans une phrase » (rouge souligné avec flèche). `src/components/V3Header.tsx` : emplacement libre au centre. `src/lib/analytics.ts` : le mode « all » est accepté dans les événements du filtre région.
+- Textes : nouvelles clés en EN / HE / FR (`src/lib/translations.ts`) et ES / RU / DE (`src/lib/uiTranslations/`).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana voulait un haut d'accueil plus simple et plus vivant : les moods deviennent l'entrée principale, le choix hôtel / sans hôtel passe en petit filtre sous les moods.
+
 ## 07/12/2026 : Un seul code de réduction par commande (expériences seules)
 
 ### Ce qui a changé côté code

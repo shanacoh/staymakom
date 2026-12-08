@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useLanguage, getLocalizedField } from "@/hooks/useLanguage";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useLocalizedNavigation } from "@/hooks/useLocalizedNavigation";
 import { t, type UiKey } from "@/lib/translations";
 import V3Header from "@/components/V3Header";
@@ -18,18 +18,19 @@ import StandaloneExperienceCard from "@/components/StandaloneExperienceCard";
 import ExperienceCardSkeleton from "@/components/ExperienceCardSkeleton";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowRight,
-  Heart, Users, Sparkles, Leaf, Wine, Zap, Laptop, Brain,
-  Mountain, Utensils, Coffee, Sun, Moon, Star, Compass, Globe,
-  Briefcase, Flame, Droplet, Wind, TreePine, Flower2, Sailboat,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { trackGiftCardClicked, trackViewAllExperiencesClicked, trackHeroCtaClicked, trackRegionFilterOpened, trackRegionFilterSelected, trackNearMeResult } from "@/lib/analytics";
+import { trackGiftCardClicked, trackRegionFilterOpened, trackRegionFilterSelected, trackNearMeResult } from "@/lib/analytics";
 import RegionFilter from "@/components/RegionFilter";
+import HomeMoodChips from "@/components/home/HomeMoodChips";
+import OfferTypeFilter from "@/components/home/OfferTypeFilter";
+import { resolveHomeMoods } from "@/components/home/homeMoods";
 import { useMoodCards } from "@/lib/moodDisplay/queries";
 import { useNearMe } from "@/hooks/useNearMe";
+import { useMoodAutoplay } from "@/hooks/useMoodAutoplay";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
+import { useGridColumns } from "@/hooks/useGridColumns";
+import { mixOffers, offerPlace, type HomeOffer, type OfferType } from "@/lib/homeGrid/offerMix";
 import { countByRegion, filterByRegion, regionChoice as regionChoiceOf, type RegionChoice } from "@/lib/regionList/filter";
 import { useRegionList } from "@/lib/regionList/queries";
 import heroImage from "@/assets/hero-road-desert.jpg";
@@ -41,47 +42,8 @@ import { BOATS_CATEGORY_ID } from "@/lib/boatsCategory";
 import tailoredRequestHeroV3 from "@/assets/tailored-request-hero-roadtrip.png";
 import { SEO_STATIC_PAGES } from "@/config/seoStaticPages";
 
-/* ─── Icon map (identique à /home) ──────────────────────────────────────── */
-const iconMap: Record<string, LucideIcon> = {
-  heart: Heart, users: Users, sparkles: Sparkles, leaf: Leaf, wine: Wine,
-  zap: Zap, laptop: Laptop, brain: Brain, mountain: Mountain,
-  utensils: Utensils, coffee: Coffee, sun: Sun, moon: Moon, star: Star,
-  compass: Compass, globe: Globe, briefcase: Briefcase, flame: Flame,
-  droplet: Droplet, wind: Wind, "tree-pine": TreePine, flower: Flower2,
-  sailboat: Sailboat,
-};
-
-
-/* ─── Catégories V3 — ordre et labels fixes ─────────────────────────────── */
-const V3_CATEGORIES = [
-  { id: "romantic-escape", en: "Romantic Escape",  fr: "Escapade Romantique",  he: "בריחה רומנטית",    slugHints: ["romantic"],                   icon: "heart",   img: "/icons/icon-romantic.png"  },
-  { id: "family-fun",      en: "Family Fun",        fr: "En Famille",          he: "כיף משפחתי",       slugHints: ["family"],                     icon: "users",   img: "/icons/icon-family.png"    },
-  { id: "foody-discovery", en: "Foody Discovery",   fr: "Évasion Gourmande",    he: "גילוי קולינרי",    slugHints: ["taste", "food", "culinar"],   icon: "wine",    img: "/icons/icon-foody.png"     },
-  { id: "land-of-stories", en: "Land of Stories",  fr: "Terre d'Histoire",     he: "ארץ הסיפורים",     slugHints: ["land", "stories"],            icon: "compass", img: "/icons/icon-stories.png"   },
-  { id: "nature-outdoor",  en: "Nature & Outdoor",  fr: "Nature & Aventure",    he: "טבע ושטח",         slugHints: ["nature", "beyond", "outdoor"],icon: "leaf",    img: "/icons/icon-nature.png"    },
-  // Bateaux : saisonnier. La puce n'apparaît que si la catégorie est publiée en base ;
-  // elle filtre la grille sur place comme les autres (demande uniquement, jamais de paiement).
-  { id: "boats-tour",      en: "On the Water",       fr: "Prendre le Large",     he: "יוצאים לים",        slugHints: ["bateaux"],                    icon: "sailboat", img: "/icons/icon-boats.png" },
-];
-
-/* ─── Animation CSS par icône de catégorie ──────────────────────────────── */
-const ICON_ANIM_CLASS: Record<string, string> = {
-  "romantic-escape":  "cat-icon-heart",
-  "family-fun":       "cat-icon-family",
-  "foody-discovery":  "cat-icon-wine",
-  "land-of-stories":  "cat-icon-compass",
-  "nature-outdoor":   "cat-icon-leaf",
-};
-
-/* ─── Formes de surlignage « feutre » — 5 variantes irrégulières pour un effet naturel ── */
-const HIGHLIGHT_SHAPES = [
-  "rotate-[-3deg] rounded-[60%_40%_75%_25%/35%_65%_45%_55%]",
-  "rotate-[2deg] rounded-[35%_65%_40%_60%/65%_40%_70%_30%]",
-  "rotate-[-5deg] rounded-[70%_30%_50%_50%/40%_60%_35%_65%]",
-  "rotate-[4deg] rounded-[45%_55%_65%_35%/55%_35%_60%_40%]",
-  "rotate-[-2deg] rounded-[55%_45%_30%_70%/45%_65%_55%_35%]",
-];
-
+/** La grille montre 2 lignes complètes tant qu'on n'a pas cliqué sur « See all ». */
+const GRID_ROWS = 2;
 
 /* ─── Helper hotel principal ─────────────────────────────────────────────── */
 function primaryHotel(exp: any) {
@@ -92,28 +54,46 @@ function primaryHotel(exp: any) {
   );
 }
 
-/* ─── Où se trouve une carte : l'hôtel principal en mode "avec hôtel", la fiche elle-même sinon ── */
-const hotelPlace = (exp: any) => primaryHotel(exp);
-const standalonePlace = (exp: any) => exp;
+const placeOfOffer = (offer: HomeOffer) => offerPlace(offer, primaryHotel);
+
+/* ─── Les offres d'une catégorie, par famille ─────────────────────────────── */
+function standaloneInCategory(list: any[], slug: string | null, categories: any[] | undefined) {
+  // Sans catégorie : jamais de bateaux, ils n'apparaissent qu'avec le mood « On the Water ».
+  if (!slug) return list.filter((exp) => exp.category_id !== BOATS_CATEGORY_ID);
+  const categoryId = categories?.find((c) => c.slug === slug)?.id;
+  return list.filter((exp) =>
+    exp.category?.slug === slug || (!!categoryId && Array.isArray(exp.category_ids) && exp.category_ids.includes(categoryId))
+  );
+}
+function withHotelInCategory(list: any[], slug: string | null) {
+  return slug ? list.filter((exp) => exp.categories?.slug === slug) : list;
+}
 
 /* ─── Composant ──────────────────────────────────────────────────────────── */
 const IndexV3 = () => {
-  const navigate = useNavigate();
   const { lang, locale } = useLanguage();
   const ui = (key: UiKey) => t(locale, key);
   const { getLocalizedPath } = useLocalizedNavigation();
   const isRTL = lang === "he";
   const queryClient = useQueryClient();
 
-  // ?region=<slug>&mode=stay : accueil ouvert sur une région (ex. lien vers une fiche archivée).
+  // ?region=<slug>&mode=stay : accueil ouvert sur une région et/ou sur les offres avec hôtel (ex. lien vers une fiche archivée).
   const [searchParams] = useSearchParams();
   const regionParam = searchParams.get("region");
-  const [mode, setMode] = useState<"stay" | "live">(searchParams.get("mode") === "stay" ? "stay" : "live");
+  const [offerType, setOfferType] = useState<OfferType>(searchParams.get("mode") === "stay" ? "stay" : "all");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  // Les moods défilent tout seuls jusqu'à ce que la personne en choisisse un (ou touche un filtre).
+  const [moodPicked, setMoodPicked] = useState(false);
+  const [autoplayStopped, setAutoplayStopped] = useState(false);
+  const [gridHovered, setGridHovered] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [selectedBoatId, setSelectedBoatId] = useState<string | null>(null);
   const [regionChoice, setRegionChoice] = useState<RegionChoice>(regionParam ? regionChoiceOf(regionParam) : null);
   const nearMe = useNearMe();
   const regionList = useRegionList();
+  const gridColumns = useGridColumns();
+  const offerFilterRef = useRef<HTMLDivElement>(null);
+  const offerFilterStuck = useScrolledPast(offerFilterRef);
 
   /* ── Realtime ── */
   useEffect(() => {
@@ -127,7 +107,7 @@ const IndexV3 = () => {
   }, [queryClient]);
 
   /* ── Categories — toutes les catégories publiées (pas seulement show_on_launch)
-        pour pouvoir trouver le slug DB de chaque chip V3 et filtrer correctement ── */
+        pour pouvoir trouver le slug DB de chaque mood et filtrer correctement ── */
   const { data: categories } = useQuery({
     queryKey: ["all-categories"],
     queryFn: async () => {
@@ -140,8 +120,9 @@ const IndexV3 = () => {
       return data;
     },
   });
+  const moods = useMemo(() => resolveHomeMoods(categories as any[] | undefined, lang), [categories, lang]);
 
-  /* ── Experiences (mode "stay" uniquement — pas d'appel inutile en mode Experience Only) ── */
+  /* ── Expériences avec hôtel (pas d'appel inutile en « Experience only ») ── */
   const { data: experiences2, isLoading: isLoadingExp } = useQuery({
     queryKey: ["v3-experiences2"],
     queryFn: async () => {
@@ -173,12 +154,12 @@ const IndexV3 = () => {
       if (error) throw error;
       return data;
     },
-    enabled: mode === "stay",
+    enabled: offerType !== "live",
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });
 
-  /* ── Standalone experiences (mode "live") ── */
+  /* ── Expériences seules (standalone) ── */
   const { data: standaloneExperiences, isLoading: isLoadingStandalone } = useQuery({
     queryKey: ["v3-standalone-experiences"],
     queryFn: async () => {
@@ -187,39 +168,59 @@ const IndexV3 = () => {
         .select("id, slug, title, title_he, title_fr, hero_image, photos, base_price, base_price_type, currency, original_price, min_party, max_party, has_child_price, base_price_child, has_time_slots, duration, duration_fr, duration_he, skipper_included, crew_included, display_order, category_id, category_ids, city, city_he, region, region_he, region_id, latitude, longitude, practical_info, show_on_v3_only, category:categories(slug), standalone_experience_highlight_tags(tag_id, position, highlight_tags(id, slug, label_en, label_he, label_fr))")
         .eq("status", "published")
         // Les bateaux sont marqués "show_on_v3_only" pour rester hors de la grille par défaut ;
-        // on les charge quand même pour la puce Bateaux (voir filteredStandalone).
+        // on les charge quand même pour le mood « On the Water » (voir standaloneInCategory).
         .or(`show_on_v3_only.eq.false,category_id.eq.${BOATS_CATEGORY_ID}`)
         .order("display_order", { ascending: true, nullsFirst: false });
       if (error) throw error;
       return data as any[];
     },
-    enabled: true,
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });
 
-  /* ── Filtrage standalone par catégorie ── */
-  const filteredStandalone = useMemo(() => {
-    if (!standaloneExperiences) return [];
-    // Grille par défaut : jamais de bateaux, ils n'apparaissent qu'avec la puce Bateaux.
-    if (!selectedCategory) return standaloneExperiences.filter((exp: any) => exp.category_id !== BOATS_CATEGORY_ID);
-    const selectedCatId = (categories as any[])?.find((c) => c.slug === selectedCategory)?.id;
-    return standaloneExperiences.filter((exp: any) => {
-      if (exp.category?.slug === selectedCategory) return true;
-      if (selectedCatId && Array.isArray(exp.category_ids) && exp.category_ids.includes(selectedCatId)) return true;
-      return false;
-    });
-  }, [standaloneExperiences, selectedCategory, categories]);
+  /* ── Défilement automatique : seulement les moods qui ont des offres pour le filtre choisi ── */
+  const isLoadingOffers = (offerType !== "stay" && isLoadingStandalone) || (offerType !== "live" && isLoadingExp);
+  const rotatingMoods = useMemo(() => {
+    const withOffers = moods.filter(({ slug }) =>
+      (offerType !== "stay" && standaloneInCategory(standaloneExperiences ?? [], slug, categories as any[]).length > 0) ||
+      (offerType !== "live" && withHotelInCategory((experiences2 as any[]) ?? [], slug).length > 0)
+    );
+    return (isLoadingOffers || withOffers.length === 0 ? moods : withOffers).map((m) => m.slug);
+  }, [moods, offerType, standaloneExperiences, experiences2, categories, isLoadingOffers]);
+  useMoodAutoplay(rotatingMoods, selectedCategory, setSelectedCategory, {
+    running: !moodPicked && !autoplayStopped,
+    paused: gridHovered,
+  });
 
-  /* ── Dans un onglet de mood, chaque carte prend la version écrite pour ce mood (jamais les bateaux) ── */
+  const handleMoodSelect = useCallback((slug: string) => {
+    setMoodPicked(true);
+    setSelectedCategory(slug);
+    setShowAll(false);
+  }, []);
+  const handleOfferTypeChange = (value: OfferType) => {
+    setAutoplayStopped(true);
+    setOfferType(value);
+  };
+
+  /* ── Offres de la catégorie active ── */
+  const filteredStandalone = useMemo(
+    () => standaloneInCategory(standaloneExperiences ?? [], selectedCategory, categories as any[]),
+    [standaloneExperiences, selectedCategory, categories]
+  );
+  const filteredExperiences = useMemo(
+    () => withHotelInCategory((experiences2 as any[]) ?? [], selectedCategory),
+    [experiences2, selectedCategory]
+  );
+
+  /* ── Dans un mood, chaque carte seule prend la version écrite pour ce mood (jamais les bateaux) ── */
   const selectedMood = useMemo(() => {
-    if (mode !== "live" || !selectedCategory) return null;
+    if (!selectedCategory) return null;
     const category = (categories as any[])?.find((c) => c.slug === selectedCategory);
     return category && category.id !== BOATS_CATEGORY_ID ? { id: category.id as string, slug: category.slug as string } : null;
-  }, [mode, selectedCategory, categories]);
+  }, [selectedCategory, categories]);
   const { cards: standaloneCards, linkSuffix: moodLinkSuffix } = useMoodCards<any>(filteredStandalone, selectedMood);
 
-  /* ── Availability rules ── */
+  /* ── Availability rules (cartes avec hôtel) ── */
   const experienceIds = useMemo(
     () => (experiences2 ?? []).map((e: any) => e.id as string),
     [experiences2]
@@ -249,49 +250,51 @@ const IndexV3 = () => {
     return map;
   }, [allAvailabilityRules]);
 
-  /* ── Filtrage par catégorie ── */
-  const filteredExperiences = useMemo(() => {
-    if (!selectedCategory) return experiences2;
-    return experiences2?.filter(
-      (exp: any) => exp.categories?.slug === selectedCategory
-    );
-  }, [experiences2, selectedCategory]);
-
-  /* ── Filtre région / « Autour de moi » : s'applique après la catégorie, dans les deux modes ── */
-  const categoryList: any[] = mode === "live" ? standaloneCards : ((filteredExperiences as any[]) ?? []);
-  const placeOf = mode === "live" ? standalonePlace : hotelPlace;
-  const regionCounts = useMemo(() => countByRegion(categoryList, placeOf, regionList), [categoryList, placeOf, regionList]);
-  const placedList = useMemo(
-    () => filterByRegion(categoryList, placeOf, regionChoice, nearMe.position, regionList),
-    [categoryList, placeOf, regionChoice, nearMe.position, regionList]
+  /* ── Mélange selon le filtre « All / Experience only / With a hotel night », puis filtre région ── */
+  const offers = useMemo(
+    () => mixOffers(standaloneCards, filteredExperiences, offerType),
+    [standaloneCards, filteredExperiences, offerType]
   );
-  // Sans filtre région, la home reste une sélection de 12 cartes. Avec un filtre, on montre tout ce qui correspond.
-  const visibleList = regionChoice ? placedList : placedList.slice(0, 12);
-  const distanceBadge = (km?: number) =>
-    km === undefined ? undefined : t(locale, "distanceKm")(Math.max(1, Math.round(km)));
+  const regionCounts = useMemo(() => countByRegion(offers, placeOfOffer, regionList), [offers, regionList]);
+  const placedList = useMemo(
+    () => filterByRegion(offers, placeOfOffer, regionChoice, nearMe.position, regionList),
+    [offers, regionChoice, nearMe.position, regionList]
+  );
+  // 2 lignes complètes ; tout s'affiche après « See all » ou quand une région est choisie.
+  const twoRows = gridColumns * GRID_ROWS;
+  const expanded = showAll || !!regionChoice;
+  const visibleList = expanded ? placedList : placedList.slice(0, twoRows);
+  const canSeeAll = moodPicked && !expanded && placedList.length > twoRows;
+
+  const cardBadge = (kind: HomeOffer["kind"], km?: number) => {
+    const distance = km === undefined ? null : t(locale, "distanceKm")(Math.max(1, Math.round(km)));
+    const type = offerType === "all" ? ui(kind === "stay" ? "cardTypeWithHotel" : "cardTypeExperience") : null;
+    return [type, distance].filter(Boolean).join(" · ") || undefined;
+  };
 
   const handleRegionChange = async (choice: RegionChoice) => {
     nearMe.clearProblem();
+    setAutoplayStopped(true);
     if (choice !== "near") {
       setRegionChoice(choice);
       trackRegionFilterSelected(choice ?? "all", {
-        mode,
+        mode: offerType,
         category: selectedCategory,
-        results: filterByRegion(categoryList, placeOf, choice, null, regionList).length,
+        results: filterByRegion(offers, placeOfOffer, choice, null, regionList).length,
       });
       return;
     }
     const result = await nearMe.locate();
     if (typeof result === "string") {
-      trackNearMeResult(result, mode);
+      trackNearMeResult(result, offerType);
       return;
     }
-    trackNearMeResult("granted", mode);
+    trackNearMeResult("granted", offerType);
     setRegionChoice("near");
     trackRegionFilterSelected("near", {
-      mode,
+      mode: offerType,
       category: selectedCategory,
-      results: filterByRegion(categoryList, placeOf, "near", result, regionList).length,
+      results: filterByRegion(offers, placeOfOffer, "near", result, regionList).length,
     });
   };
 
@@ -301,19 +304,8 @@ const IndexV3 = () => {
     unavailable: ui("homeNearMeUnavailable"),
   }[nearMe.problem];
 
-  const regionEmptyState = (
-    <div className="text-center py-10">
-      <p className="text-muted-foreground text-sm mb-3">
-        {ui("homeNoMatch")}
-      </p>
-      <button
-        onClick={() => { setSelectedCategory(null); setRegionChoice(null); }}
-        className="text-sm underline underline-offset-4 text-primary"
-      >
-        {ui("homeViewAll")}
-      </button>
-    </div>
-  );
+  const activeMood = moods.find((m) => m.slug === selectedCategory) ?? null;
+  const regionConnector = regionChoice === null ? ui("homeMoodInAnywhere") : regionChoice === "near" ? "" : ui("homeMoodInRegion");
 
   /* ────────────────────────────────────────────── RENDER ── */
   return (
@@ -323,12 +315,36 @@ const IndexV3 = () => {
         description={SEO_STATIC_PAGES.home[locale].description}
       />
 
-      {/* ──── HEADER toujours blanc avec toggle centré ──── */}
-      <V3Header showModeToggle mode={mode} setMode={setMode} />
+      {/* ──── HEADER blanc ; le filtre de la grille s'y colle (ordinateur) quand il sort de l'écran ──── */}
+      <V3Header
+        centerSlot={
+          <div
+            className={cn(
+              "hidden md:block transition-all duration-200",
+              offerFilterStuck ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none"
+            )}
+            aria-hidden={!offerFilterStuck}
+            dir={isRTL ? "rtl" : "ltr"}
+          >
+            <OfferTypeFilter value={offerType} onChange={handleOfferTypeChange} size="compact" />
+          </div>
+        }
+      />
+
+      {/* Téléphone : bandeau fin collé juste sous l'en-tête */}
+      <div
+        className={cn(
+          "md:hidden fixed inset-x-0 top-14 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E8E0D4] px-4 py-1.5 transition-all duration-200",
+          offerFilterStuck ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
+        )}
+        aria-hidden={!offerFilterStuck}
+      >
+        <OfferTypeFilter value={offerType} onChange={handleOfferTypeChange} size="compact" fullWidth />
+      </div>
 
       <main className="flex-1 pb-[92px] md:pb-0 pt-14">
 
-        {/* ──── 1. HERO ──── */}
+        {/* ──── 1. HERO : sur-titre, slogan et phrase, sans bouton ──── */}
         <section className="relative h-[30vh] md:h-[40vh] min-h-[210px] md:min-h-[300px] flex items-center justify-center">
           <div
             className="absolute inset-0 bg-cover bg-center"
@@ -352,166 +368,50 @@ const IndexV3 = () => {
             >
               {ui("homeHeroSubtitle")}
             </p>
-            <div
-              className="flex flex-wrap items-center justify-center gap-2 mt-4 opacity-0 animate-hero-fade-up"
-              style={{ animationDelay: "350ms" }}
-            >
-              <Button
-                onClick={() => {
-                  trackHeroCtaClicked("find");
-                  const target = document.getElementById("hero-cards-section");
-                  if (target) {
-                    // Décale du haut pour laisser la place au header fixe (h-14 = 56px),
-                    // sinon il cache le titre "Handpicked Hotels..." juste en dessous.
-                    const headerOffset = 56;
-                    const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-                    window.scrollTo({ top, behavior: "smooth" });
-                  }
-                }}
-                className="rounded-full bg-[#ad1414] text-white hover:bg-[#ad1414]/90 h-10 px-5 text-[13px] font-semibold shadow-none"
-              >
-                {ui("homeFindExperience")}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  trackHeroCtaClicked("plan");
-                  window.dispatchEvent(new CustomEvent("staymakom-open-design-my-stay"));
-                }}
-                className="rounded-full border-white/70 text-white bg-white/10 backdrop-blur-sm hover:bg-white/20 h-10 px-5 text-[13px] font-semibold shadow-none"
-              >
-                {ui("homeSpecialRequest")}
-              </Button>
-            </div>
           </div>
         </section>
 
-        {/* ──── 2+3+4. Section unifiée : Handpicked + Catégories + Cartes ──── */}
+        {/* ──── 2+3+4. Section unifiée : titre + moods + cartes ──── */}
         <section id="hero-cards-section" className="bg-white pt-6 pb-7 sm:pt-7 sm:pb-9">
 
-          {/* Titre */}
+          {/* Titre : une seule question au-dessus des moods */}
           <div className="text-center px-4 mb-3">
-            <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.03em] mb-1 leading-tight text-foreground">
-              {ui("homeCardsTitle1")}<br />{ui("homeCardsTitle2")}
+            <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.03em] leading-tight text-foreground">
+              {ui("homeMoodQuestion")}
             </h2>
-            <p className="text-muted-foreground text-xs sm:text-sm">
-              {ui("homeCardsSubtitle")}
-            </p>
           </div>
 
-          {/* Chips catégories */}
-          {categories && categories.length > 0 && (
-            <div
-              className={cn(
-                "flex flex-nowrap justify-center gap-1 sm:gap-3",
-                "overflow-x-auto overflow-y-visible py-2 px-4 sm:px-6 scrollbar-hide mb-4 sm:mb-6",
-                isRTL && "flex-row-reverse"
-              )}
-            >
-              {V3_CATEGORIES.map((v3cat, idx) => {
-                const dbCat = (categories as any[])?.find((cat) =>
-                  v3cat.slugHints.some((hint) => cat.slug.includes(hint))
-                );
-                // Catégorie absente (non publiée) : pas de puce. C'est ce qui masque Bateaux hors saison.
-                if (!dbCat) return null;
-                const dbSlug = dbCat.slug;
-                const categoryKey = dbSlug;
-                const isSelected = selectedCategory === categoryKey;
-                const isDimmed = !!selectedCategory && !isSelected;
-                const name = lang === "he"
-                  ? (dbCat.name_he || v3cat.he)
-                  : lang === "fr"
-                  ? (dbCat.name_fr || v3cat.fr)
-                  : (dbCat.name || v3cat.en);
-                const IconComponent: LucideIcon =
-                  (dbCat.icon ? iconMap[dbCat.icon] : null) ?? iconMap[v3cat.icon] ?? Sparkles;
-                const chipIcon = dbCat.icon_image || v3cat.img;
+          {/* Moods : défilent tout seuls toutes les 5 s, s'arrêtent au premier clic */}
+          <HomeMoodChips moods={moods} active={selectedCategory} onSelect={handleMoodSelect} isRTL={isRTL} />
 
-                const words = name.split(" ");
-                const mid = Math.ceil(words.length / 2);
-                const line1 = words.slice(0, mid).join(" ");
-                const line2 = words.slice(mid).join(" ");
-
-                // Vrai lien vers la page de la catégorie (lu par Google) ; un clic garde le
-                // comportement d'avant : filtrer la grille de l'accueil sans changer de page.
-                return (
-                  <a
-                    key={v3cat.id}
-                    href={getLocalizedPath(categoryKey === "bateaux" ? "/boat" : `/category/${categoryKey}`)}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-                      event.preventDefault();
-                      setSelectedCategory((prev) => (prev === categoryKey ? null : categoryKey));
-                    }}
-                    className={cn(
-                      "cat-chip group relative flex flex-col items-center gap-2 flex-shrink-0 w-16 sm:w-[74px] py-2 px-1 rounded-2xl transition-all duration-200",
-                      isDimmed ? "opacity-35" : "hover:-translate-y-0.5"
-                    )}
-                  >
-                    {isSelected && (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "absolute inset-x-0.5 top-0.5 bottom-0.5 bg-[#ad1414]/15",
-                          HIGHLIGHT_SHAPES[idx % HIGHLIGHT_SHAPES.length]
-                        )}
-                      />
-                    )}
-                    {chipIcon ? (
-                      isSelected ? (
-                        <span
-                          role="img"
-                          aria-label={name}
-                          className={cn("block w-8 h-8 sm:w-10 sm:h-10", ICON_ANIM_CLASS[v3cat.id])}
-                          style={{
-                            backgroundColor: "#ad1414",
-                            WebkitMaskImage: `url(${chipIcon})`,
-                            maskImage: `url(${chipIcon})`,
-                            WebkitMaskSize: "contain",
-                            maskSize: "contain",
-                            WebkitMaskRepeat: "no-repeat",
-                            maskRepeat: "no-repeat",
-                            WebkitMaskPosition: "center",
-                            maskPosition: "center",
-                          }}
-                        />
-                      ) : (
-                        <img
-                          src={chipIcon}
-                          alt={name}
-                          className={cn("w-8 h-8 sm:w-10 sm:h-10 object-contain", ICON_ANIM_CLASS[v3cat.id])}
-                        />
-                      )
-                    ) : (
-                      <IconComponent
-                        className={cn(
-                          "w-5 h-5 sm:w-6 sm:h-6",
-                          isSelected ? "text-[#ad1414]" : "text-stone-500",
-                          ICON_ANIM_CLASS[v3cat.id]
-                        )}
-                        strokeWidth={1.5}
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        "text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-center leading-[13px] transition-colors duration-200",
-                        isSelected ? "text-[#ad1414]" : "text-foreground group-hover:text-foreground/80"
-                      )}
-                    >
-                      {line1}{line2 && <><br />{line2}</>}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Ligne du filtre région : discrète, au-dessus des cartes. Les catégories restent l'entrée principale. */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-3">
-            <div className="flex items-center justify-between gap-3 min-h-[28px]">
-              <span className="text-[12.5px] text-muted-foreground">
+          {/* Ligne titre-phrase (mood + région) à gauche, filtre en pilule à droite */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div className="min-w-0">
+                <p className="text-[17px] sm:text-xl leading-snug text-foreground">
+                  <span className="font-bold">{activeMood?.name}</span>
+                  {regionConnector && <span className="text-foreground/70"> {regionConnector}</span>}{" "}
+                  <span className="font-bold whitespace-nowrap">
+                    <RegionFilter
+                      appearance="inline"
+                      everywhereLabel={ui("homeMoodAnywhere")}
+                      value={regionChoice}
+                      counts={regionCounts}
+                      regionList={regionList}
+                      lang={lang as "en" | "fr" | "he"}
+                      isLocating={nearMe.isLocating}
+                      onChange={handleRegionChange}
+                      onOpen={() => trackRegionFilterOpened(offerType)}
+                    />
+                  </span>
+                </p>
+                {activeMood && (
+                  <p key={activeMood.slug} className="mt-0.5 text-[13px] sm:text-sm text-muted-foreground animate-fade-in-up">
+                    {ui(activeMood.config.tagline)}
+                  </p>
+                )}
                 {regionChoice && (
-                  <>
+                  <p className="mt-1 text-[12.5px] text-muted-foreground">
                     {t(locale, "homeResultsCount")(placedList.length)}
                     <button
                       onClick={() => handleRegionChange(null)}
@@ -519,73 +419,47 @@ const IndexV3 = () => {
                     >
                       {ui("homeClear")}
                     </button>
-                  </>
+                  </p>
                 )}
-              </span>
-              <RegionFilter
-                value={regionChoice}
-                counts={regionCounts}
-                regionList={regionList}
-                lang={lang as "en" | "fr" | "he"}
-                isLocating={nearMe.isLocating}
-                onChange={handleRegionChange}
-                onOpen={() => trackRegionFilterOpened(mode)}
-              />
+                {nearMeProblemText && (
+                  <p className="mt-1 text-[12px] text-muted-foreground">{nearMeProblemText}</p>
+                )}
+              </div>
+              <div ref={offerFilterRef} className="w-full md:w-auto shrink-0">
+                <OfferTypeFilter value={offerType} onChange={handleOfferTypeChange} fullWidth className="md:hidden" />
+                <OfferTypeFilter value={offerType} onChange={handleOfferTypeChange} className="hidden md:inline-flex" />
+              </div>
             </div>
-            {nearMeProblemText && (
-              <p className={cn("mt-1.5 text-[12px] text-muted-foreground", isRTL ? "text-left" : "text-right")}>{nearMeProblemText}</p>
-            )}
           </div>
 
-          {/* Grille de cartes — conditionnelle selon le mode */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            {mode === "live" ? (
-              /* ── Mode "Experience Only" : expériences standalone ── */
-              isLoadingStandalone ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                  {Array.from({ length: 8 }).map((_, i) => <ExperienceCardSkeleton key={i} />)}
-                </div>
-              ) : regionChoice && placedList.length === 0 ? (
-                regionEmptyState
-              ) : filteredStandalone.length > 0 ? (
+          {/* Grille : 2 lignes de la catégorie active ; « See all » déplie tout sur place après un clic sur un mood */}
+          <div
+            className="max-w-6xl mx-auto px-4 sm:px-6"
+            onMouseEnter={() => setGridHovered(true)}
+            onMouseLeave={() => setGridHovered(false)}
+          >
+            {isLoadingOffers ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {Array.from({ length: twoRows }).map((_, i) => <ExperienceCardSkeleton key={i} />)}
+              </div>
+            ) : regionChoice && placedList.length === 0 ? (
+              <div className="text-center py-10">
+                <p className="text-muted-foreground text-sm mb-3">{ui("homeNoMatch")}</p>
+                <button onClick={() => handleRegionChange(null)} className="text-sm underline underline-offset-4 text-primary">
+                  {ui("homeShowAll")}
+                </button>
+              </div>
+            ) : placedList.length > 0 ? (
+              <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-500">
-                  {visibleList.map(({ item: exp, distanceKm }: any, idx: number) =>
-                    exp.category_id === BOATS_CATEGORY_ID ? (
-                      <BoatCard key={exp.id} boat={exp} index={idx} onSelect={setSelectedBoatId} />
-                    ) : (
-                      <StandaloneExperienceCard
-                        key={exp.id}
-                        experience={exp}
-                        index={idx}
-                        badge={distanceBadge(distanceKm)}
-                        linkSuffix={moodLinkSuffix}
-                      />
-                    )
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-10">
-                  <p className="text-muted-foreground text-sm">
-                    {ui("homeNoStandalone")}
-                  </p>
-                </div>
-              )
-            ) : (
-              /* ── Mode "With Hotel" : expériences existantes (inchangé) ── */
-              isLoadingExp ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                  {Array.from({ length: 12 }).map((_, i) => <ExperienceCardSkeleton key={i} />)}
-                </div>
-              ) : regionChoice && placedList.length === 0 ? (
-                regionEmptyState
-              ) : filteredExperiences && filteredExperiences.length > 0 ? (
-                <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-500">
-                    {visibleList.map(({ item: exp, distanceKm }: any, idx: number) => {
+                  {visibleList.map(({ item: offer, distanceKm }, idx) => {
+                    const exp = offer.exp;
+                    const badge = cardBadge(offer.kind, distanceKm);
+                    if (offer.kind === "stay") {
                       const hotel = primaryHotel(exp);
                       return (
                         <Experience2CardWithPrice
-                          key={exp.id}
+                          key={`stay-${exp.id}`}
                           experience={exp}
                           primaryHotel={hotel}
                           hyperguestPropertyId={hotel?.hyperguest_property_id}
@@ -593,31 +467,44 @@ const IndexV3 = () => {
                           linkPrefix="/experience"
                           linkSuffix="context=v3"
                           index={idx}
-                          badge={distanceBadge(distanceKm)}
+                          badge={badge}
                         />
                       );
-                    })}
-                  </div>
+                    }
+                    return exp.category_id === BOATS_CATEGORY_ID ? (
+                      <BoatCard key={`live-${exp.id}`} boat={exp} index={idx} onSelect={setSelectedBoatId} badge={badge} />
+                    ) : (
+                      <StandaloneExperienceCard
+                        key={`live-${exp.id}`}
+                        experience={exp}
+                        index={idx}
+                        badge={badge}
+                        linkSuffix={moodLinkSuffix}
+                      />
+                    );
+                  })}
+                </div>
+                {canSeeAll && (
                   <div className="text-center mt-5">
-                    <Link
-                      to={getLocalizedPath("/experiences")}
-                      onClick={() => trackViewAllExperiencesClicked("v3_grid")}
+                    <button
+                      type="button"
+                      onClick={() => setShowAll(true)}
                       className="inline-flex items-center gap-2 h-9 px-4 border border-border bg-white text-foreground text-[13px] font-semibold rounded-full hover:bg-muted transition-colors"
                     >
-                      {ui("homeViewAll")}
-                    </Link>
+                      {ui("homeSeeAll")}
+                    </button>
                   </div>
-                </>
-              ) : (
-                <div className="text-center py-10">
-                  <p className="text-muted-foreground text-sm mb-3">
-                    {ui("homeNoCategoryExperiences")}
-                  </p>
-                  <button onClick={() => setSelectedCategory(null)} className="text-sm underline underline-offset-4 text-primary">
+                )}
+              </>
+            ) : (
+              <div className="text-center py-10">
+                <p className="text-muted-foreground text-sm mb-3">{ui("homeNoCategoryExperiences")}</p>
+                {offerType !== "all" && (
+                  <button onClick={() => setOfferType("all")} className="text-sm underline underline-offset-4 text-primary">
                     {ui("homeShowAll")}
                   </button>
-                </div>
-              )
+                )}
+              </div>
             )}
           </div>
 
