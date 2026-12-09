@@ -4,6 +4,19 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Emails, la photo du désert s'affiche partout (plus de fond noir)
+
+### Ce qui a changé côté code
+- `public/email/email-hero-staymakom.jpg` (nouveau) : la photo du désert des emails avec « STAYMAKOM » déjà inscrit dedans, servie par le site (www.staymakom.com/email/…).
+- `supabase/functions/_shared/email-brand.ts` : l'en-tête des emails est maintenant cette vraie image, au lieu d'une photo posée en fond (background-image) que l'appli Gmail, Outlook, etc. ignoraient (fond noir). Le petit texte de contexte (ex. « Gift card ») passe juste au-dessus de la bannière rouge, sous la photo. Concerne tous les emails qui utilisent cet habillage commun (carte cadeau, confirmation et statut de réservation d'hôtel, lien de paiement, séjours, dossiers voyage, Journal…), au fur et à mesure de leur redéploiement.
+- `supabase/functions/_shared/email-brand.test.ts`, `sejour/sejour.test.ts` : tests mis à jour pour la nouvelle image ; le test d'habillage regarde désormais `_shared/gift-card-email.ts` (là où l'email de la carte cadeau est fabriqué depuis ce matin).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana voyait un fond noir à la place de la photo du désert dans l'email de la carte cadeau.
+
 ## 09/12/2026 : Carte cadeau, paiement bloqué par « nom du titulaire en deux mots »
 
 ### Ce qui a changé côté code

@@ -5,9 +5,13 @@
 
 export const BRAND_RED = "#ad1414";
 export const BRAND_BG = "#FAF9F6";
-export const HERO_IMAGE_URL =
-  "https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public/NL/email/confirmation-hero-desert-road.jpg";
-export const CONTACT_EMAIL = "shana@staymakom.com";
+/**
+ * Même photo du désert, avec « STAYMAKOM » déjà inscrit dans l'image (public/email/ du site).
+ * Une vraie image s'affiche dans toutes les messageries, alors qu'une photo posée en fond
+ * (background-image) est ignorée par l'appli Gmail, Outlook… qui montraient un fond noir.
+ */
+export const HERO_WITH_LOGO_URL = "https://www.staymakom.com/email/email-hero-staymakom.jpg";
+export const CONTACT_EMAIL ="shana@staymakom.com";
 
 export const escapeHTML = (value: unknown): string =>
   String(value ?? "")
@@ -21,7 +25,7 @@ export interface BrandEmailOptions {
   lang?: string;
   rtl?: boolean;
   pageTitle?: string;
-  /** Petit texte au-dessus de « STAYMAKOM » sur la photo (ex. « Your stay »). */
+  /** Petit texte de contexte (ex. « Your stay »), affiché au-dessus de la bannière, sous la photo. */
   eyebrow?: string;
   /** Bannière de contexte sous la photo (ex. « ✓ Booking Confirmed »). */
   banner: string;
@@ -50,13 +54,13 @@ export function brandEmail(o: BrandEmailOptions): string {
       <td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
           <tr>
-            <td background="${HERO_IMAGE_URL}" bgcolor="#1a1a1a" style="background-image:url('${HERO_IMAGE_URL}');background-size:cover;background-position:center;padding:44px 40px;text-align:center;">
-              ${o.eyebrow ? `<p style="margin:0 0 10px;color:rgba(255,255,255,0.75);font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,0.5);">${o.eyebrow}</p>` : ""}
-              <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;text-shadow:0 2px 20px rgba(0,0,0,0.5);">STAYMAKOM</h1>
+            <td style="padding:0;line-height:0;font-size:0;background:#3a2f2a;">
+              <img src="${HERO_WITH_LOGO_URL}" width="600" alt="STAYMAKOM" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
             </td>
           </tr>
           <tr>
             <td style="background:${BRAND_BG};padding:24px 40px;text-align:center;border-bottom:1px solid #eee;">
+              ${o.eyebrow ? `<p style="margin:0 0 8px;color:#999;font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;">${o.eyebrow}</p>` : ""}
               <p style="margin:0;font-size:16px;font-weight:700;color:${BRAND_RED};">${o.banner}</p>
               ${o.bannerSub ? `<p style="margin:6px 0 0;font-size:14px;color:#666;">${o.bannerSub}</p>` : ""}
             </td>

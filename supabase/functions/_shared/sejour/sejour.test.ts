@@ -156,7 +156,7 @@ describe("contenu des emails du séjour", () => {
   it("email du crédit en hébreu : sens de lecture et lien en langue", () => {
     const { html, subject } = stayCreditEmail({ lang: "he", guestName: "Dana", hotelName: "Hotel", credit: CREDIT, nearby: [] });
     expect(html).toContain('dir="rtl"');
-    expect(html).toContain("confirmation-hero-desert-road.jpg");
+    expect(html).toContain("email-hero-staymakom.jpg");
     expect(subject).toContain("₪300");
   });
 });
