@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Carte cadeau, paiement bloqué par « nom du titulaire en deux mots »
+
+### Ce qui a changé côté code
+- `src/pages/GiftCard.tsx` : Revolut refusait le paiement par carte (« Le nom du titulaire de la carte doit comporter au moins deux mots ») quand le nom de l'acheteur tenait en un mot (ex. « shana », verrouillé pour un client connecté). La fenêtre de paiement demande désormais « Nom sur la carte » (prénom + nom, pré-rempli) avant d'afficher le paiement, sauf si le nom saisi contient déjà deux mots. C'est ce nom qui est transmis à Revolut.
+- Textes `giftCard2Cardholder…` et `giftCard2Continue` dans les 6 langues.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana a été bloquée en testant l'achat d'une carte cadeau.
+
 ## 09/12/2026 : Page carte cadeau simplifiée (maquette de Shana)
 
 ### Ce qui a changé côté code

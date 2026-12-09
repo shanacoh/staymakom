@@ -26,6 +26,9 @@ const MIN_AMOUNT_ILS = 100;
 const MAX_AMOUNT_ILS = 10000;
 const BRAND_RED = "#ad1414";
 
+/** Vrai si le nom contient au moins deux mots (exigence de Revolut pour le titulaire de la carte). */
+const hasFirstAndLastName = (name: string) => name.trim().split(/\s+/).filter(Boolean).length >= 2;
+
 const formatILS = (amount: number) => `₪${Math.round(amount).toLocaleString("en-US")}`;
 
 /* ─── Aperçu de la carte : photo du désert, montant, pour / de la part de, message ─── */
@@ -102,6 +105,11 @@ export default function GiftCard() {
     environment: "production" | "dev";
     amount: number;
   } | null>(null);
+  // Revolut refuse un titulaire de carte en un seul mot (« shana ») : on demande prénom + nom
+  // dans la fenêtre de paiement, sauf si le nom saisi en contient déjà deux.
+  const [cardholderName, setCardholderName] = useState("");
+  const [cardholderConfirmed, setCardholderConfirmed] = useState(false);
+  const [cardholderError, setCardholderError] = useState(false);
 
   // Nom et email pré-remplis (et verrouillés) pour un client connecté.
   const isLoggedIn = !!user;
@@ -162,6 +170,9 @@ export default function GiftCard() {
         toast.error(data?.error_code === "invalid_amount" ? tPage("giftCardAmountRange") : tPage("giftCardFailedToCreateGiftCard"));
         return;
       }
+      setCardholderName(senderName.trim());
+      setCardholderConfirmed(hasFirstAndLastName(senderName));
+      setCardholderError(false);
       setPayment({
         giftCardId: data.gift_card_id,
         publicId: data.revolut_public_id,
@@ -455,7 +466,49 @@ export default function GiftCard() {
             <DialogTitle>{tPage("giftCardSecurePaymentTitle")}</DialogTitle>
             <DialogDescription>{tPage("giftCardSecurePaymentDesc")}</DialogDescription>
           </DialogHeader>
-          {payment && (
+          {payment && !cardholderConfirmed && (
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!hasFirstAndLastName(cardholderName)) {
+                  setCardholderError(true);
+                  return;
+                }
+                setCardholderName(cardholderName.trim().replace(/\s+/g, " "));
+                setCardholderConfirmed(true);
+              }}
+            >
+              <div>
+                <label htmlFor="cardholder-name" className="block text-[15px] font-bold text-foreground mb-1">
+                  {tPage("giftCard2CardholderLbl")}
+                </label>
+                <p className="text-[13px] text-[#6F6A62] mb-2">{tPage("giftCard2CardholderHint")}</p>
+                <input
+                  id="cardholder-name"
+                  autoFocus
+                  autoComplete="cc-name"
+                  value={cardholderName}
+                  onChange={(e) => {
+                    setCardholderName(e.target.value);
+                    setCardholderError(false);
+                  }}
+                  className={cn(fieldClass, cardholderError && "border-destructive")}
+                />
+                {cardholderError && (
+                  <p className="mt-1 text-[13px] text-destructive">{tPage("giftCard2CardholderError")}</p>
+                )}
+              </div>
+              <button
+                type="submit"
+                className="w-full h-14 rounded-full text-white text-base font-bold uppercase tracking-[0.06em] hover:opacity-90"
+                style={{ backgroundColor: BRAND_RED }}
+              >
+                {tPage("giftCard2Continue")}
+              </button>
+            </form>
+          )}
+          {payment && cardholderConfirmed && (
             <RevolutPaymentWidget
               publicId={payment.publicId}
               merchantPublicKey={payment.merchantPublicKey}
@@ -463,7 +516,7 @@ export default function GiftCard() {
               currency="ILS"
               lang={lang === "he" || lang === "fr" ? lang : "en"}
               environment={payment.environment}
-              customerName={senderName || undefined}
+              customerName={cardholderName || undefined}
               customerEmail={senderEmail || undefined}
               onPaymentSuccess={handlePaymentSuccess}
               onPaymentError={handlePaymentError}
