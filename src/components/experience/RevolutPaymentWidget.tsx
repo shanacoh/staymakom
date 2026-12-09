@@ -11,8 +11,6 @@ import { tPage, uiGroup } from "@/lib/translations";
 
 type BillingAddressForm = {
   countryCode: string;
-  streetLine1: string;
-  city: string;
   postcode: string;
 };
 
@@ -20,12 +18,12 @@ type BillingAddressField = keyof BillingAddressForm;
 
 const EMPTY_BILLING_ADDRESS: BillingAddressForm = {
   countryCode: "",
-  streetLine1: "",
-  city: "",
   postcode: "",
 };
 
-const ALL_BILLING_FIELDS: BillingAddressField[] = ["countryCode", "streetLine1", "city", "postcode"];
+/** Minimum exigé par Revolut (type Address) : pays + code postal. Rue et ville
+ *  facultatives, retirées le 09/12/2026 pour alléger le paiement. */
+const ALL_BILLING_FIELDS: BillingAddressField[] = ["countryCode", "postcode"];
 
 
 /** Délai max avant d'abandonner l'initialisation du champ carte Revolut et d'afficher
@@ -42,8 +40,6 @@ function buildBillingAddressForRevolut(address: BillingAddressForm): Address | u
   if (!isBillingAddressComplete(address)) return undefined;
   return {
     countryCode: address.countryCode.trim().toUpperCase() as CountryCode,
-    streetLine1: address.streetLine1.trim(),
-    city: address.city.trim(),
     postcode: address.postcode.trim(),
   };
 }
@@ -100,8 +96,6 @@ export default function RevolutPaymentWidget({
   const [billingAddress, setBillingAddress] = useState<BillingAddressForm>(EMPTY_BILLING_ADDRESS);
   const [billingTouched, setBillingTouched] = useState<Record<BillingAddressField, boolean>>({
     countryCode: false,
-    streetLine1: false,
-    city: false,
     postcode: false,
   });
   const [showBillingErrors, setShowBillingErrors] = useState(false);
@@ -137,8 +131,6 @@ export default function RevolutPaymentWidget({
   const markAllBillingTouched = () => {
     setBillingTouched({
       countryCode: true,
-      streetLine1: true,
-      city: true,
       postcode: true,
     });
   };
@@ -443,32 +435,6 @@ export default function RevolutPaymentWidget({
             />
             {billingErrors.postcode && <p className="text-xs text-destructive">{billingErrors.postcode}</p>}
           </div>
-        </div>
-
-        <div className="space-y-1">
-          <Label className="text-xs" htmlFor="revolut-billing-address">{t.address} *</Label>
-          <Input
-            id="revolut-billing-address"
-            value={billingAddress.streetLine1}
-            onChange={(event) => updateBillingAddress("streetLine1", event.target.value)}
-            onBlur={() => markBillingTouched("streetLine1")}
-            className={`h-10 bg-background ${billingErrors.streetLine1 ? "border-destructive" : ""}`}
-            required
-          />
-          {billingErrors.streetLine1 && <p className="text-xs text-destructive">{billingErrors.streetLine1}</p>}
-        </div>
-
-        <div className="space-y-1">
-          <Label className="text-xs" htmlFor="revolut-billing-city">{t.city} *</Label>
-          <Input
-            id="revolut-billing-city"
-            value={billingAddress.city}
-            onChange={(event) => updateBillingAddress("city", event.target.value)}
-            onBlur={() => markBillingTouched("city")}
-            className={`h-10 bg-background ${billingErrors.city ? "border-destructive" : ""}`}
-            required
-          />
-          {billingErrors.city && <p className="text-xs text-destructive">{billingErrors.city}</p>}
         </div>
       </div>
 

@@ -4,6 +4,17 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Paiement, l'adresse de facturation se limite au pays et au code postal
+
+### Ce qui a changé côté code
+- `src/components/experience/RevolutPaymentWidget.tsx` : la fenêtre de paiement par carte ne demande plus la rue ni la ville, seulement le pays et le code postal (les deux restent obligatoires). C'est le minimum exigé par Revolut, celui qui avait réglé le plantage des paiements du 21/07/2026. Concerne tous les paiements du site (carte cadeau, expériences, hôtels). L'adresse du voyageur transmise aux hôtels (HyperGuest) n'est pas touchée : elle vient du formulaire voyageur, pas de cette fenêtre.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana trouvait lourd de demander l'adresse complète juste avant le paiement ; elle a choisi de garder le strict minimum demandé par la banque.
+
 ## 09/12/2026 : Emails, la photo du désert s'affiche aussi dans les emails à habillage propre
 
 ### Ce qui a changé côté code
