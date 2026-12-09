@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { fetchRevolutOrder, type RevolutOrderSummary } from '../_shared/revolut-order.ts';
-import { activatePaidGiftCard } from '../_shared/gift-card-payment.ts';
+import { activatePaidGiftCard, isPaidRevolutState } from '../_shared/gift-card-payment.ts';
 
 /**
  * Envoie une alerte email à l'admin. Remplace les `console.error` muets par
@@ -430,10 +430,24 @@ Deno.serve(async (req) => {
       if (!matched && !dbError) {
         try {
           if (paymentStatus === 'paid') {
-            const result = await activatePaidGiftCard(supabase, orderId);
-            if (result.outcome !== 'not_found') {
+            const { data: pendingCard, error: pendingError } = await supabase
+              .from('gift_cards')
+              .select('id')
+              .eq('revolut_order_id', orderId)
+              .maybeSingle();
+            if (pendingError) {
+              dbError = pendingError;
+            } else if (pendingCard) {
               matched = true;
-              console.log(`Gift card for order ${orderId}: ${result.outcome}`);
+              // Une carte vaut de l'argent : on ne croit pas le seul message reçu, on
+              // redemande à Revolut si la commande est vraiment payée avant de l'activer.
+              const order = await fetchRevolutOrder(orderId);
+              if (isPaidRevolutState(order.state)) {
+                const result = await activatePaidGiftCard(supabase, orderId);
+                console.log(`Gift card for order ${orderId}: ${result.outcome}`);
+              } else {
+                console.warn(`Gift card order ${orderId} announced paid but Revolut says ${order.state}: not activated`);
+              }
             }
           } else {
             const { data: giftCard, error: giftCardError } = await supabase
