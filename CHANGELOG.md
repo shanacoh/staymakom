@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Page carte cadeau simplifiée (maquette de Shana)
+
+### Ce qui a changé côté code
+- `src/pages/GiftCard.tsx` : nouvelle mise en page. Sur téléphone, plus de grande photo d'en-tête : titre « GIFT CARD » en rouge dans l'en-tête, puis directement la carte. Sur ordinateur, la photo d'en-tête reste, seul le formulaire change. La carte affiche toujours la photo du désert (`hero-road-desert.jpg`), avec « Hotels & experiences in Israel », le montant, « For X · from Y » et le message. Plus de choix entre 3 photos. Montants sur une ligne (₪500 présélectionné), « Other amount » sur une ligne, champs « To / Their email » et « From / Your email » côte à côte, message avec compteur, bouton « PAY ₪X » avec « Valid 12 months · usable on every stay and experience » dessous. Plus d'encadré sur la devise ni de conversion en dollars : tout est en shekels, le montant réellement débité.
+- `src/lib/translations.ts`, `src/lib/uiTranslations/es|ru|de.ts` : textes `giftCard2…` du nouveau formulaire dans les 6 langues.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana veut une page d'achat très efficace et simple pour le client, d'après sa maquette mobile.
+
 ## 09/12/2026 : Cartes cadeaux achetables par tous, avec paiement Revolut
 
 ### Ce qui a changé côté code
