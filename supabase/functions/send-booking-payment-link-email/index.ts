@@ -49,7 +49,6 @@ function buildEmailHtml(params: {
   const brandRed = '#ad1414';
   // Même photo d'ambiance (désert) que l'email de confirmation de réservation,
   // pour que tous les emails transactionnels partagent le même univers de marque.
-  const heroImageUrl = 'https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public/NL/email/confirmation-hero-desert-road.jpg';
 
   return `
 <!DOCTYPE html>
@@ -70,15 +69,13 @@ function buildEmailHtml(params: {
 
           <!-- Header : photo bandeau (identique à l'email de confirmation) -->
           <tr>
-            <td background="${heroImageUrl}" bgcolor="#1a1a1a" style="background-image:url('${heroImageUrl}');background-size:cover;background-position:center;padding:44px 40px;text-align:center;">
-              <p style="margin:0 0 10px;color:rgba(255,255,255,0.75);font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,0.5);">Experience Only</p>
-              <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;text-shadow:0 2px 20px rgba(0,0,0,0.5);">STAYMAKOM</h1>
-            </td>
+            <td style="padding:0;line-height:0;font-size:0;background:#3a2f2a;"><img src="https://www.staymakom.com/email/email-hero-staymakom.jpg" width="600" alt="STAYMAKOM" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" /></td>
           </tr>
 
           <!-- Banner -->
           <tr>
             <td style="background:#FAF9F6;padding:24px 40px;text-align:center;border-bottom:1px solid #eee;">
+              <p style="margin:0 0 8px;color:#999;font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;">Experience Only</p>
               <p style="margin:0;font-size:16px;font-weight:700;color:${brandRed};">💳 ${escapeHTML(kindLabel)} Payment</p>
               <p style="margin:6px 0 0;font-size:14px;color:#666;">
                 ${kindLabel === 'Deposit'

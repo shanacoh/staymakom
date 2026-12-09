@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Emails, la photo du désert s'affiche aussi dans les emails à habillage propre
+
+### Ce qui a changé côté code
+- `send-standalone-booking-confirmation/index.ts`, `send-standalone-day-before-reminder/template.ts`, `send-booking-payment-link-email/index.ts`, `send-dossier-voyage-autoreplies/index.ts`, `_shared/hotel-booking/content.ts`, `_shared/partner/email.ts`, `_shared/journal/email.ts` : ces 7 emails écrivaient leur en-tête à part (photo posée en fond, donc fond noir dans Gmail, Outlook…). Ils utilisent maintenant la même vraie image que l'habillage commun (`www.staymakom.com/email/email-hero-staymakom.jpg`), et leur petit texte de contexte passe sous la photo. Les anciennes adresses d'image devenues inutiles sont retirées.
+- Toutes les fonctions qui envoient ces emails ou l'habillage commun ont été redéployées.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana voyait un fond noir au lieu de la photo du désert : la correction est maintenant appliquée à tous les emails, pas seulement à ceux qui partagent l'habillage commun.
+
 ## 09/12/2026 : Carte cadeau, prénom et nom obligatoires dans le formulaire (plus d'étape en plus)
 
 ### Ce qui a changé côté code

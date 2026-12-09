@@ -8,8 +8,6 @@ export type PartnerLang = "en" | "fr" | "he";
 export const PARTNER_SITE_URL = "https://staymakom.com";
 export const PARTNER_SPACE_URL = `${PARTNER_SITE_URL}/partner`;
 
-const HERO_IMAGE_URL =
-  "https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public/NL/email/confirmation-hero-desert-road.jpg";
 const BRAND_RED = "#ad1414";
 
 export function partnerLang(value: unknown): PartnerLang {
@@ -94,14 +92,12 @@ export function renderPartnerEmail(content: PartnerEmailContent): string {
         <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
 
           <tr>
-            <td background="${HERO_IMAGE_URL}" bgcolor="#1a1a1a" style="background-image:url('${HERO_IMAGE_URL}');background-size:cover;background-position:center;padding:44px 40px;text-align:center;">
-              <p style="margin:0 0 10px;color:rgba(255,255,255,0.75);font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,0.5);">${escapeHTML(content.eyebrow)}</p>
-              <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;text-shadow:0 2px 20px rgba(0,0,0,0.5);">STAYMAKOM</h1>
-            </td>
+            <td style="padding:0;line-height:0;font-size:0;background:#3a2f2a;"><img src="https://www.staymakom.com/email/email-hero-staymakom.jpg" width="600" alt="STAYMAKOM" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" /></td>
           </tr>
 
           <tr>
             <td style="background:#FAF9F6;padding:24px 40px;text-align:center;border-bottom:1px solid #eee;">
+              <p style="margin:0 0 8px;color:#999;font-size:11px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;">${escapeHTML(content.eyebrow)}</p>
               <p style="margin:0;font-size:16px;font-weight:700;color:${BRAND_RED};">${escapeHTML(content.banner)}</p>
               ${content.bannerSub ? `<p style="margin:6px 0 0;font-size:14px;color:#666;">${escapeHTML(content.bannerSub)}</p>` : ""}
             </td>
