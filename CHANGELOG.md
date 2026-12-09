@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Carte cadeau, prénom et nom obligatoires dans le formulaire (plus d'étape en plus)
+
+### Ce qui a changé côté code
+- `src/pages/GiftCard.tsx` : le champ unique « From » est remplacé par deux champs obligatoires « Prénom * » et « Nom * », puis « Votre email * » sur toute la largeur. Prénom + nom forment le nom de l'acheteur et le nom du titulaire de la carte transmis à Revolut (qui exige deux mots). L'étape « Nom sur la carte » dans la fenêtre de paiement est supprimée. Client connecté : prénom et nom pré-remplis depuis son compte mais modifiables (un compte n'a parfois qu'un prénom), email verrouillé. La carte affiche « from [prénom] ».
+- Textes : `giftCard2FirstName` / `giftCard2LastName` dans les 6 langues, à la place des textes de l'étape supprimée.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana n'aimait pas l'étape supplémentaire avant le paiement : tout se remplit dans le formulaire.
+
 ## 09/12/2026 : Emails, la photo du désert s'affiche partout (plus de fond noir)
 
 ### Ce qui a changé côté code

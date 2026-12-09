@@ -26,9 +26,6 @@ const MIN_AMOUNT_ILS = 100;
 const MAX_AMOUNT_ILS = 10000;
 const BRAND_RED = "#ad1414";
 
-/** Vrai si le nom contient au moins deux mots (exigence de Revolut pour le titulaire de la carte). */
-const hasFirstAndLastName = (name: string) => name.trim().split(/\s+/).filter(Boolean).length >= 2;
-
 const formatILS = (amount: number) => `₪${Math.round(amount).toLocaleString("en-US")}`;
 
 /* ─── Aperçu de la carte : photo du désert, montant, pour / de la part de, message ─── */
@@ -94,8 +91,11 @@ export default function GiftCard() {
   const [message, setMessage] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
-  const [senderName, setSenderName] = useState("");
+  // Prénom et nom séparés et obligatoires : Revolut exige le titulaire de la carte en deux mots.
+  const [senderFirstName, setSenderFirstName] = useState("");
+  const [senderLastName, setSenderLastName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
+  const senderName = `${senderFirstName.trim()} ${senderLastName.trim()}`.trim();
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Paiement Revolut : la commande est préparée par le serveur, puis le widget s'ouvre.
   const [payment, setPayment] = useState<{
@@ -105,19 +105,16 @@ export default function GiftCard() {
     environment: "production" | "dev";
     amount: number;
   } | null>(null);
-  // Revolut refuse un titulaire de carte en un seul mot (« shana ») : on demande prénom + nom
-  // dans la fenêtre de paiement, sauf si le nom saisi en contient déjà deux.
-  const [cardholderName, setCardholderName] = useState("");
-  const [cardholderConfirmed, setCardholderConfirmed] = useState(false);
-  const [cardholderError, setCardholderError] = useState(false);
-
-  // Nom et email pré-remplis (et verrouillés) pour un client connecté.
+  // Client connecté : email verrouillé, prénom et nom pré-remplis depuis son compte s'ils y
+  // sont (modifiables, un compte n'a parfois qu'un prénom).
   const isLoggedIn = !!user;
   useEffect(() => {
     if (user) {
       const meta = user.user_metadata;
-      const name = meta?.full_name || meta?.name || user.email?.split("@")[0] || "";
-      setSenderName(name);
+      const fullName = String(meta?.full_name || meta?.name || "").trim();
+      const [first = "", ...rest] = fullName.split(/\s+/).filter(Boolean);
+      setSenderFirstName(String(meta?.first_name || first));
+      setSenderLastName(String(meta?.last_name || rest.join(" ")));
       setSenderEmail(user.email || "");
     }
   }, [user]);
@@ -132,7 +129,7 @@ export default function GiftCard() {
       toast.error(tPage("giftCardPleaseSelectOrEnterA"));
       return;
     }
-    if (!senderName || !senderEmail) {
+    if (!senderFirstName.trim() || !senderLastName.trim() || !senderEmail) {
       toast.error(tPage("giftCardPleaseFillInAllRequired"));
       return;
     }
@@ -170,9 +167,6 @@ export default function GiftCard() {
         toast.error(data?.error_code === "invalid_amount" ? tPage("giftCardAmountRange") : tPage("giftCardFailedToCreateGiftCard"));
         return;
       }
-      setCardholderName(senderName.trim());
-      setCardholderConfirmed(hasFirstAndLastName(senderName));
-      setCardholderError(false);
       setPayment({
         giftCardId: data.gift_card_id,
         publicId: data.revolut_public_id,
@@ -276,7 +270,7 @@ export default function GiftCard() {
             <GiftCardPreview
               amount={effectiveAmount}
               recipientName={recipientName.trim()}
-              senderName={senderName.trim()}
+              senderName={senderFirstName.trim()}
               message={message.trim()}
             />
           </div>
@@ -360,23 +354,36 @@ export default function GiftCard() {
               </div>
             </div>
 
-            {/* Acheteur */}
+            {/* Acheteur : prénom + nom obligatoires (nom du titulaire de la carte pour Revolut) */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="sender-name" className={labelClass}>{tPage("giftCard2FromLbl")}</label>
+                <label htmlFor="sender-first-name" className={labelClass}>{tPage("giftCard2FirstName")} *</label>
                 <input
-                  id="sender-name"
+                  id="sender-first-name"
                   required
-                  value={senderName}
-                  onChange={(e) => !isLoggedIn && setSenderName(e.target.value)}
-                  readOnly={isLoggedIn}
-                  placeholder={tPage("giftCard2FromPh")}
-                  maxLength={100}
-                  className={cn(fieldClass, isLoggedIn && lockedClass)}
+                  autoComplete="given-name"
+                  value={senderFirstName}
+                  onChange={(e) => setSenderFirstName(e.target.value)}
+                  maxLength={50}
+                  className={fieldClass}
                 />
               </div>
               <div>
-                <label htmlFor="sender-email" className={labelClass}>{tPage("giftCard2YourEmail")}</label>
+                <label htmlFor="sender-last-name" className={labelClass}>{tPage("giftCard2LastName")} *</label>
+                <input
+                  id="sender-last-name"
+                  required
+                  autoComplete="family-name"
+                  value={senderLastName}
+                  onChange={(e) => setSenderLastName(e.target.value)}
+                  maxLength={50}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+            <div>
+              <div>
+                <label htmlFor="sender-email" className={labelClass}>{tPage("giftCard2YourEmail")} *</label>
                 <input
                   id="sender-email"
                   type="email"
@@ -466,49 +473,7 @@ export default function GiftCard() {
             <DialogTitle>{tPage("giftCardSecurePaymentTitle")}</DialogTitle>
             <DialogDescription>{tPage("giftCardSecurePaymentDesc")}</DialogDescription>
           </DialogHeader>
-          {payment && !cardholderConfirmed && (
-            <form
-              className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!hasFirstAndLastName(cardholderName)) {
-                  setCardholderError(true);
-                  return;
-                }
-                setCardholderName(cardholderName.trim().replace(/\s+/g, " "));
-                setCardholderConfirmed(true);
-              }}
-            >
-              <div>
-                <label htmlFor="cardholder-name" className="block text-[15px] font-bold text-foreground mb-1">
-                  {tPage("giftCard2CardholderLbl")}
-                </label>
-                <p className="text-[13px] text-[#6F6A62] mb-2">{tPage("giftCard2CardholderHint")}</p>
-                <input
-                  id="cardholder-name"
-                  autoFocus
-                  autoComplete="cc-name"
-                  value={cardholderName}
-                  onChange={(e) => {
-                    setCardholderName(e.target.value);
-                    setCardholderError(false);
-                  }}
-                  className={cn(fieldClass, cardholderError && "border-destructive")}
-                />
-                {cardholderError && (
-                  <p className="mt-1 text-[13px] text-destructive">{tPage("giftCard2CardholderError")}</p>
-                )}
-              </div>
-              <button
-                type="submit"
-                className="w-full h-14 rounded-full text-white text-base font-bold uppercase tracking-[0.06em] hover:opacity-90"
-                style={{ backgroundColor: BRAND_RED }}
-              >
-                {tPage("giftCard2Continue")}
-              </button>
-            </form>
-          )}
-          {payment && cardholderConfirmed && (
+          {payment && (
             <RevolutPaymentWidget
               publicId={payment.publicId}
               merchantPublicKey={payment.merchantPublicKey}
@@ -516,7 +481,7 @@ export default function GiftCard() {
               currency="ILS"
               lang={lang === "he" || lang === "fr" ? lang : "en"}
               environment={payment.environment}
-              customerName={cardholderName || undefined}
+              customerName={senderName || undefined}
               customerEmail={senderEmail || undefined}
               onPaymentSuccess={handlePaymentSuccess}
               onPaymentError={handlePaymentError}
