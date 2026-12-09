@@ -89,3 +89,49 @@ export async function fetchRevolutOrder(orderId: string): Promise<RevolutOrderSu
     isAdminTest: /live payment test|debug test/i.test(String(data.description || '')),
   };
 }
+
+/** Environnement Revolut actif (production ou bac à sable de test). */
+export function getRevolutEnvMode(): 'production' | 'dev' {
+  return getEnvMode();
+}
+
+/** Clé publique Revolut (publique par nature) dont le widget de paiement a besoin. */
+export function getRevolutMerchantPublicKey(): string {
+  const isProd = getEnvMode() === 'production';
+  return Deno.env.get(isProd ? 'REVOLUT_PUBLIC_KEY_PROD' : 'REVOLUT_PUBLIC_KEY') || '';
+}
+
+/** Crée une commande Revolut étiquetée « site ». Montant en unités (ex. 500 = ₪500). */
+export async function createRevolutSiteOrder(params: {
+  amount: number;
+  currency: string;
+  description: string;
+  reference: string;
+  customerEmail?: string;
+  customerName?: string;
+}): Promise<{ orderId: string; publicId: string }> {
+  const response = await fetch(`${getRevolutBaseUrl()}/orders`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${getSecretKey()}`,
+      'Content-Type': 'application/json',
+      'Revolut-Api-Version': '2024-09-01',
+    },
+    body: JSON.stringify({
+      amount: Math.round(params.amount * 100),
+      currency: params.currency.toUpperCase(),
+      description: params.description,
+      merchant_order_ext_ref: params.reference,
+      customer: {
+        email: params.customerEmail || undefined,
+        full_name: params.customerName || undefined,
+      },
+      metadata: { ...SITE_ORDER_METADATA },
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Revolut create-order failed: ${response.status} — ${await response.text()}`);
+  }
+  const data = await response.json();
+  return { orderId: data.id, publicId: data.token || data.public_id };
+}

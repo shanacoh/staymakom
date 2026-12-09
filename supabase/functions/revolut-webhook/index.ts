@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { fetchRevolutOrder, type RevolutOrderSummary } from '../_shared/revolut-order.ts';
+import { activatePaidGiftCard } from '../_shared/gift-card-payment.ts';
 
 /**
  * Envoie une alerte email à l'admin. Remplace les `console.error` muets par
@@ -420,6 +421,31 @@ Deno.serve(async (req) => {
               }
             }
           }
+        }
+      }
+
+      // Toujours pas trouvé : c'est peut-être l'achat d'une carte cadeau sur le site.
+      // Payée → la carte devient utilisable et les emails partent (sans doublon si la page
+      // du client l'a déjà fait). Échec/annulation → la carte reste « en attente », inutilisable.
+      if (!matched && !dbError) {
+        try {
+          if (paymentStatus === 'paid') {
+            const result = await activatePaidGiftCard(supabase, orderId);
+            if (result.outcome !== 'not_found') {
+              matched = true;
+              console.log(`Gift card for order ${orderId}: ${result.outcome}`);
+            }
+          } else {
+            const { data: giftCard, error: giftCardError } = await supabase
+              .from('gift_cards')
+              .select('id')
+              .eq('revolut_order_id', orderId)
+              .maybeSingle();
+            if (giftCardError) dbError = giftCardError;
+            else if (giftCard) matched = true;
+          }
+        } catch (giftCardErr) {
+          dbError = giftCardErr;
         }
       }
 

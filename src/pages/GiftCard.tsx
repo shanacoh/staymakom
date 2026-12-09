@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { trackGiftCardPageViewed } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Check } from "lucide-react";
-import { addYears } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -22,6 +21,9 @@ import { tPage } from "@/lib/translations";
 import { useLocalizedNavigation } from "@/hooks/useLocalizedNavigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { MOBILE_BOTTOM_NAV_HEIGHT } from "@/constants/layout";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import RevolutPaymentWidget from "@/components/experience/RevolutPaymentWidget";
 
 // Décision validée par Shana 2026-05-07 : toutes les cartes cadeaux sont émises en
 // shekels (ILS). C'est la devise des hôtels, ça évite les bugs de conversion au moment
@@ -30,6 +32,9 @@ type Currency = "ILS";
 
 const AMOUNTS_ILS = [500, 1000, 1800, 2500];
 const MAX_MESSAGE = 150;
+// Montants acceptés (validé Shana 09/12/2026), revérifiés par le serveur.
+const MIN_AMOUNT_ILS = 100;
+const MAX_AMOUNT_ILS = 10000;
 
 const CARD_BACKGROUNDS = [
   { id: "desert", src: cardBg1, labelKey: "giftCardDesignDesert" },
@@ -38,17 +43,6 @@ const CARD_BACKGROUNDS = [
 ] as const;
 
 const CURRENCY_SYMBOLS: Record<Currency, string> = { ILS: "₪" };
-
-function generateGiftCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let part1 = "";
-  let part2 = "";
-  for (let i = 0; i < 4; i++) {
-    part1 += chars.charAt(Math.floor(Math.random() * chars.length));
-    part2 += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return `MK-${part1}-${part2}`;
-}
 
 /* ─── Live Gift Card Preview ─── */
 /**
@@ -137,6 +131,14 @@ export default function GiftCard() {
   const [senderEmail, setSenderEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedBg, setSelectedBg] = useState<string>(CARD_BACKGROUNDS[0].id);
+  // Paiement Revolut : la commande est préparée par le serveur, puis le widget s'ouvre.
+  const [payment, setPayment] = useState<{
+    giftCardId: string;
+    publicId: string;
+    merchantPublicKey: string;
+    environment: "production" | "dev";
+    amount: number;
+  } | null>(null);
 
   // Boutons préréglés : montants en ILS (ce qui sera stocké), affichage converti.
   const amounts = AMOUNTS_ILS;
@@ -199,68 +201,75 @@ export default function GiftCard() {
       return;
     }
 
-    setIsSubmitting(true);
-    const code = generateGiftCode();
-    const now = new Date();
-    const validUntil = addYears(now, 1);
-    const targetEmail = recipientEmail || senderEmail;
-
-    // `amount` est en ILS (peu importe ce que le visiteur a vu : on stocke toujours en ILS).
-    // On arrondit à l'entier pour rester dans des valeurs propres en base.
     const amountILS = Math.round(amount);
+    if (amountILS < MIN_AMOUNT_ILS || amountILS > MAX_AMOUNT_ILS) {
+      toast.error(tPage("giftCardAmountRange"));
+      return;
+    }
 
+    setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("gift_cards").insert({
-        code,
-        type: "amount",
-        amount: amountILS,
-        currency: storedCurrency,
-        sender_name: senderName,
-        sender_email: senderEmail,
-        recipient_name: recipientName || null,
-        recipient_email: targetEmail,
-        message: message || null,
-        delivery_type: "now",
-        delivery_date: now.toISOString(),
-        status: "sent",
-        language: lang,
-        sent_at: now.toISOString(),
-        expires_at: validUntil.toISOString(),
+      // Le serveur fixe le prix, crée la commande Revolut et enregistre la carte
+      // « en attente de paiement » (inutilisable tant que le paiement n'est pas reçu).
+      const { data, error } = await supabase.functions.invoke("create-gift-card-order", {
+        body: {
+          amount: amountILS,
+          sender_name: senderName,
+          sender_email: senderEmail,
+          recipient_name: recipientName || null,
+          recipient_email: recipientEmail || null,
+          message: message || null,
+          language: lang,
+        },
       });
-
-      if (error) throw error;
-
-      await supabase.functions
-        .invoke("send-gift-card", {
-          body: {
-            code,
-            amount: amountILS,
-            currency: storedCurrency,
-            sender_name: senderName,
-            recipient_name: recipientName || "Friend",
-            recipient_email: targetEmail,
-            message: message || null,
-            valid_until: validUntil.toISOString(),
-            language: lang,
-          },
-        })
-        .catch(() => {});
-
-      navigate(
-        getLocalizedPath(`/gift-card/confirmation?code=${code}&type=amount`)
-      );
-      toast.success(
-        tPage("giftCardGiftCardCreatedSuccessfully")
-      );
-    } catch (error) {
-      
-      toast.error(
-        tPage("giftCardFailedToCreateGiftCard")
-      );
+      if (error || !data?.success) {
+        toast.error(data?.error_code === "invalid_amount" ? tPage("giftCardAmountRange") : tPage("giftCardFailedToCreateGiftCard"));
+        return;
+      }
+      setPayment({
+        giftCardId: data.gift_card_id,
+        publicId: data.revolut_public_id,
+        merchantPublicKey: data.merchant_public_key,
+        environment: data.environment === "production" ? "production" : "dev",
+        amount: data.amount,
+      });
+    } catch {
+      toast.error(tPage("giftCardFailedToCreateGiftCard"));
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  /** Après paiement : le serveur revérifie chez Revolut, active la carte et renvoie son code. */
+  const handlePaymentSuccess = useCallback(async () => {
+    if (!payment) return;
+    const giftCardId = payment.giftCardId;
+    setPayment(null);
+    setIsSubmitting(true);
+    // Revolut peut mettre quelques secondes à valider : on réessaie un peu avant d'abandonner.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const { data } = await supabase.functions.invoke("confirm-gift-card-payment", {
+          body: { gift_card_id: giftCardId },
+        });
+        if (data?.success && data.code) {
+          setIsSubmitting(false);
+          navigate(getLocalizedPath(`/gift-card/confirmation?code=${encodeURIComponent(data.code)}&type=amount`));
+          return;
+        }
+      } catch {
+        // on réessaie
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    // Paiement reçu mais pas encore confirmé : le webhook Revolut activera la carte et enverra l'email.
+    setIsSubmitting(false);
+    toast.success(tPage("giftCardPaymentPending"), { duration: 10000 });
+  }, [payment, navigate, getLocalizedPath]);
+
+  const handlePaymentError = useCallback((errorMessage: string) => {
+    toast.error(errorMessage || tPage("giftCardFailedToCreateGiftCard"));
+  }, []);
 
   const inputClass =
     "h-[52px] text-base rounded-[10px] px-4 border-border bg-transparent focus-visible:ring-foreground/20";
@@ -554,7 +563,9 @@ export default function GiftCard() {
                 disabled={isSubmitting}
               >
                 {isSubmitting
-                  ? tPage("giftCardProcessingLbl")
+                ? tPage("giftCardProcessingLbl")
+                : effectiveAmount
+                  ? tPage("giftCardPayAmount")(`${storedSymbol}${Math.round(effectiveAmount).toLocaleString("en-US")}`)
                   : tPage("giftCardSendGiftCard")}
               </Button>
             </div>
@@ -600,24 +611,58 @@ export default function GiftCard() {
         </section>
       </div>
 
-      {/* Mobile sticky CTA */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40">
+      {/* Mobile sticky CTA : posé juste au-dessus de la barre de navigation du bas
+          (MobileBottomNav, 64 px + zone de sécurité iPhone), sinon elle le recouvre. */}
+      <div
+        className="md:hidden fixed left-0 right-0 z-40"
+        style={{ bottom: `calc(${MOBILE_BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom, 0px))` }}
+      >
         <div className="h-6 bg-gradient-to-t from-background to-transparent" />
-        <div className="bg-background px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
+        <div className="bg-background px-4 pb-3 pt-2">
           <Button
             className="w-full h-11 rounded-full text-sm font-semibold uppercase tracking-wide bg-[#ad1414] text-white hover:bg-[#ad1414]/90"
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
             {isSubmitting
-              ? tPage("giftCardProcessingLbl")
-              : tPage("giftCardSendGiftCard")}
+                ? tPage("giftCardProcessingLbl")
+                : effectiveAmount
+                  ? tPage("giftCardPayAmount")(`${storedSymbol}${Math.round(effectiveAmount).toLocaleString("en-US")}`)
+                  : tPage("giftCardSendGiftCard")}
           </Button>
         </div>
       </div>
 
       {/* Bottom padding for mobile sticky CTA */}
-      <div className="md:hidden h-24" />
+      <div className="md:hidden h-40" />
+
+      {/* Fenêtre de paiement Revolut (même widget que les réservations) */}
+      <Dialog open={!!payment} onOpenChange={(open) => !open && setPayment(null)}>
+        <DialogContent
+          className="max-w-xl w-[95vw] max-h-[95vh] sm:max-h-[90vh] overflow-y-auto p-4 sm:p-6"
+          onInteractOutside={(e) => e.preventDefault()}
+          onPointerDownOutside={(e) => e.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>{tPage("giftCardSecurePaymentTitle")}</DialogTitle>
+            <DialogDescription>{tPage("giftCardSecurePaymentDesc")}</DialogDescription>
+          </DialogHeader>
+          {payment && (
+            <RevolutPaymentWidget
+              publicId={payment.publicId}
+              merchantPublicKey={payment.merchantPublicKey}
+              amount={payment.amount}
+              currency="ILS"
+              lang={lang === "he" || lang === "fr" ? lang : "en"}
+              environment={payment.environment}
+              customerName={senderName || undefined}
+              customerEmail={senderEmail || undefined}
+              onPaymentSuccess={handlePaymentSuccess}
+              onPaymentError={handlePaymentError}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <LaunchFooter />
     </div>

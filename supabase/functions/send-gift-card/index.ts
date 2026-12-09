@@ -1,9 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAdminEmail, isInternalCron } from '../_shared/internal-auth.ts';
-import { BRAND_RED, brandButton, brandContact, brandEmail, brandGreeting } from '../_shared/email-brand.ts';
+import { buildGiftCardEmail, sendGiftCardEmail } from '../_shared/gift-card-email.ts';
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
 const ALLOWED_ORIGINS = [
   'https://staymakom.com', 'https://www.staymakom.com',
@@ -27,21 +26,6 @@ interface GiftCardEmailRequest {
   valid_until: string;
   language?: string;
 }
-
-const escapeHTML = (str: string): string => {
-  if (!str) return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-};
-
-const formatCurrency = (amount: number, currency: string): string => {
-  const symbols: Record<string, string> = { ILS: '₪', USD: '$', EUR: '€', GBP: '£' };
-  return `${symbols[currency] || currency}${amount}`;
-};
 
 // Validation constants
 const VALID_CURRENCIES = ['ILS', 'USD', 'EUR', 'GBP'];
@@ -141,8 +125,9 @@ const handler = async (req: Request): Promise<Response> => {
     }
     
     // Validate language if provided
-    if (language && !['en', 'he'].includes(language)) {
-      validationErrors.push('Language must be "en" or "he"');
+    // Toute langue du site est acceptée : l'email existe en hébreu, sinon il part en anglais.
+    if (language && (typeof language !== 'string' || language.length > 5)) {
+      validationErrors.push('Invalid language');
     }
     
     // Return validation errors if any
@@ -159,86 +144,17 @@ const handler = async (req: Request): Promise<Response> => {
     
     console.log("Processing gift card:", code, "for:", recipient_email);
 
-    const isHebrew = language === 'he';
-    const expiresAt = new Date(valid_until);
-    
-    // Email to recipient (habillage de référence : photo désert, bannière, carte, bouton rouge marque)
-    const messageHtml = message
-      ? `<table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border-radius:8px;border:1px solid #eee;margin-bottom:24px;">
-                <tr>
-                  <td style="padding:20px 24px;">
-                    <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#999;">${isHebrew ? 'ההודעה שלהם' : 'Their message'}</p>
-                    <p style="margin:0;font-size:16px;color:#1a1a1a;line-height:1.6;font-style:italic;">"${escapeHTML(message)}"</p>
-                  </td>
-                </tr>
-              </table>`
-      : '';
-    const codeHtml = `<table width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${BRAND_RED};border-radius:12px;margin-bottom:24px;">
-                <tr>
-                  <td style="padding:28px 24px;text-align:center;">
-                    <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${BRAND_RED};">${isHebrew ? 'קוד הכרטיס שלך' : 'Your gift card code'}</p>
-                    <p style="margin:0 0 16px;font-size:30px;font-weight:800;color:#1a1a1a;">${formatCurrency(amount, currency || 'ILS')}</p>
-                    <div style="display:inline-block;border:1px dashed ${BRAND_RED};border-radius:6px;padding:12px 24px;background:#FAF9F6;">
-                      <span dir="ltr" style="font-family:'Courier New',monospace;font-size:24px;font-weight:700;letter-spacing:0.15em;color:#1a1a1a;">${escapeHTML(code)}</span>
-                    </div>
-                    <p style="margin:16px 0 0;font-size:13px;color:#555;line-height:1.6;">${isHebrew
-                      ? 'השתמש/י בקוד זה בעת ביצוע ההזמנה באתר שלנו כדי לממש את המתנה שלך.'
-                      : 'Use this code during checkout on our website to redeem your gift.'}</p>
-                    <p style="margin:8px 0 0;font-size:12px;color:#999;">${isHebrew
-                      ? `כרטיס זה תקף עד ${expiresAt.toLocaleDateString('he-IL')}`
-                      : `This gift card is valid until ${expiresAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`}</p>
-                  </td>
-                </tr>
-              </table>`;
-
-    const recipientEmailHtml = brandEmail({
-      lang: isHebrew ? 'he' : 'en',
-      rtl: isHebrew,
-      pageTitle: isHebrew ? 'כרטיס מתנה · Staymakom' : 'Gift Card · Staymakom',
-      eyebrow: isHebrew ? 'כרטיס מתנה' : 'Gift card',
-      banner: isHebrew ? '🎁 קיבלת מתנה!' : '🎁 You\'ve Received a Gift!',
-      body: `
-              ${brandGreeting(isHebrew
-                ? `<strong>${escapeHTML(sender_name)}</strong> שלח/ה לך כרטיס מתנה של Staymakom!`
-                : `<strong>${escapeHTML(sender_name)}</strong> has sent you a Staymakom gift card!`)}
-              ${messageHtml}
-              ${codeHtml}
-              ${brandButton('https://staymakom.com', isHebrew ? 'גלה חוויות' : 'Discover experiences')}
-              ${brandContact(isHebrew ? 'שאלות? צור/י קשר:' : 'Questions? Contact us at')}`,
-    });
-
-    const subject = isHebrew
-      ? `🎁 ${sender_name} שלח/ה לך מתנה מ-Staymakom!`
-      : `🎁 ${sender_name} sent you a Staymakom gift!`;
+    const card = { code, amount, currency, sender_name, recipient_name, message, valid_until, language };
 
     if (preview) {
+      const { html, subject } = buildGiftCardEmail(card);
       return new Response(
-        JSON.stringify({ html: recipientEmailHtml, subject }),
+        JSON.stringify({ html, subject }),
         { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    // Send email to recipient via Resend API
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: "Staymakom Gifts <gifts@staymakom.com>",
-        to: [recipient_email],
-        reply_to: "shana@staymakom.com",
-        subject,
-        html: recipientEmailHtml,
-      }),
-    });
-
-    if (!emailResponse.ok) {
-      const error = await emailResponse.text();
-      console.error("Resend API error:", error);
-      throw new Error(`Failed to send email: ${error}`);
-    }
+    await sendGiftCardEmail(card, recipient_email);
 
     console.log("Email sent successfully to:", recipient_email);
 

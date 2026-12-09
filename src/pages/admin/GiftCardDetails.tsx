@@ -45,6 +45,7 @@ type GiftCard = {
 };
 
 const statusColors: Record<string, string> = {
+  pending_payment: "bg-gray-100 text-gray-400",
   draft: "bg-gray-100 text-gray-700",
   scheduled: "bg-blue-100 text-blue-700",
   sent: "bg-green-100 text-green-700",
@@ -158,7 +159,7 @@ export default function GiftCardDetails() {
             variant="secondary"
             className={cn("text-sm px-3 py-1", statusColors[giftCard.status] || "bg-gray-100")}
           >
-            {giftCard.status}
+            {giftCard.status === "pending_payment" ? "Non payée" : giftCard.status === "sent" ? "Payée, active" : giftCard.status}
           </Badge>
           <Button
             variant="outline"

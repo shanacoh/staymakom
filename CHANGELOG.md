@@ -4,6 +4,27 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 09/12/2026 : Cartes cadeaux achetables par tous, avec paiement Revolut
+
+### Ce qui a changé côté code
+- `src/App.tsx` : la page `/gift-card` n'est plus réservée aux admins, n'importe quel visiteur (connecté ou non) peut y acheter une carte.
+- `src/pages/GiftCard.tsx` : le bouton devient « Payer ₪X » et ouvre la fenêtre de paiement Revolut (même widget que les réservations). Le code de la carte n'est plus fabriqué par le navigateur. Montant libre limité de ₪100 à ₪10 000. Sur mobile, le bouton est posé au-dessus de la barre de navigation du bas au lieu de passer dessous.
+- `supabase/functions/create-gift-card-order/` (nouveau) : vérifie le formulaire, fixe le prix, crée la commande Revolut et enregistre la carte « en attente de paiement ». Ne renvoie jamais le code avant paiement.
+- `supabase/functions/confirm-gift-card-payment/` (nouveau) : après paiement, revérifie la commande chez Revolut, active la carte et renvoie son code à la page de confirmation.
+- `supabase/functions/_shared/gift-card-payment.ts` (nouveau) : la règle d'activation unique (carte en attente → active, en une seule opération, emails envoyés une seule fois) : email de la carte au destinataire, copie à l'acheteur si c'est une autre personne, alerte « Carte cadeau vendue » à Shana.
+- `supabase/functions/_shared/gift-card-email.ts` (nouveau) : fabrication de l'email de la carte (habillage désert) partagée ; `send-gift-card` l'utilise désormais. Corrige au passage un bug : l'email ne partait pas quand le site était en français, espagnol, russe ou allemand (seuls anglais et hébreu étaient acceptés) ; il part maintenant en anglais dans ces cas.
+- `supabase/functions/_shared/revolut-order.ts` : ajout d'une fonction pour créer une commande Revolut « site » (rien de changé pour l'existant).
+- `supabase/functions/revolut-webhook/index.ts` : filet de sécurité, si la commande payée n'est ni une réservation hôtel ni une expérience, on regarde si c'est une carte cadeau et on l'active (cas du client qui ferme la page juste après avoir payé).
+- `src/pages/admin/GiftCards.tsx` et `GiftCardDetails.tsx` : statut « Non payée » pour les achats abandonnés (masqués par défaut et hors compteurs), colonne « Payée le », bouton « Page d'achat client » à la place de « Émettre une carte cadeau ».
+- Textes de la page en 6 langues (`translations.ts`, `uiTranslations/es|ru|de.ts`).
+- `supabase/config.toml` : les deux nouvelles fonctions sont appelables sans être connecté.
+
+### Ce qui a changé côté base de données
+- Migration `supabase/migrations/20261209120000_cartes_cadeaux_paiement.sql` : nouveau statut `pending_payment` (« en attente de paiement ») autorisé sur `gift_cards`, et index sur `revolut_order_id`. Une carte dans ce statut est refusée au checkout (`validate_gift_card` n'accepte que `sent` / `active`).
+
+### Pourquoi ce changement
+- Shana veut que n'importe quel client puisse acheter et payer une carte cadeau comme un produit. Jusqu'ici la page créait la carte sans paiement, d'où son blocage aux admins depuis mai.
+
 ## 08/12/2026 : Cartes d'hôtel sans « 0 » parasite, texte du hero de l'accueil remonté
 
 ### Ce qui a changé côté code

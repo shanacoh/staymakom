@@ -84,6 +84,12 @@ verify_jwt = false
 [functions.confirm-standalone-payment]
 verify_jwt = false
 
+[functions.create-gift-card-order]
+verify_jwt = false
+
+[functions.confirm-gift-card-payment]
+verify_jwt = false
+
 [functions.reconcile-standalone-bookings]
 verify_jwt = false
 

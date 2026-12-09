@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { format, isPast, isThisMonth } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useState } from "react";
-import { Eye, Plus, Trash2 } from "lucide-react";
+import { Eye, ExternalLink, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -43,12 +43,15 @@ type GiftCard = {
   delivery_type: string | null;
   delivery_date: string;
   status: string;
+  payment_status: string;
+  paid_at: string | null;
   created_at: string;
   expires_at: string;
   redeemed_at: string | null;
 };
 
 const statusLabels: Record<string, string> = {
+  pending_payment: "Non payée",
   draft: "Brouillon",
   scheduled: "Planifiée",
   sent: "Active",
@@ -58,6 +61,7 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
+  pending_payment: "bg-gray-100 text-gray-400",
   draft: "bg-gray-100 text-gray-500",
   scheduled: "bg-blue-100 text-blue-700",
   sent: "bg-green-100 text-green-700",
@@ -107,7 +111,8 @@ export default function GiftCards() {
   };
 
   const kpis = useMemo(() => {
-    const cards = giftCards ?? [];
+    // Une carte « Non payée » (client parti sans payer) n'existe pas vraiment : hors compteurs.
+    const cards = (giftCards ?? []).filter((gc) => gc.status !== "pending_payment");
     const activeCards = cards.filter(
       (gc) => gc.status !== "redeemed" && gc.status !== "failed" && !isPast(new Date(gc.expires_at))
     );
@@ -133,7 +138,10 @@ export default function GiftCards() {
   }, [giftCards]);
 
   const monthLabel = format(new Date(), "MMM", { locale: fr }).toUpperCase();
-  const cardsList = giftCards ?? [];
+  // Les paiements non aboutis sont masqués par défaut, affichables d'un clic.
+  const [showUnpaid, setShowUnpaid] = useState(false);
+  const unpaidCount = (giftCards ?? []).filter((gc) => gc.status === "pending_payment").length;
+  const cardsList = (giftCards ?? []).filter((gc) => showUnpaid || gc.status !== "pending_payment");
 
   return (
     <div className="space-y-6">
@@ -141,13 +149,13 @@ export default function GiftCards() {
         <div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">Gift cards</h1>
           <p className="text-muted-foreground text-xs mt-0.5">
-            Suivre les cartes cadeaux émises et leur utilisation.
+            Cartes achetées par les clients sur le site (paiement Revolut) et leur utilisation.
           </p>
         </div>
         <Button asChild className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-          <Link to="/gift-card">
-            <Plus className="h-4 w-4 mr-2" />
-            Émettre une carte cadeau
+          <Link to="/gift-card" target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="h-4 w-4 mr-2" />
+            Page d'achat client
           </Link>
         </Button>
       </div>
@@ -194,6 +202,18 @@ export default function GiftCards() {
         </Card>
       </div>
 
+      {unpaidCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowUnpaid((v) => !v)}
+          className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        >
+          {showUnpaid
+            ? "Masquer les paiements non aboutis"
+            : `Afficher les paiements non aboutis (${unpaidCount})`}
+        </button>
+      )}
+
       <div className="border rounded-lg overflow-x-auto">
         <Table>
           <TableHeader>
@@ -202,7 +222,7 @@ export default function GiftCards() {
               <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Valeur initiale</TableHead>
               <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Solde restant</TableHead>
               <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Acheteur</TableHead>
-              <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Émise le</TableHead>
+              <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Payée le</TableHead>
               <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Expire le</TableHead>
               <TableHead className="h-8 px-3 text-[10px] uppercase tracking-wider">Statut</TableHead>
               <TableHead className="h-8 w-[80px] px-3 text-[10px] uppercase tracking-wider">Actions</TableHead>
@@ -235,7 +255,7 @@ export default function GiftCards() {
                     </TableCell>
                     <TableCell className="py-2 px-3 text-xs">{gc.sender_name}</TableCell>
                     <TableCell className="py-2 px-3 text-xs text-muted-foreground">
-                      {format(new Date(gc.created_at), "d MMM yy")}
+                      {gc.paid_at ? format(new Date(gc.paid_at), "d MMM yy") : "-"}
                     </TableCell>
                     <TableCell className="py-2 px-3 text-xs text-muted-foreground">
                       {format(new Date(gc.expires_at), "d MMM yy")}
