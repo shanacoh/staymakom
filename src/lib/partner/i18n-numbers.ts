@@ -26,8 +26,10 @@ interface NumbersTexts {
   press: Item[];
   socialTitle: string;
   socialText: string;
-  /** Bouton final de la page publique (sans lien personnel) : vers la page Partenaires du site. */
+  /** Bouton final de la page publique (sans lien personnel) : ouvre WhatsApp avec un message prêt. */
   joinCta: string;
+  /** Le message pré-rempli envoyé à STAYMAKOM sur WhatsApp. */
+  joinMessage: string;
 }
 
 const fr: NumbersTexts = {
@@ -64,7 +66,8 @@ const fr: NumbersTexts = {
   ],
   socialTitle: "Sur les réseaux",
   socialText: "Nous travaillons avec des créateurs voyage et lifestyle pour faire découvrir les lieux et les expériences. Allez voir.",
-  joinCta: "Devenir partenaire",
+  joinCta: "On en parle ?",
+  joinMessage: "Bonjour STAYMAKOM, j'ai vu vos chiffres. On continue à en parler ?",
 };
 
 const en: NumbersTexts = {
@@ -101,7 +104,8 @@ const en: NumbersTexts = {
   ],
   socialTitle: "On social",
   socialText: "We work with travel and lifestyle creators to showcase places and experiences. Take a look.",
-  joinCta: "Become a partner",
+  joinCta: "Let's keep talking",
+  joinMessage: "Hi STAYMAKOM, I've seen your numbers. Let's keep talking!",
 };
 
 const he: NumbersTexts = {
@@ -138,7 +142,8 @@ const he: NumbersTexts = {
   ],
   socialTitle: "ברשתות",
   socialText: "אנחנו עובדים עם יוצרי תוכן של טיולים ולייפסטייל כדי לחשוף מקומות וחוויות. הציצו.",
-  joinCta: "להצטרפות כשותפים",
+  joinCta: "בואו נמשיך לדבר",
+  joinMessage: "היי STAYMAKOM, ראיתי את המספרים שלכם. בואו נמשיך לדבר!",
 };
 
 export const NUMBERS_TEXTS: Record<PartnerLang, NumbersTexts> = { fr, en, he };

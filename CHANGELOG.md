@@ -4,6 +4,18 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 15/12/2026 : Page « Nos chiffres » publique, le bouton final ouvre WhatsApp
+
+### Ce qui a changé côté code
+- `src/pages/partner/welcome/NumbersPage.tsx` : sur la page publique `/partner/numbers`, le bouton du bas n'envoie plus vers la page Partenaires mais ouvre WhatsApp vers le numéro STAYMAKOM du site (`src/constants/whatsapp.ts`), avec un message déjà écrit.
+- `src/lib/partner/i18n-numbers.ts` : texte du bouton (« Let's keep talking » / « On en parle ? » / « בואו נמשיך לדבר ») et message pré-rempli (« Hi STAYMAKOM, I've seen your numbers. Let's keep talking! ») dans les 3 langues (hébreu à faire relire).
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana préfère que le partenaire qui a lu les chiffres lui écrive directement sur WhatsApp plutôt que de remplir un formulaire.
+
 ## 15/12/2026 : Page « Nos chiffres » partageable à n'importe quel partenaire
 
 ### Ce qui a changé côté code

@@ -1,8 +1,8 @@
 // « Nos chiffres » : la preuve sociale, en une page longue (audience, langues, voyageurs, presse, vitrine,
 // réseaux). Textes : i18n-numbers.ts.
 // Deux usages : la bulle du lien personnel (retour aux bulles, puis « Voir ma fiche »), et la page
-// publique /partner/numbers à partager à n'importe quel partenaire (pas de retour, bouton « Devenir
-// partenaire » vers la page Partenaires du site).
+// publique /partner/numbers à partager à n'importe quel partenaire (pas de retour, bouton WhatsApp
+// vers STAYMAKOM avec un message prêt : « j'ai vu vos chiffres, on continue à en parler »).
 
 import { Link } from "react-router-dom";
 import heroCouple from "@/assets/partner-proof-hero.jpg";
@@ -16,6 +16,7 @@ import { WELCOME_TEXTS } from "@/lib/partner/i18n-welcome";
 import { displayText } from "@/lib/partner/logic";
 import { useShowcase, type ShowcaseItem } from "@/lib/partner/useShowcase";
 import { BackLink } from "./BackLink";
+import { WHATSAPP_NUMBER } from "@/constants/whatsapp";
 
 const SOCIALS = [
   { label: "Instagram", handle: "@staymakom", url: "https://www.instagram.com/staymakom" },
@@ -182,7 +183,9 @@ export default function NumbersPage({ standalone = false }: { standalone?: boole
 
       {standalone ? (
         <a
-          href="/partners"
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.joinMessage)}`}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex min-h-[48px] items-center justify-center rounded-full bg-neutral-900 px-7 text-[14px] font-semibold text-white hover:bg-neutral-700"
         >
           {t.joinCta}
