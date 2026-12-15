@@ -4,6 +4,19 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 15/12/2026 : Page « Nos chiffres » partageable à n'importe quel partenaire
+
+### Ce qui a changé côté code
+- `src/pages/partner/PartnerApp.tsx` : nouvelle adresse publique `/partner/numbers`, ouverte sans compte ni lien personnel, qui affiche la page « Nos chiffres » dans le gabarit de l'espace partenaire (logo + choix de langue). Toujours exclue de Google (noindex), comme tout l'espace partenaire.
+- `src/pages/partner/welcome/NumbersPage.tsx` : la page sait s'afficher seule. Dans ce cas, pas de bouton « Retour » vers les bulles, et le bouton final « Voir ma fiche » devient « Devenir partenaire » (vers la page Partenaires du site). Dans le lien personnel, rien ne change.
+- `src/lib/partner/i18n-numbers.ts` : texte du bouton « Devenir partenaire » en anglais, français et hébreu (hébreu à faire relire).
+
+### Ce qui a changé côté base de données
+- Rien. La page n'utilise que des textes fixes et des fiches déjà publiques.
+
+### Pourquoi ce changement
+- Shana veut envoyer la page de chiffres à des partenaires potentiels sans leur créer de lien personnel ni de proposition.
+
 ## 09/12/2026 : Paiement, l'adresse de facturation se limite au pays et au code postal
 
 ### Ce qui a changé côté code

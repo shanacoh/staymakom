@@ -1,5 +1,8 @@
 // « Nos chiffres » : la preuve sociale, en une page longue (audience, langues, voyageurs, presse, vitrine,
 // réseaux). Textes : i18n-numbers.ts.
+// Deux usages : la bulle du lien personnel (retour aux bulles, puis « Voir ma fiche »), et la page
+// publique /partner/numbers à partager à n'importe quel partenaire (pas de retour, bouton « Devenir
+// partenaire » vers la page Partenaires du site).
 
 import { Link } from "react-router-dom";
 import heroCouple from "@/assets/partner-proof-hero.jpg";
@@ -79,7 +82,7 @@ function ShowcaseGrid({ items }: { items: ShowcaseItem[] }) {
   );
 }
 
-export default function NumbersPage() {
+export default function NumbersPage({ standalone = false }: { standalone?: boolean }) {
   const { lang } = usePartner();
   const t = NUMBERS_TEXTS[lang];
   const access = usePartnerAccess();
@@ -90,7 +93,7 @@ export default function NumbersPage() {
   return (
     <div className="space-y-12">
       <div className="space-y-4">
-        <BackLink />
+        {!standalone && <BackLink />}
         <section className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-[18px]">
           <img src={heroCouple} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" aria-hidden />
@@ -177,12 +180,21 @@ export default function NumbersPage() {
         </div>
       </section>
 
-      <Link
-        to={`${access.base}/listings`}
-        className="flex min-h-[48px] items-center justify-center rounded-full bg-neutral-900 px-7 text-[14px] font-semibold text-white hover:bg-neutral-700"
-      >
-        {WELCOME_TEXTS[lang].nextListing}
-      </Link>
+      {standalone ? (
+        <a
+          href="/partners"
+          className="flex min-h-[48px] items-center justify-center rounded-full bg-neutral-900 px-7 text-[14px] font-semibold text-white hover:bg-neutral-700"
+        >
+          {t.joinCta}
+        </a>
+      ) : (
+        <Link
+          to={`${access.base}/listings`}
+          className="flex min-h-[48px] items-center justify-center rounded-full bg-neutral-900 px-7 text-[14px] font-semibold text-white hover:bg-neutral-700"
+        >
+          {WELCOME_TEXTS[lang].nextListing}
+        </Link>
+      )}
     </div>
   );
 }

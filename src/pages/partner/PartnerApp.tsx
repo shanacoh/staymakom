@@ -1,4 +1,5 @@
 // Point d'entrée de l'espace partenaire (/partner). Il décide quel écran montrer :
+//  - « Nos chiffres » en page publique (/partner/numbers) → ouverte à tous, sans compte ni lien ;
 //  - lien partenaire (/partner/link/<jeton>) → l'espace sans compte (go live, aperçu, règles...) ;
 //  - pas connecté → la page de connexion par lien ;
 //  - connecté mais pas partenaire → un message, sans aucune donnée ;
@@ -34,6 +35,7 @@ const PasswordPage = lazy(() => import("./space/PasswordPage"));
 const InfoPage = lazy(() => import("./space/InfoPage"));
 const PartnerPhotosPage = lazy(() => import("./PartnerPhotosPage"));
 const PartnerLinkApp = lazy(() => import("./PartnerLinkApp"));
+const NumbersPage = lazy(() => import("./welcome/NumbersPage"));
 
 /** Le jeton du lien partenaire dans l'adresse, ou null. */
 function linkTokenOf(pathname: string): string | null {
@@ -121,7 +123,16 @@ export default function PartnerApp() {
   const t = context.t;
 
   let content: JSX.Element;
-  if (location.pathname.startsWith("/partner/photos/")) {
+  if (location.pathname === "/partner/numbers" || location.pathname === "/partner/numbers/") {
+    // La page de chiffres à partager à n'importe quel partenaire : textes fixes et pages publiques.
+    content = (
+      <PartnerShell>
+        <Suspense fallback={<PageLoader label={t.loading} />}>
+          <NumbersPage standalone />
+        </Suspense>
+      </PartnerShell>
+    );
+  } else if (location.pathname.startsWith("/partner/photos/")) {
     // Le lien de dépôt transféré : des photos, rien d'autre.
     content = (
       <Suspense fallback={<PageLoader label={t.loading} />}>

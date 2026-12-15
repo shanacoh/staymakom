@@ -26,6 +26,8 @@ interface NumbersTexts {
   press: Item[];
   socialTitle: string;
   socialText: string;
+  /** Bouton final de la page publique (sans lien personnel) : vers la page Partenaires du site. */
+  joinCta: string;
 }
 
 const fr: NumbersTexts = {
@@ -62,6 +64,7 @@ const fr: NumbersTexts = {
   ],
   socialTitle: "Sur les réseaux",
   socialText: "Nous travaillons avec des créateurs voyage et lifestyle pour faire découvrir les lieux et les expériences. Allez voir.",
+  joinCta: "Devenir partenaire",
 };
 
 const en: NumbersTexts = {
@@ -98,6 +101,7 @@ const en: NumbersTexts = {
   ],
   socialTitle: "On social",
   socialText: "We work with travel and lifestyle creators to showcase places and experiences. Take a look.",
+  joinCta: "Become a partner",
 };
 
 const he: NumbersTexts = {
@@ -134,6 +138,7 @@ const he: NumbersTexts = {
   ],
   socialTitle: "ברשתות",
   socialText: "אנחנו עובדים עם יוצרי תוכן של טיולים ולייפסטייל כדי לחשוף מקומות וחוויות. הציצו.",
+  joinCta: "להצטרפות כשותפים",
 };
 
 export const NUMBERS_TEXTS: Record<PartnerLang, NumbersTexts> = { fr, en, he };
