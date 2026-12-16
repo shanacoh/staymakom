@@ -108,6 +108,7 @@ const Ilona                      = lazy(() => import("./pages/Ilona"));
 const IlonaHotels                = lazy(() => import("./pages/IlonaHotels"));
 const DemandeMariage             = lazy(() => import("./pages/DemandeMariage"));
 const PropositionSharon          = lazy(() => import("./pages/PropositionSharon"));
+const AppartementsTelAviv        = lazy(() => import("./pages/AppartementsTelAviv"));
 const EL                         = lazy(() => import("./pages/EL"));
 const Vitrine                    = lazy(() => import("./pages/Vitrine"));
 const ItineraireChoix            = lazy(() => import("./pages/ItineraireChoix"));
@@ -288,6 +289,7 @@ const AppContent = () => {
           <Route path="/ilona-hotels" element={<IlonaHotels />} />
           <Route path="/proposal" element={<DemandeMariage />} />
           <Route path="/sharon" element={<PropositionSharon />} />
+          <Route path="/appartements-tel-aviv" element={<AppartementsTelAviv />} />
           <Route path="/EL" element={<EL />} />
           <Route path="/partner-exp" element={<PartnerExp />} />
           <Route path="/partner-form" element={<PartnerForm />} />

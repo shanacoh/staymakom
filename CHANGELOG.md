@@ -4,6 +4,20 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 16/12/2026 : Page vitrine d'appartements à Tel Aviv pour un client (/appartements-tel-aviv)
+
+### Ce qui a changé côté code
+- `src/data/appartementsTelAviv.ts` (nouveau) : la liste des appartements proposés (réf. TLV-01 à TLV-12, nom d'ambiance, quartier, adresse, voyageurs, chambres, salles de bain, atouts, toutes les photos). Ajouter un appartement = ajouter une entrée à la fin de la liste. Le champ `prix` est facultatif, à remplir à la main. Le prestataire et le lien de chaque fiche sont seulement en commentaire, donc absents du site en ligne.
+- `src/pages/AppartementsTelAviv.tsx` (nouveau) : la page (bandeau désert, grille de cartes avec carrousel de toutes les photos, pastilles d'atouts, bouton WhatsApp « Celui-ci m'intéresse » avec la référence).
+- `src/App.tsx` : nouvelle adresse `/appartements-tel-aviv`.
+- `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site, comme les autres propositions privées.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana veut montrer à un client (8 voyageurs, 20 au 24 décembre 2026) des appartements venant de plusieurs prestataires sur une seule page simple. Premier prestataire : 12 appartements HolyGuest, les prix seront ajoutés à la main.
+
 ## 15/12/2026 : Page « Nos chiffres » publique, le bouton final ouvre WhatsApp
 
 ### Ce qui a changé côté code

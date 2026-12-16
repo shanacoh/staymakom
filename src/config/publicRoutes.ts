@@ -77,6 +77,7 @@ export const STATIC_PATHS: readonly string[] = [
   "/proposal",
   "/sharon",
   "/EL",
+  "/appartements-tel-aviv",
 ];
 
 /** Pages publiques avec un identifiant de fiche (slug) : /hotel/the-inbal-jerusalem... */
