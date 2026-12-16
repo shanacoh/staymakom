@@ -11,6 +11,8 @@ import safed from "@/assets/safed.webp";
 import kinneret from "@/assets/itineraires/kinneret.jpg";
 // Photo de Tibériade : « Tiberias IMG 9584 01 », Andrew J. Kurbiko, Wikimedia Commons, licence CC BY-SA 4.0 (crédit en pied de page).
 import tiberias from "@/assets/itineraires/tiberias.jpg";
+// Photo du paddle : fournie par Shana.
+import paddle from "@/assets/itineraires/paddle.jpg";
 // Photo de la ferme de lavande : fournie par Shana.
 import lavande from "@/assets/itineraires/lavande.webp";
 
@@ -212,6 +214,7 @@ export const CHAPTERS: Chapter[] = [
             moment: "Lever du soleil",
             title: "Paddle sur le lac",
             description: "Le lac encore lisse, le soleil qui se lève derrière le Golan, et personne autour.",
+            photo: paddle,
           },
           {
             moment: "Fin de matinée",

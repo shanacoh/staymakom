@@ -17,7 +17,7 @@
 - Fin de séjour simplifiée (famille) : jour 11 = Tibériade avec un guide et dîner au bord de l'eau ; jour 12 = balade en bateau le matin puis route vers Tel Aviv. Atelier chocolat, spa, Drink & Paint et idées « Au choix » retirés. Sur ordinateur, une journée de 2 ou 3 moments occupe toute la largeur.
 - Blocs « Où dormir » de Tsfat et du lac retirés pour l'instant, ainsi que les deux questions d'hôtel de la liste à cocher (l'affichage reste prêt dans la page si on les remet).
 - `src/assets/itineraires/tiberias.jpg` (nouveau) : photo de la vieille ville de Tibériade (Andrew J. Kurbiko, CC BY-SA 4.0, Wikimedia Commons) sur la carte « Tibériade avec un guide », crédit ajouté en pied de page.
-- Jour 12 : paddle sur le lac au lever du soleil ajouté avant la balade en bateau (photo à venir).
+- Jour 12 : paddle sur le lac au lever du soleil ajouté avant la balade en bateau, avec la photo fournie par Shana (`src/assets/itineraires/paddle.jpg`).
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 
