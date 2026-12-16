@@ -2,37 +2,40 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-// Petite carte de Tel Aviv : une pastille rouge par appartement (numéro de la référence).
-// Deux appartements à la même adresse partagent une seule pastille (ex. « 02 · 09 »).
-// Un clic ouvre une bulle avec le nom, le prix et un lien qui descend jusqu'à la carte de l'appartement.
+// Carte de Tel Aviv affichée dans le panneau latéral : l'appartement choisi en rouge, centré,
+// les autres appartements de la sélection en gris pour situer les uns par rapport aux autres.
+// Deux appartements du même immeuble partagent une pastille (ex. « 02 · 09 »).
+// Un clic sur une pastille grise passe à cet appartement (onSelect).
 
 export type MapAppartement = {
   ref: string;
-  nom: string;
-  prix?: string;
   lat: number;
   lng: number;
 };
 
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
-
 const shortRef = (ref: string) => ref.replace(/^TLV-/, "");
 
-export function appartementAnchor(ref: string) {
-  return `appart-${ref}`;
-}
+type Props = {
+  appartements: MapAppartement[];
+  selectedRef: string;
+  onSelect: (ref: string) => void;
+};
 
-export default function AppartementsMap({ appartements }: { appartements: MapAppartement[] }) {
+export default function AppartementsMap({ appartements, selectedRef, onSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
 
   useEffect(() => {
-    if (!containerRef.current || appartements.length === 0) return;
+    const selected = appartements.find((a) => a.ref === selectedRef);
+    if (!containerRef.current || !selected) return;
 
-    const map = L.map(containerRef.current, { scrollWheelZoom: false, zoomControl: true, zoomSnap: 0.25 });
+    const map = L.map(containerRef.current, { scrollWheelZoom: true, zoomControl: true }).setView(
+      [selected.lat, selected.lng],
+      15,
+    );
 
     // Fond Esri « World Street Map » : gratuit sans clé, noms de rues en alphabet latin
-    // (le fond OpenStreetMap affiche les noms en hébreu).
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
       attribution: "Tiles &copy; Esri",
       maxZoom: 19,
@@ -46,63 +49,76 @@ export default function AppartementsMap({ appartements }: { appartements: MapApp
       else groups.push([a]);
     });
 
+    const isSelected = (group: MapAppartement[]) => group.some((a) => a.ref === selectedRef);
     const labels = groups.map((group) => group.map((a) => shortRef(a.ref)).join(" · "));
 
     // Pastille : le petit triangle reste sur l'adresse, la bulle peut être décalée de dx pixels
-    const makeIcon = (label: string, dx: number) =>
-      L.divIcon({
+    const makeIcon = (label: string, active: boolean, dx: number) => {
+      const color = active ? "#ad1414" : "#8a8a8a";
+      const font = active ? "13px" : "11px";
+      const padding = active ? "7px 11px" : "5px 8px";
+      return L.divIcon({
         className: "",
-        html: `<div style="transform:translate(-50%,-100%);display:inline-flex;flex-direction:column;align-items:center;">
-          <span style="transform:translateX(${dx}px);background:#ad1414;color:#fff;font:600 12px/1 Inter,sans-serif;padding:6px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;">${label}</span>
-          <span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #ad1414;margin-top:-1px;"></span>
+        html: `<div style="transform:translate(-50%,-100%);display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;">
+          <span style="transform:translateX(${dx}px);background:${color};color:#fff;font:600 ${font}/1 Inter,sans-serif;padding:${padding};border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;">${label}</span>
+          <span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${color};margin-top:-1px;"></span>
         </div>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0],
-        popupAnchor: [0, -34],
-      });
-
-    const markers = groups.map((group, i) => {
-      const popup = group
-        .map(
-          (a) => `<div style="font-family:Inter,sans-serif;margin:2px 0 8px;">
-            <div style="font-size:10px;font-weight:600;letter-spacing:.08em;color:#ad1414;">RÉF. ${escapeHtml(a.ref)}</div>
-            <div style="font-size:13px;font-weight:700;color:#1A1814;margin:2px 0;">${escapeHtml(a.nom)}</div>
-            ${a.prix ? `<div style="font-size:12px;color:#555;margin-bottom:4px;">${escapeHtml(a.prix)}</div>` : ""}
-            <a href="#${appartementAnchor(a.ref)}" style="font-size:12px;font-weight:600;color:#ad1414;">Voir les photos ↓</a>
-          </div>`,
-        )
-        .join("");
-      return L.marker([group[0].lat, group[0].lng], { icon: makeIcon(labels[i], 0) }).bindPopup(popup).addTo(map);
-    });
-
-    // Écarte horizontalement les bulles qui se chevauchent (recalculé à chaque zoom)
-    const layout = () => {
-      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
-      markers.forEach((marker, i) => {
-        const pt = map.latLngToContainerPoint(marker.getLatLng());
-        const width = 22 + labels[i].length * 7.5;
-        const top = pt.y - 36;
-        const bottom = pt.y - 8;
-        let dx = 0;
-        for (const shift of [0, 1, -1, 2, -2, 3, -3]) {
-          dx = shift * (width / 2 + 6);
-          const left = pt.x + dx - width / 2;
-          const right = left + width;
-          if (!placed.some((b) => left < b.right && right > b.left && top < b.bottom && bottom > b.top)) break;
-        }
-        placed.push({ left: pt.x + dx - width / 2, right: pt.x + dx + width / 2, top, bottom });
-        marker.setIcon(makeIcon(labels[i], dx));
       });
     };
 
-    map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [36, 36] });
+    const markers = groups.map((group, i) => {
+      const active = isSelected(group);
+      const marker = L.marker([group[0].lat, group[0].lng], {
+        icon: makeIcon(labels[i], active, 0),
+        zIndexOffset: active ? 1000 : 0,
+      }).addTo(map);
+      if (!active) marker.on("click", () => onSelectRef.current(group[0].ref));
+      return marker;
+    });
+
+    // Écarte horizontalement les bulles grises qui chevauchent une autre (recalculé à chaque zoom)
+    const layout = () => {
+      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+      const order = markers
+        .map((_, i) => i)
+        .sort((a, b) => Number(isSelected(groups[b])) - Number(isSelected(groups[a])));
+      order.forEach((i) => {
+        const pt = map.latLngToContainerPoint(markers[i].getLatLng());
+        const active = isSelected(groups[i]);
+        const width = (active ? 26 : 20) + labels[i].length * (active ? 8 : 7);
+        const top = pt.y - (active ? 40 : 32);
+        const bottom = pt.y - 8;
+        let dx = 0;
+        if (!active) {
+          for (const shift of [0, 1, -1, 2, -2, 3, -3]) {
+            dx = shift * (width / 2 + 6);
+            const left = pt.x + dx - width / 2;
+            const right = left + width;
+            if (!placed.some((b) => left < b.right && right > b.left && top < b.bottom && bottom > b.top)) break;
+          }
+        }
+        placed.push({ left: pt.x + dx - width / 2, right: pt.x + dx + width / 2, top, bottom });
+        markers[i].setIcon(makeIcon(labels[i], active, dx));
+      });
+    };
+
     layout();
     map.on("zoomend", layout);
 
+    // Le panneau s'ouvre en glissant : on recale la carte une fois l'animation finie
+    const timer = window.setTimeout(() => {
+      map.invalidateSize();
+      map.setView([selected.lat, selected.lng], 15);
+      layout();
+    }, 450);
+
     return () => {
+      window.clearTimeout(timer);
       map.remove();
     };
-  }, [appartements]);
+  }, [appartements, selectedRef]);
 
-  return <div ref={containerRef} className="w-full h-[380px] md:h-[480px] rounded-[14px] overflow-hidden border border-border/40 z-0" />;
+  return <div ref={containerRef} className="w-full h-full z-0" />;
 }

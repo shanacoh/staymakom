@@ -3,7 +3,9 @@ import V3Header from "@/components/V3Header";
 import heroImg from "@/assets/hero-road-desert.jpg";
 import { WHATSAPP_NUMBER } from "@/constants/whatsapp";
 import { APPARTEMENTS, SEJOUR, type Appartement } from "@/data/appartementsTelAviv";
-import AppartementsMap, { appartementAnchor } from "@/components/appartements/AppartementsMap";
+import { MapPin, X } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import AppartementsMap from "@/components/appartements/AppartementsMap";
 
 // Page one-off : vitrine d'appartements proposés à un client (plusieurs prestataires).
 // Le contenu est dans src/data/appartementsTelAviv.ts ; cette page ne fait que l'afficher.
@@ -60,12 +62,12 @@ function PhotoCarousel({ photos, alt, eager, children }: { photos: string[]; alt
   );
 }
 
-function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolean }) {
+function AppartementCard({ appart, eager, onShowMap }: { appart: Appartement; eager: boolean; onShowMap: () => void }) {
   const message = `Bonjour, l'appartement ${appart.ref} (${appart.nom}, ${appart.quartier}) m'intéresse.`;
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
   return (
-    <article id={appartementAnchor(appart.ref)} className="flex flex-col gap-2.5 h-full min-w-0 scroll-mt-24">
+    <article className="flex flex-col gap-2.5 h-full min-w-0">
       <PhotoCarousel photos={appart.photos} alt={appart.nom} eager={eager}>
         <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white/95 text-foreground text-[10px] font-semibold uppercase tracking-wider">
           Réf. {appart.ref}
@@ -73,9 +75,17 @@ function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolea
       </PhotoCarousel>
       <div className="grid gap-1 px-0.5">
         <h3 className="text-base font-bold leading-tight">{appart.nom}</h3>
-        <p className="text-[13px] text-muted-foreground">
-          {appart.quartier} · {appart.adresse}
-        </p>
+        <button
+          type="button"
+          onClick={onShowMap}
+          className="group/adresse flex items-start gap-1 text-left text-[13px] text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <MapPin className="w-3.5 h-3.5 mt-[3px] shrink-0 text-[#ad1414]" aria-hidden />
+          <span>
+            {appart.quartier} ·{" "}
+            <span className="underline decoration-dotted underline-offset-2 group-hover/adresse:decoration-solid">{appart.adresse}</span>
+          </span>
+        </button>
         <p className="text-[13px] font-semibold">
           {[
             `${appart.voyageurs} voyageurs`,
@@ -111,7 +121,53 @@ function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolea
   );
 }
 
+// Panneau latéral : carte centrée sur l'appartement choisi + ses infos principales
+function MapPanel({ selectedRef, onSelect, onClose }: { selectedRef: string | null; onSelect: (ref: string) => void; onClose: () => void }) {
+  const appart = VISIBLES.find((a) => a.ref === selectedRef);
+  return (
+    <Sheet open={!!appart} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right" hideCloseButton className="w-full sm:max-w-[520px] p-0 flex flex-col gap-0">
+        {appart && (
+          <>
+            <div className="relative flex-1 min-h-0">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer la carte"
+                className="absolute top-3 right-3 z-[1000] w-9 h-9 rounded-full bg-white text-foreground shadow-md grid place-items-center hover:bg-muted transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <AppartementsMap appartements={VISIBLES} selectedRef={appart.ref} onSelect={onSelect} />
+            </div>
+            <div className="p-5 grid gap-1.5 border-t border-border/40">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#ad1414]">Réf. {appart.ref}</p>
+              <SheetTitle className="text-lg font-bold leading-tight">{appart.nom}</SheetTitle>
+              <SheetDescription className="text-[13px]">
+                {appart.quartier} · {appart.adresse}
+              </SheetDescription>
+              <div className="flex items-center justify-between gap-3 pt-1">
+                {appart.prix ? <span className="text-base font-bold tabular-nums">{appart.prix}</span> : <span />}
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${appart.lat},${appart.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] font-semibold text-[#ad1414] underline underline-offset-2"
+                >
+                  Ouvrir dans Google Maps
+                </a>
+              </div>
+              <p className="text-[11px] text-muted-foreground pt-1">Les pastilles grises sont les autres appartements de la sélection : cliquez dessus pour passer de l'un à l'autre.</p>
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export default function AppartementsTelAviv() {
+  const [mapRef, setMapRef] = useState<string | null>(null);
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <V3Header />
@@ -130,15 +186,16 @@ export default function AppartementsTelAviv() {
 
       <main className="w-full max-w-[1120px] mx-auto px-5 pt-10 pb-8 grid gap-8">
         <p className="text-sm text-muted-foreground max-w-[64ch]">
-          {VISIBLES.length} appartements sélectionnés pour vous. Faites défiler les photos de chaque appartement, puis dites-nous lesquels vous plaisent.
+          {VISIBLES.length} appartements sélectionnés pour vous. Faites défiler les photos, cliquez sur une adresse pour la voir sur la carte, puis dites-nous lesquels vous plaisent.
         </p>
-        <AppartementsMap appartements={VISIBLES} />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
           {VISIBLES.map((appart, i) => (
-            <AppartementCard key={appart.ref} appart={appart} eager={i < 3} />
+            <AppartementCard key={appart.ref} appart={appart} eager={i < 3} onShowMap={() => setMapRef(appart.ref)} />
           ))}
         </div>
       </main>
+
+      <MapPanel selectedRef={mapRef} onSelect={setMapRef} onClose={() => setMapRef(null)} />
 
       <footer className="text-center text-xs text-muted-foreground pt-6 pb-10">
         <strong className="text-foreground font-bold tracking-[0.2em]">STAYMAKOM</strong>
