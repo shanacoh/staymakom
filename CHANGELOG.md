@@ -12,6 +12,7 @@
 - `src/assets/itineraires/kinneret.jpg` (nouveau) : vraie photo du lac de Tibériade (Jesse Davis, licence CC BY 2.0, Wikimedia Commons), crédit affiché en pied de page.
 - `src/components/itinerary/OptionsChecklist.tsx` : le texte du bouton WhatsApp et l'indication du champ commentaire peuvent être traduits page par page (anglais par défaut, rien ne change pour Jade et Vern).
 - Retouches : l'encadré Tel Aviv a un bouton « Voir les appartements » vers la page `/appartements-tel-aviv`, suivi d'une seule phrase sur ce qu'on gère aussi (transferts aéroport, location de voiture, activités, visites...). Jérusalem : tyrolienne retirée, « tunnels de Jérusalem » et « food tour au marché Mahane Yehuda ».
+- Programme du Nord réorganisé : jour 9 = route vers Tsfat (environ 3h depuis Jérusalem), vieille ville avec un guide, lahuh yéménite, nuit en forêt ; jour 10 = cheval dans la forêt de Birya, descente vers Tibériade, ferme de lavande, nuit au bord du lac ; jour 11 = Tibériade avec un guide, atelier chocolat, voilier, dîner. Le pique-nique passe dans les idées du jour 12.
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 

@@ -108,46 +108,23 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "tsfat",
     name: "Tsfat",
-    days: "Jours 9 et 10",
-    dates: "28 et 29 déc.",
+    days: "Jour 9",
+    dates: "28 déc.",
     photo: safed,
     intro: "Ruelles bleues, Kabbale et forêts de pins, dans les collines de Galilée.",
     list: [
       {
         number: 9,
         date: "Lun. 28 déc.",
-        title: "Cap sur la Galilée",
+        title: "Cap sur Tsfat",
         slots: [
           {
             moment: "Matin",
             title: "La route du nord",
-            description: "Environ 2h30 depuis Jérusalem. Le paysage verdit à mesure qu'on monte dans les collines.",
+            description: "Environ 3h depuis Jérusalem. Le paysage verdit à mesure qu'on monte dans les collines.",
           },
           {
-            moment: "Après-midi",
-            title: "À cheval dans la forêt de Birya",
-            description: "Un ranch façon Texas, une heure à cheval entre les pins, toute la vallée à vos pieds.",
-            photo: img(`${STORAGE}/experience-images/hero/dfdf6f96-2c72-451c-9d61-e4476c7eb070.jpeg`),
-          },
-          {
-            moment: "Fin d'après-midi",
-            title: "Distillerie de Tsfat",
-            description: "Des alcools atypiques et excellents, servis par un hôte passionné, au cœur de la vieille ville.",
-          },
-          {
-            moment: "Nuit",
-            title: "Votre retraite en forêt",
-            description: "Au milieu de la forêt de Birya, là où déconnecter est le seul programme.",
-          },
-        ],
-      },
-      {
-        number: 10,
-        date: "Mar. 29 déc.",
-        title: "Tsfat la mystique",
-        slots: [
-          {
-            moment: "Matin",
+            moment: "Midi",
             title: "La vieille ville, avec un guide",
             description:
               "Synagogues centenaires, quartier des artistes et secrets de la Kabbale, racontés par quelqu'un qui vit ici.",
@@ -159,21 +136,9 @@ export const CHAPTERS: Chapter[] = [
             description: "Une adresse locale au cœur de la vieille ville. Une galette moelleuse, tout juste sortie de la poêle.",
           },
           {
-            moment: "Après-midi",
-            title: "Au choix",
-            description: "Une ou deux idées, selon l'envie :",
-            options: [
-              "Visite d'une ferme bio, entre vergers et vue sur le Golan",
-              "Les galeries d'artistes, d'atelier en atelier",
-              "Balade dans la forêt de Birya",
-              "Tennis au coucher du soleil face aux collines",
-            ],
-            photo: img(`${OLD_STORAGE}/hotel-images/hyperguest-1772534059316-4.jpg`),
-          },
-          {
-            moment: "Soir",
-            title: "Dîner galiléen",
-            description: "Vin local, produits des fermes alentour, et rien d'autre à faire.",
+            moment: "Nuit",
+            title: "Votre retraite en forêt",
+            description: "Au milieu de la forêt de Birya, là où déconnecter est le seul programme.",
           },
         ],
       },
@@ -194,27 +159,54 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "kinneret",
     name: "Lac de Tibériade",
-    days: "Jours 11 et 12",
-    dates: "30 et 31 déc.",
+    days: "Jours 10 à 12",
+    dates: "29 au 31 déc.",
     photo: kinneret,
     intro: "Le Kinneret, le Golan sur l'autre rive, et le temps qui ralentit.",
     list: [
       {
-        number: 11,
-        date: "Mer. 30 déc.",
-        title: "Descente vers le lac",
+        number: 10,
+        date: "Mar. 29 déc.",
+        title: "De la forêt au lac",
         slots: [
           {
             moment: "Matin",
-            title: "Atelier chocolat",
-            description: "Les mains dans le chocolat, dans une chocolaterie familiale au bord du lac. Vous repartez avec vos créations.",
-            photo: img(`${STORAGE}/experience-images/hero/963ed875-14ef-4647-b662-34a1f4044e9e.png`),
+            title: "À cheval dans la forêt de Birya",
+            description: "Un ranch façon Texas, une heure à cheval entre les pins, toute la vallée à vos pieds.",
+            photo: img(`${STORAGE}/experience-images/hero/dfdf6f96-2c72-451c-9d61-e4476c7eb070.jpeg`),
+          },
+          {
+            moment: "Midi",
+            title: "Descente vers Tibériade",
+            description: "Une quarantaine de minutes de route, et le lac apparaît d'un coup en contrebas.",
           },
           {
             moment: "Après-midi",
-            title: "Pique-nique sur la rive",
-            description: "Un panier préparé pour vous, posé au bord de l'eau.",
-            photo: img(`${STORAGE}/experience-images/hero/192ec9d4-582e-47c8-a431-05d60ee095d8.jpeg`),
+            title: "Une ferme de lavande",
+            description: "Une ferme familiale de Galilée, ses huiles, ses savons et tout ce qu'on y fabrique.",
+          },
+          {
+            moment: "Nuit",
+            title: "Votre hôtel au bord du lac",
+            description: "Le Kinneret sous vos fenêtres.",
+          },
+        ],
+      },
+      {
+        number: 11,
+        date: "Mer. 30 déc.",
+        title: "Tibériade et le lac",
+        slots: [
+          {
+            moment: "Matin",
+            title: "Tibériade avec un guide",
+            description: "La vieille ville, ses vestiges antiques et ses histoires, au bord de l'eau.",
+          },
+          {
+            moment: "Après-midi",
+            title: "Atelier chocolat",
+            description: "Les mains dans le chocolat, dans une chocolaterie familiale au bord du lac. Vous repartez avec vos créations.",
+            photo: img(`${STORAGE}/experience-images/hero/963ed875-14ef-4647-b662-34a1f4044e9e.png`),
           },
           {
             moment: "Coucher du soleil",
@@ -248,6 +240,7 @@ export const CHAPTERS: Chapter[] = [
               "Atelier d'émail à froid chez une artiste de Tibériade",
               "Dégustation de vin sur le plateau du Golan",
               "Un match de padel au pied du mont Arbel",
+              "Un pique-nique sur la rive",
             ],
           },
           {
