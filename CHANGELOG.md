@@ -13,6 +13,7 @@
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site, comme les autres propositions privées.
 - Ajout de l'appartement TLV-13 (prestataire TLV2GO, penthouse duplex avec piscine, rue Pinsker, 36 photos). Ce prestataire ne donne pas le nombre de salles de bain : ce champ est devenu facultatif et une surface en m² facultative a été ajoutée.
 - TLV-13 : 4 salles de bain et prix 10 825 ₪ les 4 nuits ajoutés (informations données par Shana).
+- Bandeau : 9 voyageurs au lieu de 8. TLV-13 affiché en premier. Nouveau champ facultatif `masque` pour cacher un appartement sans le supprimer, TLV-14 masqué pour l'instant.
 - Ajout de l'appartement TLV-14 (Airbnb, penthouse vue mer avec jacuzzi, HaYarkon 70, 35 photos).
 
 ### Ce qui a changé côté base de données

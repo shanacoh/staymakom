@@ -15,6 +15,7 @@
 //   TLV-12 : HolyGuest, https://booking.holyguest.com/listings/632af832b652e70037875232
 //   TLV-13 : TLV2GO (résidence Mr. Louis), https://simplebooking.tlv2go.com/portal/78/hotel/6314 , « Four Bedroom Duplex Penthouse Apartment with Pool #10 »
 //   TLV-14 : Airbnb (hôte Arad, « 4BR Sea View Penthouse by Hayarkon 70 »), https://www.airbnb.fr/rooms/1704225077262035013
+// "masque": true pour cacher un appartement sans le supprimer. L'ordre de la liste = l'ordre sur la page.
 // "prix" : à remplir à la main (texte libre, ex. "6 400 ₪ les 4 nuits"), affiché seulement s'il est rempli.
 
 export type Appartement = {
@@ -26,6 +27,7 @@ export type Appartement = {
   chambres: number;
   sallesDeBain?: number;
   surface?: number;
+  masque?: boolean; // true = appartement caché sur la page (sans le supprimer)
   atouts: string[];
   prix?: string;
   photos: string[];
@@ -33,10 +35,66 @@ export type Appartement = {
 
 export const SEJOUR = {
   titre: "Votre appartement à Tel Aviv",
-  sousTitre: "8 voyageurs · du dimanche 20 au jeudi 24 décembre 2026 · 4 nuits",
+  sousTitre: "9 voyageurs · du dimanche 20 au jeudi 24 décembre 2026 · 4 nuits",
 };
 
 export const APPARTEMENTS: Appartement[] = [
+  {
+    "ref": "TLV-13",
+    "nom": "Penthouse duplex avec piscine",
+    "quartier": "Centre-ville, près de Dizengoff",
+    "adresse": "Pinsker Street 32, Tel Aviv",
+    "voyageurs": 8,
+    "chambres": 4,
+    "sallesDeBain": 4,
+    "surface": 170,
+    "prix": "10 825 ₪ les 4 nuits",
+    "atouts": [
+      "Piscine privée",
+      "Terrasse",
+      "Ascenseur",
+      "Duplex sur 2 étages",
+      "Animaux acceptés"
+    ],
+    "photos": [
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191200_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863269_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863254_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191206_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863257_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863262_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863259_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863261_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863251_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863272_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863273_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863278_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863281_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863284_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863287_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863292_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863285_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863295_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863294_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863305_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191201_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863326_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863330_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863335_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863338_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191202_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863341_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863342_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863347_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863353_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3014102_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191193_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191195_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191196_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191194_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191197_IMG_ICG.jpg"
+    ]
+  },
   {
     "ref": "TLV-01",
     "nom": "Penthouse duplex près de Shenkin",
@@ -642,62 +700,6 @@ export const APPARTEMENTS: Appartement[] = [
     ]
   },
   {
-    "ref": "TLV-13",
-    "nom": "Penthouse duplex avec piscine",
-    "quartier": "Centre-ville, près de Dizengoff",
-    "adresse": "Pinsker Street 32, Tel Aviv",
-    "voyageurs": 8,
-    "chambres": 4,
-    "sallesDeBain": 4,
-    "surface": 170,
-    "prix": "10 825 ₪ les 4 nuits",
-    "atouts": [
-      "Piscine privée",
-      "Terrasse",
-      "Ascenseur",
-      "Duplex sur 2 étages",
-      "Animaux acceptés"
-    ],
-    "photos": [
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191200_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863269_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863254_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191206_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863257_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863262_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863259_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863261_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863251_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863272_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863273_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863278_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863281_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863284_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863287_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863292_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863285_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863295_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863294_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863305_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191201_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863326_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863330_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863335_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863338_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191202_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863341_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863342_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863347_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/1863353_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3014102_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191193_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191195_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191196_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191194_IMG_ICG.jpg",
-      "https://cdn.sbcdn.it/fu/camere_immagini/3191197_IMG_ICG.jpg"
-    ]
-  },
-  {
     "ref": "TLV-14",
     "nom": "Penthouse vue mer avec jacuzzi",
     "quartier": "Front de mer, plage Bograshov",
@@ -749,6 +751,7 @@ export const APPARTEMENTS: Appartement[] = [
       "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/1ada145e-610f-4eea-9ac0-7fb438eeb56c.jpeg?im_w=1200",
       "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/9a273574-4d29-48c1-8247-488603335a61.jpeg?im_w=1200",
       "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/1b0230e2-81da-4a99-b5b1-0fe819beecfd.jpeg?im_w=1200"
-    ]
+    ],
+    "masque": true
   }
 ];
