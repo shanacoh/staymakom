@@ -14,7 +14,6 @@ import lavande from "@/assets/itineraires/lavande.webp";
 
 const img = (url: string, width = 900) => resizedImageUrl(url, width) as string;
 const STORAGE = "https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public";
-const OLD_STORAGE = "https://fduagvpolipfvnrhtkxz.supabase.co/storage/v1/object/public";
 
 // Photos libres de droits (Unsplash), les mêmes que sur les pages de Jade et Vern.
 const unsplash = (id: string, width = 900) =>
@@ -145,18 +144,6 @@ export const CHAPTERS: Chapter[] = [
         ],
       },
     ],
-    stays: [
-      {
-        name: "La retraite en forêt",
-        description: "Au milieu des pins de Birya, pensée pour décrocher.",
-        photo: img(`${OLD_STORAGE}/hotel-images/hyperguest-1772614752127-0.jpg`),
-      },
-      {
-        name: "Vergers et vue sur le Golan",
-        description: "Ferme bio, spa et vue jusqu'au lac.",
-        photo: img(`${OLD_STORAGE}/hotel-images/hyperguest-1772534056561-0.jpg`),
-      },
-    ],
   },
   {
     id: "kinneret",
@@ -231,23 +218,6 @@ export const CHAPTERS: Chapter[] = [
         ],
       },
     ],
-    stays: [
-      {
-        name: "Villas privées, rive est",
-        description: "Votre propre piscine ou jacuzzi, et un grand spa.",
-        photo: img(`${OLD_STORAGE}/hotel-images/hyperguest-1774513030953-11.jpg`),
-      },
-      {
-        name: "Les pieds dans l'eau",
-        description: "Plage, piscine et pelouses jusqu'au lac.",
-        photo: img(`${STORAGE}/hotel-images/hyperguest-1777574923057-1.jpg`),
-      },
-      {
-        name: "Design au bord de l'eau",
-        description: "Un petit hôtel design, calme et moderne.",
-        photo: img(`${STORAGE}/hotel-images/hyperguest-1782405282673-0.jpg`),
-      },
-    ],
   },
 ];
 
@@ -272,14 +242,6 @@ export type OptionQuestion = {
 export const LETS_DISCUSS = "Je ne sais pas encore, on en parle";
 
 export const OPTION_QUESTIONS: OptionQuestion[] = [
-  {
-    title: "Où dormir à Tsfat",
-    choices: ["La retraite en forêt", "Vergers et vue sur le Golan"],
-  },
-  {
-    title: "Où dormir au bord du lac",
-    choices: ["Villas privées, rive est", "Les pieds dans l'eau", "Design au bord de l'eau"],
-  },
   {
     title: "Que réserve-t-on pour vous ?",
     choices: ["Transferts", "Hôtels", "Expériences et guides", "Restaurants", "Tout"],
