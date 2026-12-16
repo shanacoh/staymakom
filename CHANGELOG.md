@@ -4,6 +4,20 @@
 > Chaque entrée décrit ce qui a changé côté code **et** côté base de données, avec le contexte métier.
 > Format : du plus récent au plus ancien.
 
+## 16/12/2026 : Page itinéraire Tel Aviv, Jérusalem, Tsfat & Kinneret pour un client (/galilee)
+
+### Ce qui a changé côté code
+- `src/data/itineraireGalilee.ts` (nouveau) : le contenu de la page, en anglais, du 20 au 31 décembre. Tel Aviv (20-24) et Jérusalem (25-27) en simple bandeau sans détail ; Tsfat (28-29) et Kinneret (30-31) détaillés jour par jour avec ce que STAYMAKOM propose déjà dans le catalogue (balade guidée dans la vieille ville, retraite en forêt, ferme bio, atelier chocolat, voilier au coucher du soleil, cheval, spa, Drink & Paint, atelier émail, pique-nique, dégustation de vin). Hôtels présentés sous un nom d'ambiance, jamais leur vrai nom.
+- `src/pages/ItineraireGalilee.tsx` (nouveau) : la page, reprise de la mise en page des itinéraires de Jade et Vern, avec en plus un bloc « Where to sleep » (2 hôtels à Tsfat, 3 au Kinneret) et une liste à cocher envoyée sur WhatsApp (hôtel à Tsfat, hôtel au bord du lac, ce qu'on réserve).
+- `src/App.tsx` : nouvelle adresse `/galilee`.
+- `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
+
+### Ce qui a changé côté base de données
+- Rien.
+
+### Pourquoi ce changement
+- Shana voulait un petit itinéraire pour un client déjà à Tel Aviv puis à Jérusalem, qui montre surtout ce que STAYMAKOM propose à Tsfat et autour du Kinneret.
+
 ## 16/12/2026 : Page vitrine d'appartements à Tel Aviv pour un client (/appartements-tel-aviv)
 
 ### Ce qui a changé côté code

@@ -70,6 +70,7 @@ export const STATIC_PATHS: readonly string[] = [
   "/rebeca",
   "/jade",
   "/vern",
+  "/galilee",
   "/laura-mer-morte",
   "/NP",
   "/ilona",
