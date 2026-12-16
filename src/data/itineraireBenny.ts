@@ -217,12 +217,6 @@ export const CHAPTERS: Chapter[] = [
             photo: paddle,
           },
           {
-            moment: "Fin de matinée",
-            title: "Balade en bateau",
-            description: "Un bateau privé avec skipper, le Golan d'un côté, la Galilée de l'autre.",
-            photo: img(`${STORAGE}/experience-images/hero/25d69081-50ee-430d-ad23-9331e79ca64f.png`),
-          },
-          {
             moment: "Après-midi",
             title: "Route vers Tel Aviv",
             description: "Environ 2h de route pour retrouver la côte.",
