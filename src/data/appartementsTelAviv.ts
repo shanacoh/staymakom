@@ -13,6 +13,7 @@
 //   TLV-10 : HolyGuest, https://booking.holyguest.com/listings/6745d22f88065400da3e2e4e
 //   TLV-11 : HolyGuest, https://booking.holyguest.com/listings/5c767e449129da0054dab92f
 //   TLV-12 : HolyGuest, https://booking.holyguest.com/listings/632af832b652e70037875232
+//   TLV-13 : TLV2GO (résidence Mr. Louis), https://simplebooking.tlv2go.com/portal/78/hotel/6314 , « Four Bedroom Duplex Penthouse Apartment with Pool #10 »
 // "prix" : à remplir à la main (texte libre, ex. "6 400 ₪ les 4 nuits"), affiché seulement s'il est rempli.
 
 export type Appartement = {
@@ -22,7 +23,8 @@ export type Appartement = {
   adresse: string;
   voyageurs: number;
   chambres: number;
-  sallesDeBain: number;
+  sallesDeBain?: number;
+  surface?: number;
   atouts: string[];
   prix?: string;
   photos: string[];
@@ -636,6 +638,60 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3NDG2W2M9SGQWKB1KX67T/v1",
       "https://assets.guesty.com/f/A1SU01M9851WPB5FACYFW77WA445BW/v1",
       "https://assets.guesty.com/f/A1SU01M9851WN3X1W1GYSPSXMG7BNF/v1"
+    ]
+  },
+  {
+    "ref": "TLV-13",
+    "nom": "Penthouse duplex avec piscine",
+    "quartier": "Centre-ville, près de Dizengoff",
+    "adresse": "Pinsker Street 32, Tel Aviv",
+    "voyageurs": 8,
+    "chambres": 4,
+    "surface": 170,
+    "atouts": [
+      "Piscine privée",
+      "Terrasse",
+      "Ascenseur",
+      "Duplex sur 2 étages",
+      "Animaux acceptés"
+    ],
+    "photos": [
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191200_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863269_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863254_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191206_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863257_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863262_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863259_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863261_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863251_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863272_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863273_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863278_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863281_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863284_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863287_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863292_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863285_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863295_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863294_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863305_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191201_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863326_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863330_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863335_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863338_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191202_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863341_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863342_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863347_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/1863353_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3014102_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191193_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191195_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191196_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191194_IMG_ICG.jpg",
+      "https://cdn.sbcdn.it/fu/camere_immagini/3191197_IMG_ICG.jpg"
     ]
   }
 ];

@@ -11,6 +11,7 @@
 - `src/pages/AppartementsTelAviv.tsx` (nouveau) : la page (bandeau désert, grille de cartes avec carrousel de toutes les photos, pastilles d'atouts, bouton WhatsApp « Celui-ci m'intéresse » avec la référence).
 - `src/App.tsx` : nouvelle adresse `/appartements-tel-aviv`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site, comme les autres propositions privées.
+- Ajout de l'appartement TLV-13 (prestataire TLV2GO, penthouse duplex avec piscine, rue Pinsker, 36 photos). Ce prestataire ne donne pas le nombre de salles de bain : ce champ est devenu facultatif et une surface en m² facultative a été ajoutée.
 
 ### Ce qui a changé côté base de données
 - Rien.

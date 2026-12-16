@@ -74,7 +74,14 @@ function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolea
           {appart.quartier} · {appart.adresse}
         </p>
         <p className="text-[13px] font-semibold">
-          {appart.voyageurs} voyageurs · {appart.chambres} chambres · {String(appart.sallesDeBain).replace(".", ",")} salles de bain
+          {[
+            `${appart.voyageurs} voyageurs`,
+            `${appart.chambres} chambres`,
+            appart.sallesDeBain !== undefined && `${String(appart.sallesDeBain).replace(".", ",")} salles de bain`,
+            appart.surface !== undefined && `${appart.surface} m²`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
       {appart.atouts.length > 0 && (
