@@ -12,7 +12,7 @@
 - `src/App.tsx` : nouvelle adresse `/appartements-tel-aviv`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site, comme les autres propositions privées.
 - Ajout de l'appartement TLV-13 (prestataire TLV2GO, penthouse duplex avec piscine, rue Pinsker, 36 photos). Ce prestataire ne donne pas le nombre de salles de bain : ce champ est devenu facultatif et une surface en m² facultative a été ajoutée.
-- TLV-13 : 4 salles de bain ajoutées (information donnée par Shana).
+- TLV-13 : 4 salles de bain et prix 10 825 ₪ les 4 nuits ajoutés (informations données par Shana).
 - Ajout de l'appartement TLV-14 (Airbnb, penthouse vue mer avec jacuzzi, HaYarkon 70, 35 photos).
 
 ### Ce qui a changé côté base de données

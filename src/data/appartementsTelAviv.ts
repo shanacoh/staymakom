@@ -650,6 +650,7 @@ export const APPARTEMENTS: Appartement[] = [
     "chambres": 4,
     "sallesDeBain": 4,
     "surface": 170,
+    "prix": "10 825 ₪ les 4 nuits",
     "atouts": [
       "Piscine privée",
       "Terrasse",
