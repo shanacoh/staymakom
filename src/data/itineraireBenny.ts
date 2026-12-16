@@ -9,6 +9,8 @@ import heroDesertRoad from "@/assets/hero-road-desert.jpg";
 import safed from "@/assets/safed.webp";
 // Photo du lac : « View of the Sea of Galilee (14633578504) », Jesse Davis, Wikimedia Commons, licence CC BY 2.0 (crédit en pied de page).
 import kinneret from "@/assets/itineraires/kinneret.jpg";
+// Photo de Tibériade : « Tiberias IMG 9584 01 », Andrew J. Kurbiko, Wikimedia Commons, licence CC BY-SA 4.0 (crédit en pied de page).
+import tiberias from "@/assets/itineraires/tiberias.jpg";
 // Photo de la ferme de lavande : fournie par Shana.
 import lavande from "@/assets/itineraires/lavande.webp";
 
@@ -23,7 +25,8 @@ export const HERO_IMAGE = heroDesertRoad;
 
 export const DATES = "Du dimanche 20 au jeudi 31 décembre";
 
-export const PHOTO_CREDITS = "Photo du lac de Tibériade : Jesse Davis, CC BY 2.0, via Wikimedia Commons";
+export const PHOTO_CREDITS =
+  "Photos : lac de Tibériade, Jesse Davis, CC BY 2.0 ; Tibériade, Andrew J. Kurbiko, CC BY-SA 4.0 ; via Wikimedia Commons";
 
 export type Slot = {
   moment: string;
@@ -191,6 +194,7 @@ export const CHAPTERS: Chapter[] = [
             moment: "Journée",
             title: "Tibériade avec un guide",
             description: "La vieille ville, ses vestiges antiques et ses histoires, au bord de l'eau.",
+            photo: tiberias,
           },
           {
             moment: "Soir",
@@ -205,7 +209,12 @@ export const CHAPTERS: Chapter[] = [
         title: "Un dernier tour sur le lac",
         slots: [
           {
-            moment: "Matin",
+            moment: "Lever du soleil",
+            title: "Paddle sur le lac",
+            description: "Le lac encore lisse, le soleil qui se lève derrière le Golan, et personne autour.",
+          },
+          {
+            moment: "Fin de matinée",
             title: "Balade en bateau",
             description: "Un bateau privé avec skipper, le Golan d'un côté, la Galilée de l'autre.",
             photo: img(`${STORAGE}/experience-images/hero/25d69081-50ee-430d-ad23-9331e79ca64f.png`),
