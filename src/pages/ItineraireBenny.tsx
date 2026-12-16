@@ -1,12 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
+import { WHATSAPP_NUMBER } from "@/constants/whatsapp";
 import V3Header from "@/components/V3Header";
-import { OptionsChecklist } from "@/components/itinerary/OptionsChecklist";
 import {
   CHAPTERS,
   DATES,
   HERO_IMAGE,
-  LETS_DISCUSS,
-  OPTION_QUESTIONS,
   PHOTO_CREDITS,
   SERVICES,
   type Chapter,
@@ -188,6 +188,88 @@ function ChapterSection({ chapter }: { chapter: Chapter }) {
   );
 }
 
+/** « On s'occupe de tout » : chaque service se coche d'un clic, puis tout part dans un message WhatsApp. */
+function ServicesPicker() {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [comment, setComment] = useState("");
+
+  const toggle = (title: string) =>
+    setChosen((current) => (current.includes(title) ? current.filter((item) => item !== title) : [...current, title]));
+
+  const lines = [
+    SERVICES.whatsappIntro,
+    ...(chosen.length ? [`${SERVICES.whatsappChosen} : ${chosen.join(", ")}`] : []),
+    ...(comment.trim() ? [`${SERVICES.commentLabel} ${comment.trim()}`] : []),
+  ];
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+
+  return (
+    <section className="border-t border-border px-5 py-14">
+      <div className="mx-auto max-w-md text-center">
+        <h2 className="font-sans text-xl font-bold uppercase tracking-[0.02em] text-foreground sm:text-2xl">
+          {SERVICES.title}
+        </h2>
+        <div className="mx-auto mt-4 h-px w-8 bg-[#ad1414]" />
+        <p className="mt-4 font-sans text-[13px] leading-relaxed text-foreground/70">{SERVICES.intro}</p>
+      </div>
+
+      <ul className="mx-auto mt-6 max-w-md divide-y divide-border border-y border-border">
+        {SERVICES.list.map((service) => {
+          const selected = chosen.includes(service.title);
+          return (
+            <li key={service.title}>
+              <button
+                type="button"
+                onClick={() => toggle(service.title)}
+                aria-pressed={selected}
+                className={`relative w-full px-10 py-3 text-center transition-colors ${
+                  selected ? "bg-[#fdf0ef]" : "hover:bg-muted/40"
+                }`}
+              >
+                <span
+                  className={`absolute left-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border transition-colors ${
+                    selected ? "border-[#ad1414] bg-[#ad1414] text-white" : "border-border bg-white"
+                  }`}
+                >
+                  {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                </span>
+                <span className="block font-sans text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
+                  {service.title}
+                </span>
+                <span className="mt-0.5 block font-sans text-[12px] leading-relaxed text-foreground/70">
+                  {service.description}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mx-auto mt-8 max-w-md text-center">
+        <label htmlFor="benny-comment" className="font-sans text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
+          {SERVICES.commentLabel}
+        </label>
+        <textarea
+          id="benny-comment"
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+          rows={4}
+          placeholder={SERVICES.commentPlaceholder}
+          className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 font-sans text-[13px] text-foreground placeholder:text-foreground/40 focus:border-[#ad1414] focus:outline-none"
+        />
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-7 inline-flex rounded-full bg-[#ad1414] px-7 py-3 font-sans text-xs font-bold uppercase tracking-[0.16em] text-white transition-opacity hover:opacity-90"
+        >
+          {SERVICES.button}
+        </a>
+      </div>
+    </section>
+  );
+}
+
 const ItineraireBenny = () => {
   return (
     <div className="flex min-h-screen flex-col bg-white">
@@ -246,47 +328,7 @@ const ItineraireBenny = () => {
         <ChapterSection key={chapter.id} chapter={chapter} />
       ))}
 
-      {/* Tout ce qu'on réserve et organise pour eux */}
-      <section className="border-t border-border px-5 py-14">
-        <div className="mx-auto max-w-md text-center">
-          <h2 className="font-sans text-xl font-bold uppercase tracking-[0.02em] text-foreground sm:text-2xl">
-            {SERVICES.title}
-          </h2>
-          <div className="mx-auto mt-4 h-px w-8 bg-[#ad1414]" />
-          <p className="mt-4 font-sans text-[13px] leading-relaxed text-foreground/70">{SERVICES.intro}</p>
-        </div>
-        <ul className="mx-auto mt-6 max-w-md divide-y divide-border border-y border-border">
-          {SERVICES.list.map((service) => (
-            <li key={service.title} className="py-3 text-center">
-              <p className="font-sans text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
-                {service.title}
-              </p>
-              <p className="mt-0.5 font-sans text-[12px] leading-relaxed text-foreground/70">{service.description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Les choix à faire ensemble */}
-      <section className="bg-muted/40 px-5 py-14">
-        <div className="mx-auto max-w-md text-center">
-          <h2 className="font-sans text-xl font-bold uppercase tracking-[0.02em] text-foreground sm:text-2xl">
-            Quelques choix à faire ensemble
-          </h2>
-          <div className="mx-auto mt-4 h-px w-8 bg-[#ad1414]" />
-          <p className="mb-6 mt-4 font-sans text-[13px] leading-relaxed text-foreground/70">
-            Cochez ce qui vous tente, autant de cases que vous voulez, et envoyez-le nous. On s'occupe du reste.
-          </p>
-          <OptionsChecklist
-            questions={OPTION_QUESTIONS}
-            undecidedChoice={LETS_DISCUSS}
-            commentLabel="Autre chose ?"
-            commentPlaceholder="Ce que vous aimeriez nous dire ou changer..."
-            buttonLabel="Envoyer mes réponses sur WhatsApp"
-            whatsappIntro="Bonjour Shana ! Voici mes réponses pour l'itinéraire en Israël (Benny, du 20 au 31 décembre) :"
-          />
-        </div>
-      </section>
+      <ServicesPicker />
 
       <footer className="border-t border-border py-8 text-center">
         <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-muted-foreground">

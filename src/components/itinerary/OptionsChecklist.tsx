@@ -18,24 +18,13 @@ type Props = {
   commentLabel?: string;
   /** Phrase affichée juste avant le bouton (ex. conditions pour la suite). */
   noteBeforeButton?: string;
-  /** Texte du bouton et indication du champ commentaire : anglais par défaut, à traduire pour une page en français. */
-  buttonLabel?: string;
-  commentPlaceholder?: string;
 };
 
 /**
  * Questions à cases à cocher en fin de page itinéraire.
  * Rien n'est enregistré sur le site : les réponses partent dans un message WhatsApp pré-rempli.
  */
-export function OptionsChecklist({
-  questions,
-  undecidedChoice,
-  whatsappIntro,
-  commentLabel,
-  noteBeforeButton,
-  buttonLabel = "Send my answers on WhatsApp",
-  commentPlaceholder = "Anything you'd like us to know or change...",
-}: Props) {
+export function OptionsChecklist({ questions, undecidedChoice, whatsappIntro, commentLabel, noteBeforeButton }: Props) {
   const [checked, setChecked] = useState<Record<string, string[]>>({});
   const [comment, setComment] = useState("");
 
@@ -106,7 +95,7 @@ export function OptionsChecklist({
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             rows={4}
-            placeholder={commentPlaceholder}
+            placeholder="Anything you'd like us to know or change..."
             className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 font-sans text-[13px] text-foreground placeholder:text-foreground/40 focus:border-[#ad1414] focus:outline-none"
           />
         </div>
@@ -122,7 +111,7 @@ export function OptionsChecklist({
         rel="noopener noreferrer"
         className="mt-7 inline-flex rounded-full bg-[#ad1414] px-7 py-3 font-sans text-xs font-bold uppercase tracking-[0.16em] text-white transition-opacity hover:opacity-90"
       >
-        {buttonLabel}
+        Send my answers on WhatsApp
       </a>
     </div>
   );

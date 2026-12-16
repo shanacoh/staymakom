@@ -10,7 +10,6 @@
 - `src/data/itineraireBenny.ts` (nouveau) : le contenu de la page, en français, du 20 au 31 décembre. Tel Aviv (20-24) et Jérusalem (25-27) : un bandeau photo et un petit encadré rouge clair (Tel Aviv : on attend son choix d'appartement, transferts aéroport et activités possibles ; Jérusalem : visites et activités possibles avec quelques idées courtes). Tsfat (28-29) et Kinneret (30-31) détaillés jour par jour avec ce que STAYMAKOM propose déjà dans le catalogue. Hôtels présentés sous un nom d'ambiance, jamais leur vrai nom.
 - `src/pages/ItineraireBenny.tsx` (nouveau) : la page, reprise de la mise en page des itinéraires de Jade et Vern, avec l'encadré d'étape, un bloc « Où dormir » (2 hôtels à Tsfat, 3 au Kinneret) et une liste à cocher envoyée sur WhatsApp.
 - `src/assets/itineraires/kinneret.jpg` (nouveau) : vraie photo du lac de Tibériade (Jesse Davis, licence CC BY 2.0, Wikimedia Commons), crédit affiché en pied de page.
-- `src/components/itinerary/OptionsChecklist.tsx` : le texte du bouton WhatsApp et l'indication du champ commentaire peuvent être traduits page par page (anglais par défaut, rien ne change pour Jade et Vern).
 - Retouches : l'encadré Tel Aviv a un bouton « Voir les appartements » vers la page `/appartements-tel-aviv`, suivi d'une seule phrase sur ce qu'on gère aussi (transferts aéroport, location de voiture, activités, visites...). Jérusalem : tyrolienne retirée, « tunnels de Jérusalem » et « food tour au marché Mahane Yehuda ».
 - Programme du Nord réorganisé : jour 9 = route vers Tsfat (environ 3h depuis Jérusalem), vieille ville avec un guide, lahuh yéménite, nuit en forêt ; jour 10 = cheval dans la forêt de Birya, descente vers Tibériade, ferme de lavande, nuit au bord du lac ; jour 11 = Tibériade avec un guide, atelier chocolat, voilier, dîner. Le pique-nique passe dans les idées du jour 12.
 - `src/assets/itineraires/lavande.webp` (nouveau) : photo de la ferme de lavande fournie par Shana, sur la carte du jour 10.
@@ -19,6 +18,8 @@
 - `src/assets/itineraires/tiberias.jpg` (nouveau) : photo de la vieille ville de Tibériade (Andrew J. Kurbiko, CC BY-SA 4.0, Wikimedia Commons) sur la carte « Tibériade avec un guide », crédit ajouté en pied de page.
 - Jour 12 : paddle sur le lac au lever du soleil ajouté à la place de la balade en bateau (retirée), avec la photo fournie par Shana (`src/assets/itineraires/paddle.jpg`).
 - Jour 9 : carte « Votre retraite en forêt » retirée, les 3 cartes restantes gardent leur taille habituelle sur ordinateur.
+- Fin de page : les blocs « On s'occupe de tout » et « Quelques choix à faire ensemble » (redondants) fusionnés en un seul. Chaque service se coche d'un clic (Transferts, Location de voiture, Hôtels, Expériences et guides ; Restaurants retiré), puis case « Autre chose ? » et bouton « Envoyer mes réponses sur WhatsApp ». La liste à cocher partagée (`OptionsChecklist.tsx`) n'est plus utilisée par cette page et revient à sa version d'origine.
+- Jour 9 : « Visite de la vieille ville » de Tsfat, sans mention de guide (pas prévu pour l'instant).
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 

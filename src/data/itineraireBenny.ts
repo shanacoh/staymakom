@@ -131,9 +131,8 @@ export const CHAPTERS: Chapter[] = [
           },
           {
             moment: "Midi",
-            title: "La vieille ville, avec un guide",
-            description:
-              "Synagogues centenaires, quartier des artistes et secrets de la Kabbale, racontés par quelqu'un qui vit ici.",
+            title: "Visite de la vieille ville",
+            description: "Ruelles bleues, synagogues centenaires, quartier des artistes et secrets de la Kabbale.",
             photo: img(`${STORAGE}/experience-images/hero/444703a4-0b9c-407e-972a-a083d6e169fc.png`),
           },
           {
@@ -223,28 +222,19 @@ export const CHAPTERS: Chapter[] = [
 ];
 
 /** Tout ce qu'on peut réserver et organiser pour le client. */
+/** Ce qu'on peut réserver et organiser : le client coche, ajoute un mot, et envoie le tout sur WhatsApp. */
 export const SERVICES = {
   title: "On s'occupe de tout",
-  intro: "Vous n'avez qu'à profiter. On peut tout réserver et organiser pour vous :",
+  intro: "Vous n'avez qu'à profiter. Cochez ce que vous voulez qu'on organise pour vous :",
   list: [
     { title: "Transferts", description: "Aéroport, puis un chauffeur de Jérusalem à la Galilée et de Tsfat jusqu'au lac." },
+    { title: "Location de voiture", description: "Une voiture qui vous attend, pour bouger à votre rythme." },
     { title: "Hôtels", description: "Le bon endroit à chaque étape, réservé pour vous." },
     { title: "Expériences et guides", description: "Chaque activité de cette page, réservée au bon moment." },
-    { title: "Restaurants", description: "Les tables difficiles à obtenir, réservées à l'avance." },
   ],
+  commentLabel: "Autre chose ?",
+  commentPlaceholder: "Ce que vous aimeriez nous dire ou changer...",
+  button: "Envoyer mes réponses sur WhatsApp",
+  whatsappIntro: "Bonjour Shana ! Voici mes réponses pour l'itinéraire en Israël (Benny, du 20 au 31 décembre) :",
+  whatsappChosen: "On aimerait que vous organisiez",
 };
-
-export type OptionQuestion = {
-  title: string;
-  description?: string;
-  choices: string[];
-};
-
-export const LETS_DISCUSS = "Je ne sais pas encore, on en parle";
-
-export const OPTION_QUESTIONS: OptionQuestion[] = [
-  {
-    title: "Que réserve-t-on pour vous ?",
-    choices: ["Transferts", "Hôtels", "Expériences et guides", "Restaurants", "Tout"],
-  },
-];
