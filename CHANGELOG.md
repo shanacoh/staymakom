@@ -18,6 +18,7 @@
 - Blocs « Où dormir » de Tsfat et du lac retirés pour l'instant, ainsi que les deux questions d'hôtel de la liste à cocher (l'affichage reste prêt dans la page si on les remet).
 - `src/assets/itineraires/tiberias.jpg` (nouveau) : photo de la vieille ville de Tibériade (Andrew J. Kurbiko, CC BY-SA 4.0, Wikimedia Commons) sur la carte « Tibériade avec un guide », crédit ajouté en pied de page.
 - Jour 12 : paddle sur le lac au lever du soleil ajouté à la place de la balade en bateau (retirée), avec la photo fournie par Shana (`src/assets/itineraires/paddle.jpg`).
+- Jour 9 : carte « Votre retraite en forêt » retirée, les 3 cartes restantes gardent leur taille habituelle sur ordinateur.
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 

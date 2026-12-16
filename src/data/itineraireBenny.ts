@@ -141,11 +141,6 @@ export const CHAPTERS: Chapter[] = [
             title: "Lahuh yéménite",
             description: "Une adresse locale au cœur de la vieille ville. Une galette moelleuse, tout juste sortie de la poêle.",
           },
-          {
-            moment: "Nuit",
-            title: "Votre retraite en forêt",
-            description: "Au milieu de la forêt de Birya, là où déconnecter est le seul programme.",
-          },
         ],
       },
     ],

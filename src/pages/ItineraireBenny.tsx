@@ -20,8 +20,8 @@ import {
 // qui défilent au doigt sur téléphone et se rangent en grille sur ordinateur.
 const CARD = "relative min-h-[17rem] w-[78%] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[46%] md:w-auto";
 
-// Sur ordinateur, une journée de 2 ou 3 moments prend toute la largeur au lieu de laisser un trou.
-const DESKTOP_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4" };
+// Sur ordinateur, une journée de 2 moments prend toute la largeur ; à partir de 3, les cartes gardent leur taille habituelle.
+const DESKTOP_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2" };
 
 const MOMENT = "font-sans text-[10px] uppercase tracking-[0.25em]";
 
