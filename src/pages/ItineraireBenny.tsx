@@ -20,6 +20,9 @@ import {
 // qui défilent au doigt sur téléphone et se rangent en grille sur ordinateur.
 const CARD = "relative min-h-[17rem] w-[78%] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[46%] md:w-auto";
 
+// Sur ordinateur, une journée de 2 ou 3 moments prend toute la largeur au lieu de laisser un trou.
+const DESKTOP_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4" };
+
 const MOMENT = "font-sans text-[10px] uppercase tracking-[0.25em]";
 
 function OptionList({ options, light }: { options: string[]; light: boolean }) {
@@ -82,7 +85,7 @@ function DayBlock({ day }: { day: Day }) {
       </div>
 
       <div className="mx-auto mt-4 max-w-5xl">
-        <div className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 md:grid md:grid-cols-4 md:overflow-visible">
+        <div className={`scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 md:grid ${DESKTOP_COLUMNS[day.slots.length] ?? "md:grid-cols-4"} md:overflow-visible`}>
           {day.slots.map((slot) => (
             <SlotCard key={`${slot.moment}-${slot.title}`} slot={slot} />
           ))}

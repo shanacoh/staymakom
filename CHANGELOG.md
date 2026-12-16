@@ -14,6 +14,7 @@
 - Retouches : l'encadré Tel Aviv a un bouton « Voir les appartements » vers la page `/appartements-tel-aviv`, suivi d'une seule phrase sur ce qu'on gère aussi (transferts aéroport, location de voiture, activités, visites...). Jérusalem : tyrolienne retirée, « tunnels de Jérusalem » et « food tour au marché Mahane Yehuda ».
 - Programme du Nord réorganisé : jour 9 = route vers Tsfat (environ 3h depuis Jérusalem), vieille ville avec un guide, lahuh yéménite, nuit en forêt ; jour 10 = cheval dans la forêt de Birya, descente vers Tibériade, ferme de lavande, nuit au bord du lac ; jour 11 = Tibériade avec un guide, atelier chocolat, voilier, dîner. Le pique-nique passe dans les idées du jour 12.
 - `src/assets/itineraires/lavande.webp` (nouveau) : photo de la ferme de lavande fournie par Shana, sur la carte du jour 10.
+- Fin de séjour simplifiée (famille) : jour 11 = Tibériade avec un guide et dîner au bord de l'eau ; jour 12 = balade en bateau le matin puis route vers Tel Aviv. Atelier chocolat, spa, Drink & Paint et idées « Au choix » retirés. Sur ordinateur, une journée de 2 ou 3 moments occupe toute la largeur.
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 

@@ -201,21 +201,9 @@ export const CHAPTERS: Chapter[] = [
         title: "Tibériade et le lac",
         slots: [
           {
-            moment: "Matin",
+            moment: "Journée",
             title: "Tibériade avec un guide",
             description: "La vieille ville, ses vestiges antiques et ses histoires, au bord de l'eau.",
-          },
-          {
-            moment: "Après-midi",
-            title: "Atelier chocolat",
-            description: "Les mains dans le chocolat, dans une chocolaterie familiale au bord du lac. Vous repartez avec vos créations.",
-            photo: img(`${STORAGE}/experience-images/hero/963ed875-14ef-4647-b662-34a1f4044e9e.png`),
-          },
-          {
-            moment: "Coucher du soleil",
-            title: "Voilier à l'heure dorée",
-            description: "Un bateau privé avec skipper, le Golan d'un côté, la Galilée de l'autre.",
-            photo: img(`${STORAGE}/experience-images/hero/25d69081-50ee-430d-ad23-9331e79ca64f.png`),
           },
           {
             moment: "Soir",
@@ -227,35 +215,18 @@ export const CHAPTERS: Chapter[] = [
       {
         number: 12,
         date: "Jeu. 31 déc.",
-        title: "Le lac, tout en douceur",
+        title: "Un dernier tour sur le lac",
         slots: [
           {
             moment: "Matin",
-            title: "Rituel spa",
-            description: "Des soins face au lac, puis une villa privée avec sa piscine ou son jacuzzi.",
-            photo: img(`${STORAGE}/experience-images/hero/38b34d80-e371-4b9f-aceb-58913422abd0.jpeg`),
+            title: "Balade en bateau",
+            description: "Un bateau privé avec skipper, le Golan d'un côté, la Galilée de l'autre.",
+            photo: img(`${STORAGE}/experience-images/hero/25d69081-50ee-430d-ad23-9331e79ca64f.png`),
           },
           {
             moment: "Après-midi",
-            title: "Au choix",
-            description: "Une idée, selon l'envie :",
-            options: [
-              "Atelier d'émail à froid chez une artiste de Tibériade",
-              "Dégustation de vin sur le plateau du Golan",
-              "Un match de padel au pied du mont Arbel",
-              "Un pique-nique sur la rive",
-            ],
-          },
-          {
-            moment: "Coucher du soleil",
-            title: "Drink & Paint",
-            description: "Un pinceau, un verre et le lac qui rosit. Aucun talent requis.",
-            photo: img(`${STORAGE}/experience-images/hero/0463108e-ef76-4062-b703-1059053a149d.png`),
-          },
-          {
-            moment: "Nuit",
-            title: "Réveillon au bord du lac",
-            description: "Finir l'année sur la rive du Kinneret.",
+            title: "Route vers Tel Aviv",
+            description: "Environ 2h de route pour retrouver la côte.",
           },
         ],
       },
