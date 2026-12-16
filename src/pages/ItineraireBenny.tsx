@@ -6,14 +6,16 @@ import {
   HERO_IMAGE,
   LETS_DISCUSS,
   OPTION_QUESTIONS,
+  PHOTO_CREDITS,
   SERVICES,
   type Chapter,
   type Day,
+  type Note,
   type Slot,
   type Stay,
-} from "@/data/itineraireGalilee";
+} from "@/data/itineraireBenny";
 
-// Même mise en page que les itinéraires de Jade et Vern : cartes d'une journée de même hauteur,
+// Page itinéraire de Benny, en français. Même mise en page que les itinéraires de Jade et Vern : cartes d'une journée de même hauteur,
 // qui défilent au doigt sur téléphone et se rangent en grille sur ordinateur.
 const CARD = "relative min-h-[17rem] w-[78%] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[46%] md:w-auto";
 
@@ -71,7 +73,7 @@ function DayBlock({ day }: { day: Day }) {
     <div className="border-t border-border py-8">
       <div className="mx-auto max-w-5xl px-5">
         <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#ad1414]">
-          Day {day.number} <span className="font-normal text-muted-foreground">· {day.date}</span>
+          Jour {day.number} <span className="font-normal text-muted-foreground">· {day.date}</span>
         </p>
         <h3 className="mt-1 font-sans text-lg font-bold uppercase tracking-[0.02em] text-foreground sm:text-xl">
           {day.title}
@@ -89,14 +91,36 @@ function DayBlock({ day }: { day: Day }) {
   );
 }
 
+/** Petit encadré sous le bandeau d'une étape non détaillée (Tel Aviv, Jérusalem). */
+function NoteBlock({ note }: { note: Note }) {
+  return (
+    <div className="px-5 py-8">
+      <div className="mx-auto max-w-xl rounded-xl border border-[#ad1414]/20 bg-[#fdf0ef] px-6 py-5">
+        <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#ad1414]">{note.title}</p>
+        <p className="mt-2 font-sans text-[13px] leading-relaxed text-foreground/80">{note.text}</p>
+        {note.ideas && (
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            {note.ideas.map((idea) => (
+              <li key={idea} className="flex items-start gap-2 font-sans text-[13px] leading-snug text-foreground/80">
+                <span className="mt-[8px] h-px w-3 shrink-0 bg-[#ad1414]/60" />
+                {idea}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Les hôtels proposés pour une étape, sous leur nom d'ambiance. */
 function StaysBlock({ stays }: { stays: Stay[] }) {
   return (
     <div className="border-t border-border bg-muted/30 py-8">
       <div className="mx-auto max-w-5xl px-5">
-        <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#ad1414]">Where to sleep</p>
+        <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#ad1414]">Où dormir</p>
         <h3 className="mt-1 font-sans text-lg font-bold uppercase tracking-[0.02em] text-foreground sm:text-xl">
-          Our picks
+          Notre sélection
         </h3>
       </div>
       <div className="mx-auto mt-4 max-w-5xl">
@@ -119,7 +143,7 @@ function StaysBlock({ stays }: { stays: Stay[] }) {
 }
 
 function ChapterSection({ chapter }: { chapter: Chapter }) {
-  // Tel Aviv et Jérusalem : un simple bandeau, sans détail. Tsfat et Kinneret : bandeau plus haut, puis les journées.
+  // Tel Aviv et Jérusalem : un bandeau plus bas et un petit encadré. Tsfat et Kinneret : bandeau plus haut, puis les journées.
   const detailed = chapter.list.length > 0;
 
   return (
@@ -138,6 +162,7 @@ function ChapterSection({ chapter }: { chapter: Chapter }) {
         </div>
       </div>
 
+      {chapter.note && <NoteBlock note={chapter.note} />}
       {chapter.list.map((day) => (
         <DayBlock key={day.number} day={day} />
       ))}
@@ -146,7 +171,7 @@ function ChapterSection({ chapter }: { chapter: Chapter }) {
   );
 }
 
-const ItineraireGalilee = () => {
+const ItineraireBenny = () => {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <V3Header />
@@ -161,25 +186,25 @@ const ItineraireGalilee = () => {
             className="mb-4 font-sans text-xs uppercase tracking-[0.18em] text-white/75 opacity-0 animate-hero-fade-up sm:text-sm"
             style={{ animationDelay: "0ms" }}
           >
-            STAYMAKOM · Private Itinerary
+            STAYMAKOM · Itinéraire privé
           </p>
           <h1
             className="text-center font-sans text-[34px] font-bold uppercase leading-[1.05] tracking-[0.02em] text-white opacity-0 drop-shadow-lg animate-hero-fade-up sm:text-5xl md:text-6xl"
             style={{ animationDelay: "150ms" }}
           >
-            12 days in Israel
+            12 jours en Israël
           </h1>
           <p
             className="mt-4 font-sans text-sm uppercase tracking-[0.14em] text-white/85 opacity-0 animate-hero-fade-up sm:text-base"
             style={{ animationDelay: "300ms" }}
           >
-            Tel Aviv · Jerusalem · Tsfat · Sea of Galilee
+            Benny · Tel Aviv, Jérusalem, Tsfat & Kinneret
           </p>
           <p
             className="mx-auto mt-4 max-w-md font-sans text-[15px] leading-relaxed text-white/85 opacity-0 animate-hero-fade-up sm:text-lg"
             style={{ animationDelay: "450ms" }}
           >
-            {DATES}. A first draft we'll shape together.
+            {DATES}. Une première version, à ajuster ensemble.
           </p>
         </div>
       </section>
@@ -204,7 +229,7 @@ const ItineraireGalilee = () => {
         <ChapterSection key={chapter.id} chapter={chapter} />
       ))}
 
-      {/* Tout ce qu'on réserve et organise pour lui */}
+      {/* Tout ce qu'on réserve et organise pour eux */}
       <section className="border-t border-border px-5 py-14">
         <div className="mx-auto max-w-md text-center">
           <h2 className="font-sans text-xl font-bold uppercase tracking-[0.02em] text-foreground sm:text-2xl">
@@ -229,17 +254,19 @@ const ItineraireGalilee = () => {
       <section className="bg-muted/40 px-5 py-14">
         <div className="mx-auto max-w-md text-center">
           <h2 className="font-sans text-xl font-bold uppercase tracking-[0.02em] text-foreground sm:text-2xl">
-            A few things to decide together
+            Quelques choix à faire ensemble
           </h2>
           <div className="mx-auto mt-4 h-px w-8 bg-[#ad1414]" />
           <p className="mb-6 mt-4 font-sans text-[13px] leading-relaxed text-foreground/70">
-            Tick what feels right, as many boxes as you like, and send it to us. We'll take it from there.
+            Cochez ce qui vous tente, autant de cases que vous voulez, et envoyez-le nous. On s'occupe du reste.
           </p>
           <OptionsChecklist
             questions={OPTION_QUESTIONS}
             undecidedChoice={LETS_DISCUSS}
-            commentLabel="Anything else?"
-            whatsappIntro="Hi Shana! Here are my answers for the Israel itinerary (20 to 31 December, Tsfat & Sea of Galilee):"
+            commentLabel="Autre chose ?"
+            commentPlaceholder="Ce que vous aimeriez nous dire ou changer..."
+            buttonLabel="Envoyer mes réponses sur WhatsApp"
+            whatsappIntro="Bonjour Shana ! Voici mes réponses pour l'itinéraire en Israël (Benny, du 20 au 31 décembre) :"
           />
         </div>
       </section>
@@ -248,9 +275,10 @@ const ItineraireGalilee = () => {
         <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
           STAYMAKOM · The Israel most people never find
         </p>
+        <p className="mt-2 font-sans text-[10px] text-muted-foreground/70">{PHOTO_CREDITS}</p>
       </footer>
     </div>
   );
 };
 
-export default ItineraireGalilee;
+export default ItineraireBenny;
