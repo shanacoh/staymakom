@@ -139,7 +139,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3WQSJXMMG7RBHB8BCXZP5/v1",
       "https://assets.guesty.com/f/A1SU01M9854Z1PG9J4V6MR75BD4H2S/v1",
       "https://assets.guesty.com/f/A1SU01M9854YYAPEZH8APDTYE3WYEQ/v1"
-    ]
+    ],
+    "prix": "6 003 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-02",
@@ -205,7 +206,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/image/upload/c_limit,w_1200,q_auto,f_auto/v1784371223/production/5b2f656093e48f002af27264/b1vfzdepnyyx4lwh8kge.jpg",
       "https://assets.guesty.com/f/A1SU01M984YQ11BHEHJGCZPFCDBQ5C/v1",
       "https://assets.guesty.com/f/A1SU01M984YQ25XDT5F0QA2DKRZ0JB/v1"
-    ]
+    ],
+    "prix": "8 868 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-03",
@@ -252,7 +254,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B4AXQMCBZKR1KZ59WJSVP9/v1",
       "https://assets.guesty.com/f/A1SU01M9853Q916A6EM494S0CETAFB/v1",
       "https://assets.guesty.com/f/A1SU01M9853Q7MYHZ27XQYYYDF9Q30/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-04",
@@ -306,7 +309,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B4ATGCR7Q2Q8MPGXF4J9W3/v1",
       "https://assets.guesty.com/f/A1SU01M9862779M7J2RT194K6NS1GB/v1",
       "https://assets.guesty.com/f/A1SU01M986275EN5GSSF13Z9W8K90H/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-05",
@@ -350,7 +354,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3GGC4ZBZAAM5W6ATFS5MC/v1",
       "https://assets.guesty.com/f/A1SU01M9838EGJR51131BQQM8AJS5W/v1",
       "https://assets.guesty.com/f/A1SU01M9838EF4QG29068KFQ68K5S9/v1"
-    ]
+    ],
+    "prix": "8 668 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-06",
@@ -397,7 +402,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3T7A1H084VQGZR997N4VJ/v1",
       "https://assets.guesty.com/f/A1SU01M9835WEMBRX0XJV5ED195T03/v1",
       "https://assets.guesty.com/f/A1SU01M9835WD04KCE7BSD4CAC62W1/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-07",
@@ -452,7 +458,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B4FJKXFCJPPJ10VJQ9RBHH/v1",
       "https://assets.guesty.com/f/A1SU01M9858277VTCJYSHCHAD4NQFH/v1",
       "https://assets.guesty.com/f/A1SU01M985826GTGRYD1ZNPQK91HEC/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-08",
@@ -504,7 +511,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B4AVW1HC5SXCG6334WACT0/v1",
       "https://assets.guesty.com/f/A1SU01M9850MZDDB5EFKJYT3BFETR4/v1",
       "https://assets.guesty.com/f/A1SU01M9850MZ4AE20EDTE6RGFYDJR/v1"
-    ]
+    ],
+    "prix": "18 683 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-09",
@@ -549,7 +557,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B36SKZ48F8W2DDCGPD6S34/v1",
       "https://assets.guesty.com/f/A1SU01M982B1N44GCN9RJ0XSRW308B/v1",
       "https://assets.guesty.com/f/A1SU01M982B1MSQTW6SR4ETAR57QBG/v1"
-    ]
+    ],
+    "prix": "9 211 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-10",
@@ -602,7 +611,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/image/upload/c_limit,w_1200,q_auto,f_auto/listing_images_s3/production/property-photos/34a18ed6573cd691c14527d904b134856081c6d25695dec0/6745d22f88065400da3e2e4e/ltdk1vbwbgaghuge-7kVPX",
       "https://assets.guesty.com/f/A1SU01M9856T70SSQ12R54ZZRFSWSZ/v1",
       "https://assets.guesty.com/f/A1SU01M9856T3R9QQFVEVKBPX7GJDB/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-11",
@@ -650,7 +660,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3248NH43YQ8VKSC99CV71/v1",
       "https://assets.guesty.com/f/A1SU01M984VZMCF08F8XJHCQBZBDJS/v1",
       "https://assets.guesty.com/f/A1SU01M984VZKD6Y2PB7Q51RG5GX50/v1"
-    ]
+    ],
+    "masque": true
   },
   {
     "ref": "TLV-12",
@@ -697,7 +708,8 @@ export const APPARTEMENTS: Appartement[] = [
       "https://assets.guesty.com/f/A1SU01M9B3NDG2W2M9SGQWKB1KX67T/v1",
       "https://assets.guesty.com/f/A1SU01M9851WPB5FACYFW77WA445BW/v1",
       "https://assets.guesty.com/f/A1SU01M9851WN3X1W1GYSPSXMG7BNF/v1"
-    ]
+    ],
+    "prix": "9 411 ₪ les 4 nuits"
   },
   {
     "ref": "TLV-14",
