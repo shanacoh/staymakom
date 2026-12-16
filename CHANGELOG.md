@@ -15,6 +15,8 @@
 - TLV-13 : 4 salles de bain et prix 10 825 ₪ les 4 nuits ajoutés (informations données par Shana).
 - Bandeau : 9 voyageurs au lieu de 8. TLV-13 affiché en premier. Nouveau champ facultatif `masque` pour cacher un appartement sans le supprimer, TLV-14 masqué pour l'instant.
 - HolyGuest : prix ajoutés pour les 6 appartements disponibles aux dates (TLV-01, 02, 05, 08, 09, 12), les 6 autres (TLV-03, 04, 06, 07, 10, 11) masqués car sans prix pour ces dates.
+- Carte de Tel Aviv au-dessus des appartements : `src/components/appartements/AppartementsMap.tsx` (nouveau), une pastille rouge par appartement avec son numéro (même immeuble = une seule pastille, ex. « 02 · 09 »), bulles écartées automatiquement si elles se chevauchent, clic = nom, prix et lien « Voir les photos ». Fond de carte Esri gratuit sans clé (noms latins), car CARTO demande désormais une clé. Coordonnées GPS (`lat`, `lng`) ajoutées à chaque appartement dans les données.
+- Prix et bouton « Celui-ci m'intéresse » alignés en bas de chaque carte, à la même hauteur sur toute une rangée.
 - Ajout de l'appartement TLV-14 (Airbnb, penthouse vue mer avec jacuzzi, HaYarkon 70, 35 photos).
 
 ### Ce qui a changé côté base de données

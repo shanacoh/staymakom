@@ -3,6 +3,7 @@ import V3Header from "@/components/V3Header";
 import heroImg from "@/assets/hero-road-desert.jpg";
 import { WHATSAPP_NUMBER } from "@/constants/whatsapp";
 import { APPARTEMENTS, SEJOUR, type Appartement } from "@/data/appartementsTelAviv";
+import AppartementsMap, { appartementAnchor } from "@/components/appartements/AppartementsMap";
 
 // Page one-off : vitrine d'appartements proposés à un client (plusieurs prestataires).
 // Le contenu est dans src/data/appartementsTelAviv.ts ; cette page ne fait que l'afficher.
@@ -64,7 +65,7 @@ function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolea
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
   return (
-    <article className="grid gap-2.5 content-start min-w-0">
+    <article id={appartementAnchor(appart.ref)} className="flex flex-col gap-2.5 h-full min-w-0 scroll-mt-24">
       <PhotoCarousel photos={appart.photos} alt={appart.nom} eager={eager}>
         <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white/95 text-foreground text-[10px] font-semibold uppercase tracking-wider">
           Réf. {appart.ref}
@@ -95,7 +96,7 @@ function AppartementCard({ appart, eager }: { appart: Appartement; eager: boolea
           ))}
         </div>
       )}
-      <div className="flex items-center justify-between gap-3 px-0.5 pt-0.5">
+      <div className="mt-auto flex items-center justify-between gap-3 px-0.5 pt-0.5">
         {appart.prix ? <span className="text-base font-bold tabular-nums whitespace-nowrap">{appart.prix}</span> : <span />}
         <a
           href={whatsappUrl}
@@ -131,7 +132,8 @@ export default function AppartementsTelAviv() {
         <p className="text-sm text-muted-foreground max-w-[64ch]">
           {VISIBLES.length} appartements sélectionnés pour vous. Faites défiler les photos de chaque appartement, puis dites-nous lesquels vous plaisent.
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 items-start">
+        <AppartementsMap appartements={VISIBLES} />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
           {VISIBLES.map((appart, i) => (
             <AppartementCard key={appart.ref} appart={appart} eager={i < 3} />
           ))}
