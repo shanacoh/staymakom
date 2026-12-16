@@ -14,6 +14,7 @@
 //   TLV-11 : HolyGuest, https://booking.holyguest.com/listings/5c767e449129da0054dab92f
 //   TLV-12 : HolyGuest, https://booking.holyguest.com/listings/632af832b652e70037875232
 //   TLV-13 : TLV2GO (résidence Mr. Louis), https://simplebooking.tlv2go.com/portal/78/hotel/6314 , « Four Bedroom Duplex Penthouse Apartment with Pool #10 »
+//   TLV-14 : Airbnb (hôte Arad, « 4BR Sea View Penthouse by Hayarkon 70 »), https://www.airbnb.fr/rooms/1704225077262035013
 // "prix" : à remplir à la main (texte libre, ex. "6 400 ₪ les 4 nuits"), affiché seulement s'il est rempli.
 
 export type Appartement = {
@@ -692,6 +693,60 @@ export const APPARTEMENTS: Appartement[] = [
       "https://cdn.sbcdn.it/fu/camere_immagini/3191196_IMG_ICG.jpg",
       "https://cdn.sbcdn.it/fu/camere_immagini/3191194_IMG_ICG.jpg",
       "https://cdn.sbcdn.it/fu/camere_immagini/3191197_IMG_ICG.jpg"
+    ]
+  },
+  {
+    "ref": "TLV-14",
+    "nom": "Penthouse vue mer avec jacuzzi",
+    "quartier": "Front de mer, plage Bograshov",
+    "adresse": "HaYarkon Street 70, Tel Aviv",
+    "voyageurs": 10,
+    "chambres": 4,
+    "sallesDeBain": 4,
+    "atouts": [
+      "Vue mer",
+      "Jacuzzi",
+      "Barbecue",
+      "Grand balcon",
+      "Plage à 2 min",
+      "Immeuble classé de 1934"
+    ],
+    "photos": [
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/0bb88d34-0986-4830-9b45-2f805d84cf0d.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/ec723c9f-8a14-4a75-bf58-5ec0f511e9cc.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/c2e67143-733f-4cb9-87d6-04a6fc6f0806.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/5fc728e0-430c-4081-9841-a97ffc0f82aa.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/2db845e5-d09b-440e-befb-31efd27baea4.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/9328ff3a-769d-44cb-8c92-6c2847e9cf1e.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/7d419c7d-1193-454e-91a4-f60d5e031291.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/ca4050ca-9f98-49cc-a80e-9aafa004317c.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/ab0a28f1-c188-4f77-bf1e-204e95f566ab.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/12d5f493-b1bd-4e3f-b9bd-f38c7cbbb7bd.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/b15234a4-4f92-47d4-b1d2-45a2cc936ccd.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/4d99f425-d503-46e6-a35d-37fe0f4953ac.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/7a5d824b-855e-4609-b760-dabb0046e711.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/b44b4dd9-0376-4646-9287-444d17260b45.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/52b0d364-81f5-462d-9459-cb63cc31e79d.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/525d79c6-fcb9-4ade-b7f7-a4bfd7021960.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/9ffb2229-b719-43ac-9e4a-73d482c10a16.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/f25d77b3-95fc-42be-af46-f84b4833b280.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/04520b34-f3f1-41bd-9c9c-1b241ba8b352.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/61e7a6b9-b833-4366-9254-c36b2342962f.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/411a7dca-c382-4ade-b9dc-ae3b2e53d16d.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/5bec46c8-08a1-400f-807a-844b8468b2a5.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/fc5d46d3-be5e-48d8-9f2b-76ce5924a675.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/655b56eb-4535-4e24-b713-0f17bdbd562c.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/66c448c9-a1ea-4b0c-95c0-30a01a2067a0.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/8a141a34-4305-49fa-822f-21b11fbc7904.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/a29ca39b-51d6-41b6-8a06-fd48dacc6d7f.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/1a2ccddf-f12b-49ac-aa84-4978db3a6b52.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/9ef6e538-c4c5-45a8-84f6-116166826fc8.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/6019cdec-e250-46f0-ba0f-2f324b15cece.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/3f6a41ca-4d57-4a2e-8950-d8f6d32ec113.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/bfd1ae6b-c725-4327-8658-25ce8bdc669c.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/1ada145e-610f-4eea-9ac0-7fb438eeb56c.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/9a273574-4d29-48c1-8247-488603335a61.jpeg?im_w=1200",
+      "https://a0.muscache.com/im/pictures/hosting/Hosting-1704225077262035013/original/1b0230e2-81da-4a99-b5b1-0fe819beecfd.jpeg?im_w=1200"
     ]
   }
 ];
