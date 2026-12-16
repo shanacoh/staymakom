@@ -81,8 +81,8 @@ export const CHAPTERS: Chapter[] = [
       title: "Votre appartement",
       text: "Notre sélection d'appartements vous attend, il ne reste plus qu'à choisir.",
       link: { label: "Voir les appartements", href: "/appartements-tel-aviv" },
-      ideasIntro: "Et pour le reste du séjour, on s'occupe aussi de :",
-      ideas: ["Transferts aéroport", "Location de voiture", "Activités et visites", "Tables au restaurant"],
+      ideasIntro:
+        "Et pour le reste du séjour, on s'occupe aussi des transferts aéroport, de la location de voiture, des activités, des visites...",
     },
     list: [],
   },

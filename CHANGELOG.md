@@ -11,7 +11,7 @@
 - `src/pages/ItineraireBenny.tsx` (nouveau) : la page, reprise de la mise en page des itinéraires de Jade et Vern, avec l'encadré d'étape, un bloc « Où dormir » (2 hôtels à Tsfat, 3 au Kinneret) et une liste à cocher envoyée sur WhatsApp.
 - `src/assets/itineraires/kinneret.jpg` (nouveau) : vraie photo du lac de Tibériade (Jesse Davis, licence CC BY 2.0, Wikimedia Commons), crédit affiché en pied de page.
 - `src/components/itinerary/OptionsChecklist.tsx` : le texte du bouton WhatsApp et l'indication du champ commentaire peuvent être traduits page par page (anglais par défaut, rien ne change pour Jade et Vern).
-- Retouches : l'encadré Tel Aviv a un bouton « Voir les appartements » vers la page `/appartements-tel-aviv`, et une liste plus propre de ce qu'on gère aussi (transferts aéroport, location de voiture, activités et visites, tables au restaurant). Jérusalem : tyrolienne retirée, « tunnels de Jérusalem » et « food tour au marché Mahane Yehuda ».
+- Retouches : l'encadré Tel Aviv a un bouton « Voir les appartements » vers la page `/appartements-tel-aviv`, suivi d'une seule phrase sur ce qu'on gère aussi (transferts aéroport, location de voiture, activités, visites...). Jérusalem : tyrolienne retirée, « tunnels de Jérusalem » et « food tour au marché Mahane Yehuda ».
 - `src/App.tsx` : nouvelle adresse `/benny`.
 - `src/config/publicRoutes.ts` : la page ajoutée à la liste des pages connues du site.
 
