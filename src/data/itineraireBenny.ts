@@ -51,6 +51,10 @@ export type Stay = {
 export type Note = {
   title: string;
   text: string;
+  /** Bouton vers une autre page (ex. la sélection d'appartements). */
+  link?: { label: string; href: string };
+  /** Petite phrase au-dessus de la liste d'idées. */
+  ideasIntro?: string;
   ideas?: string[];
 };
 
@@ -75,8 +79,10 @@ export const CHAPTERS: Chapter[] = [
     photo: unsplash("1500990702037-7620ccb6a60a", 1600),
     note: {
       title: "Votre appartement",
-      text: "On vous a envoyé notre sélection d'appartements, on attend votre choix. On peut aussi s'occuper de :",
-      ideas: ["Vos transferts depuis et vers l'aéroport", "Vos activités sur place"],
+      text: "Notre sélection d'appartements vous attend, il ne reste plus qu'à choisir.",
+      link: { label: "Voir les appartements", href: "/appartements-tel-aviv" },
+      ideasIntro: "Et pour le reste du séjour, on s'occupe aussi de :",
+      ideas: ["Transferts aéroport", "Location de voiture", "Activités et visites", "Tables au restaurant"],
     },
     list: [],
   },
@@ -91,10 +97,9 @@ export const CHAPTERS: Chapter[] = [
       text: "On peut organiser vos visites et vos activités. Quelques idées :",
       ideas: [
         "Dégustation de vin dans les montagnes de Judée",
-        "Visite guidée de la vieille ville",
+        "Visite des tunnels de Jérusalem",
         "Balade à vélo dans la forêt de Jérusalem",
-        "Tour gourmand au marché Mahane Yehuda",
-        "Tyrolienne au-dessus de la ville",
+        "Food tour au marché Mahane Yehuda",
         "Spectacle de nuit à la Tour de David",
       ],
     },

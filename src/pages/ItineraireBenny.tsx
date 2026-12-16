@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import V3Header from "@/components/V3Header";
 import { OptionsChecklist } from "@/components/itinerary/OptionsChecklist";
 import {
@@ -98,6 +99,19 @@ function NoteBlock({ note }: { note: Note }) {
       <div className="mx-auto max-w-xl rounded-xl border border-[#ad1414]/20 bg-[#fdf0ef] px-6 py-5">
         <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#ad1414]">{note.title}</p>
         <p className="mt-2 font-sans text-[13px] leading-relaxed text-foreground/80">{note.text}</p>
+        {note.link && (
+          <Link
+            to={note.link.href}
+            className="mt-4 inline-flex rounded-full bg-[#ad1414] px-5 py-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-white transition-opacity hover:opacity-90"
+          >
+            {note.link.label}
+          </Link>
+        )}
+        {note.ideasIntro && (
+          <p className="mt-5 border-t border-[#ad1414]/15 pt-4 font-sans text-[13px] leading-relaxed text-foreground/80">
+            {note.ideasIntro}
+          </p>
+        )}
         {note.ideas && (
           <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
             {note.ideas.map((idea) => (
