@@ -648,6 +648,7 @@ export const APPARTEMENTS: Appartement[] = [
     "adresse": "Pinsker Street 32, Tel Aviv",
     "voyageurs": 8,
     "chambres": 4,
+    "sallesDeBain": 3.5,
     "surface": 170,
     "atouts": [
       "Piscine privée",
