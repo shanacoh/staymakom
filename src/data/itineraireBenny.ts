@@ -9,6 +9,8 @@ import heroDesertRoad from "@/assets/hero-road-desert.jpg";
 import safed from "@/assets/safed.webp";
 // Photo du lac : « View of the Sea of Galilee (14633578504) », Jesse Davis, Wikimedia Commons, licence CC BY 2.0 (crédit en pied de page).
 import kinneret from "@/assets/itineraires/kinneret.jpg";
+// Photo de la ferme de lavande : fournie par Shana.
+import lavande from "@/assets/itineraires/lavande.webp";
 
 const img = (url: string, width = 900) => resizedImageUrl(url, width) as string;
 const STORAGE = "https://uqeipzfdhyjkjzvqbkeu.supabase.co/storage/v1/object/public";
@@ -184,6 +186,7 @@ export const CHAPTERS: Chapter[] = [
             moment: "Après-midi",
             title: "Une ferme de lavande",
             description: "Une ferme familiale de Galilée, ses huiles, ses savons et tout ce qu'on y fabrique.",
+            photo: lavande,
           },
           {
             moment: "Nuit",
